@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'couple_space.dart';
@@ -9,6 +9,7 @@ part of 'couple_space.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $CoupleSpaceCopyWith<CoupleSpace> get copyWith => _$CoupleSpaceCopyWithImpl<Coup
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoupleSpace&&(identical(other.id, id) || other.id == id)&&(identical(other.user1Id, user1Id) || other.user1Id == user1Id)&&(identical(other.user2Id, user2Id) || other.user2Id == user2Id)&&(identical(other.inviteCode, inviteCode) || other.inviteCode == inviteCode)&&(identical(other.pairedAt, pairedAt) || other.pairedAt == pairedAt)&&(identical(other.anniversaryDate, anniversaryDate) || other.anniversaryDate == anniversaryDate)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+  final _this = this as CoupleSpace;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CoupleSpace&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.user1Id, _this.user1Id) || other.user1Id == _this.user1Id)&&(identical(other.user2Id, _this.user2Id) || other.user2Id == _this.user2Id)&&(identical(other.inviteCode, _this.inviteCode) || other.inviteCode == _this.inviteCode)&&(identical(other.pairedAt, _this.pairedAt) || other.pairedAt == _this.pairedAt)&&(identical(other.anniversaryDate, _this.anniversaryDate) || other.anniversaryDate == _this.anniversaryDate)&&(identical(other.isActive, _this.isActive) || other.isActive == _this.isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,user1Id,user2Id,inviteCode,pairedAt,anniversaryDate,isActive);
+int get hashCode {
+  final _this = this as CoupleSpace;
+  return Object.hash(runtimeType,_this.id,_this.user1Id,_this.user2Id,_this.inviteCode,_this.pairedAt,_this.anniversaryDate,_this.isActive);
+}
 
 @override
 String toString() {
-  return 'CoupleSpace(id: $id, user1Id: $user1Id, user2Id: $user2Id, inviteCode: $inviteCode, pairedAt: $pairedAt, anniversaryDate: $anniversaryDate, isActive: $isActive)';
+  final _this = this as CoupleSpace;
+  return 'CoupleSpace(id: ${_this.id}, user1Id: ${_this.user1Id}, user2Id: ${_this.user2Id}, inviteCode: ${_this.inviteCode}, pairedAt: ${_this.pairedAt}, anniversaryDate: ${_this.anniversaryDate}, isActive: ${_this.isActive})';
 }
 
 
@@ -66,7 +72,7 @@ class _$CoupleSpaceCopyWithImpl<$Res>
 /// Create a copy of CoupleSpace
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? user1Id = null,Object? user2Id = null,Object? inviteCode = null,Object? pairedAt = null,Object? anniversaryDate = freezed,Object? isActive = null,}) {
-  return _then(_self.copyWith(
+  return _then(CoupleSpace(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,user1Id: null == user1Id ? _self.user1Id : user1Id // ignore: cast_nullable_to_non_nullable
 as String,user2Id: null == user2Id ? _self.user2Id : user2Id // ignore: cast_nullable_to_non_nullable
@@ -239,16 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoupleSpace&&(identical(other.id, id) || other.id == id)&&(identical(other.user1Id, user1Id) || other.user1Id == user1Id)&&(identical(other.user2Id, user2Id) || other.user2Id == user2Id)&&(identical(other.inviteCode, inviteCode) || other.inviteCode == inviteCode)&&(identical(other.pairedAt, pairedAt) || other.pairedAt == pairedAt)&&(identical(other.anniversaryDate, anniversaryDate) || other.anniversaryDate == anniversaryDate)&&(identical(other.isActive, isActive) || other.isActive == isActive));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CoupleSpace&&(identical(other.id, id) || other.id == id)&&(identical(other.user1Id, user1Id) || other.user1Id == user1Id)&&(identical(other.user2Id, user2Id) || other.user2Id == user2Id)&&(identical(other.inviteCode, inviteCode) || other.inviteCode == inviteCode)&&(identical(other.pairedAt, pairedAt) || other.pairedAt == pairedAt)&&(identical(other.anniversaryDate, anniversaryDate) || other.anniversaryDate == anniversaryDate)&&(identical(other.isActive, isActive) || other.isActive == isActive));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,user1Id,user2Id,inviteCode,pairedAt,anniversaryDate,isActive);
+int get hashCode {
+    return Object.hash(runtimeType,id,user1Id,user2Id,inviteCode,pairedAt,anniversaryDate,isActive);
+}
 
 @override
 String toString() {
-  return 'CoupleSpace(id: $id, user1Id: $user1Id, user2Id: $user2Id, inviteCode: $inviteCode, pairedAt: $pairedAt, anniversaryDate: $anniversaryDate, isActive: $isActive)';
+    return 'CoupleSpace(id: $id, user1Id: $user1Id, user2Id: $user2Id, inviteCode: $inviteCode, pairedAt: $pairedAt, anniversaryDate: $anniversaryDate, isActive: $isActive)';
 }
 
 

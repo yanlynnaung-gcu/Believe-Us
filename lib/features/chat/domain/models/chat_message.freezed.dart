@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'chat_message.dart';
@@ -9,6 +9,7 @@ part of 'chat_message.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ChatMessageCopyWith<ChatMessage> get copyWith => _$ChatMessageCopyWithImpl<Chat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.receiverId, receiverId) || other.receiverId == receiverId)&&(identical(other.coupleSpaceId, coupleSpaceId) || other.coupleSpaceId == coupleSpaceId)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.audioPath, audioPath) || other.audioPath == audioPath)&&(identical(other.audioDurationSeconds, audioDurationSeconds) || other.audioDurationSeconds == audioDurationSeconds)&&const DeepCollectionEquality().equals(other.waveformSamples, waveformSamples)&&const DeepCollectionEquality().equals(other.giftData, giftData)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isRead, isRead) || other.isRead == isRead));
+  final _this = this as ChatMessage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChatMessage&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.senderId, _this.senderId) || other.senderId == _this.senderId)&&(identical(other.receiverId, _this.receiverId) || other.receiverId == _this.receiverId)&&(identical(other.coupleSpaceId, _this.coupleSpaceId) || other.coupleSpaceId == _this.coupleSpaceId)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.audioPath, _this.audioPath) || other.audioPath == _this.audioPath)&&(identical(other.audioDurationSeconds, _this.audioDurationSeconds) || other.audioDurationSeconds == _this.audioDurationSeconds)&&const DeepCollectionEquality().equals(other.waveformSamples, _this.waveformSamples)&&const DeepCollectionEquality().equals(other.giftData, _this.giftData)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.isRead, _this.isRead) || other.isRead == _this.isRead));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,senderId,receiverId,coupleSpaceId,type,text,audioPath,audioDurationSeconds,const DeepCollectionEquality().hash(waveformSamples),const DeepCollectionEquality().hash(giftData),createdAt,isRead);
+int get hashCode {
+  final _this = this as ChatMessage;
+  return Object.hash(runtimeType,_this.id,_this.senderId,_this.receiverId,_this.coupleSpaceId,_this.type,_this.text,_this.audioPath,_this.audioDurationSeconds,const DeepCollectionEquality().hash(_this.waveformSamples),const DeepCollectionEquality().hash(_this.giftData),_this.createdAt,_this.isRead);
+}
 
 @override
 String toString() {
-  return 'ChatMessage(id: $id, senderId: $senderId, receiverId: $receiverId, coupleSpaceId: $coupleSpaceId, type: $type, text: $text, audioPath: $audioPath, audioDurationSeconds: $audioDurationSeconds, waveformSamples: $waveformSamples, giftData: $giftData, createdAt: $createdAt, isRead: $isRead)';
+  final _this = this as ChatMessage;
+  return 'ChatMessage(id: ${_this.id}, senderId: ${_this.senderId}, receiverId: ${_this.receiverId}, coupleSpaceId: ${_this.coupleSpaceId}, type: ${_this.type}, text: ${_this.text}, audioPath: ${_this.audioPath}, audioDurationSeconds: ${_this.audioDurationSeconds}, waveformSamples: ${_this.waveformSamples}, giftData: ${_this.giftData}, createdAt: ${_this.createdAt}, isRead: ${_this.isRead})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ChatMessageCopyWithImpl<$Res>
 /// Create a copy of ChatMessage
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? senderId = null,Object? receiverId = null,Object? coupleSpaceId = null,Object? type = null,Object? text = freezed,Object? audioPath = freezed,Object? audioDurationSeconds = freezed,Object? waveformSamples = freezed,Object? giftData = freezed,Object? createdAt = null,Object? isRead = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChatMessage(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,senderId: null == senderId ? _self.senderId : senderId // ignore: cast_nullable_to_non_nullable
 as String,receiverId: null == receiverId ? _self.receiverId : receiverId // ignore: cast_nullable_to_non_nullable
@@ -220,7 +226,7 @@ return $default(_that.id,_that.senderId,_that.receiverId,_that.coupleSpaceId,_th
 @JsonSerializable()
 
 class _ChatMessage implements ChatMessage {
-  const _ChatMessage({required this.id, required this.senderId, required this.receiverId, required this.coupleSpaceId, required this.type, this.text, this.audioPath, this.audioDurationSeconds, final  List<double>? waveformSamples, final  Map<String, dynamic>? giftData, required this.createdAt, this.isRead = false}): _waveformSamples = waveformSamples,_giftData = giftData;
+  const _ChatMessage({required this.id, required this.senderId, required this.receiverId, required this.coupleSpaceId, required this.type, this.text, this.audioPath, this.audioDurationSeconds,  List<double>? waveformSamples,  Map<String, dynamic>? giftData, required this.createdAt, this.isRead = false}): _waveformSamples = waveformSamples,_giftData = giftData;
   factory _ChatMessage.fromJson(Map<String, dynamic> json) => _$ChatMessageFromJson(json);
 
 @override final  String id;
@@ -265,16 +271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.receiverId, receiverId) || other.receiverId == receiverId)&&(identical(other.coupleSpaceId, coupleSpaceId) || other.coupleSpaceId == coupleSpaceId)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.audioPath, audioPath) || other.audioPath == audioPath)&&(identical(other.audioDurationSeconds, audioDurationSeconds) || other.audioDurationSeconds == audioDurationSeconds)&&const DeepCollectionEquality().equals(other._waveformSamples, _waveformSamples)&&const DeepCollectionEquality().equals(other._giftData, _giftData)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isRead, isRead) || other.isRead == isRead));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChatMessage&&(identical(other.id, id) || other.id == id)&&(identical(other.senderId, senderId) || other.senderId == senderId)&&(identical(other.receiverId, receiverId) || other.receiverId == receiverId)&&(identical(other.coupleSpaceId, coupleSpaceId) || other.coupleSpaceId == coupleSpaceId)&&(identical(other.type, type) || other.type == type)&&(identical(other.text, text) || other.text == text)&&(identical(other.audioPath, audioPath) || other.audioPath == audioPath)&&(identical(other.audioDurationSeconds, audioDurationSeconds) || other.audioDurationSeconds == audioDurationSeconds)&&const DeepCollectionEquality().equals(other.waveformSamples, _waveformSamples)&&const DeepCollectionEquality().equals(other.giftData, _giftData)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.isRead, isRead) || other.isRead == isRead));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,senderId,receiverId,coupleSpaceId,type,text,audioPath,audioDurationSeconds,const DeepCollectionEquality().hash(_waveformSamples),const DeepCollectionEquality().hash(_giftData),createdAt,isRead);
+int get hashCode {
+    return Object.hash(runtimeType,id,senderId,receiverId,coupleSpaceId,type,text,audioPath,audioDurationSeconds,const DeepCollectionEquality().hash(_waveformSamples),const DeepCollectionEquality().hash(_giftData),createdAt,isRead);
+}
 
 @override
 String toString() {
-  return 'ChatMessage(id: $id, senderId: $senderId, receiverId: $receiverId, coupleSpaceId: $coupleSpaceId, type: $type, text: $text, audioPath: $audioPath, audioDurationSeconds: $audioDurationSeconds, waveformSamples: $waveformSamples, giftData: $giftData, createdAt: $createdAt, isRead: $isRead)';
+    return 'ChatMessage(id: $id, senderId: $senderId, receiverId: $receiverId, coupleSpaceId: $coupleSpaceId, type: $type, text: $text, audioPath: $audioPath, audioDurationSeconds: $audioDurationSeconds, waveformSamples: $waveformSamples, giftData: $giftData, createdAt: $createdAt, isRead: $isRead)';
 }
 
 

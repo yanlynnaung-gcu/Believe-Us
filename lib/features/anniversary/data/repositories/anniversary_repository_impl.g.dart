@@ -10,7 +10,7 @@ part of 'anniversary_repository_impl.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(anniversaryRepository)
-const anniversaryRepositoryProvider = AnniversaryRepositoryProvider._();
+final anniversaryRepositoryProvider = AnniversaryRepositoryProvider._();
 
 final class AnniversaryRepositoryProvider
     extends
@@ -20,7 +20,7 @@ final class AnniversaryRepositoryProvider
           AnniversaryRepository
         >
     with $Provider<AnniversaryRepository> {
-  const AnniversaryRepositoryProvider._()
+  AnniversaryRepositoryProvider._()
     : super(
         from: null,
         argument: null,

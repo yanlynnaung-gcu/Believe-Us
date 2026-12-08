@@ -10,11 +10,11 @@ part of 'notification_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(NotificationNotifier)
-const notificationProvider = NotificationNotifierProvider._();
+final notificationProvider = NotificationNotifierProvider._();
 
 final class NotificationNotifierProvider
     extends $StreamNotifierProvider<NotificationNotifier, CoupleNotification> {
-  const NotificationNotifierProvider._()
+  NotificationNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -41,8 +41,7 @@ abstract class _$NotificationNotifier
   Stream<CoupleNotification> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<CoupleNotification>, CoupleNotification>;
     final element =
@@ -53,6 +52,6 @@ abstract class _$NotificationNotifier
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

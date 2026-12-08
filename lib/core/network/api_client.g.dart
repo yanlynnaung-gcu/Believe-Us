@@ -10,11 +10,11 @@ part of 'api_client.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(dioClient)
-const dioClientProvider = DioClientProvider._();
+final dioClientProvider = DioClientProvider._();
 
 final class DioClientProvider extends $FunctionalProvider<Dio, Dio, Dio>
     with $Provider<Dio> {
-  const DioClientProvider._()
+  DioClientProvider._()
     : super(
         from: null,
         argument: null,

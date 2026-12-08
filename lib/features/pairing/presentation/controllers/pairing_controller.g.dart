@@ -10,11 +10,11 @@ part of 'pairing_controller.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(PairingController)
-const pairingControllerProvider = PairingControllerProvider._();
+final pairingControllerProvider = PairingControllerProvider._();
 
 final class PairingControllerProvider
     extends $NotifierProvider<PairingController, PairingUIState> {
-  const PairingControllerProvider._()
+  PairingControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -41,14 +41,13 @@ final class PairingControllerProvider
   }
 }
 
-String _$pairingControllerHash() => r'1c39ae57e1f465e92a8c122c1170956caa39ae2b';
+String _$pairingControllerHash() => r'8d1a896f8e659c0c4c9411753b13cbf6c2a72c62';
 
 abstract class _$PairingController extends $Notifier<PairingUIState> {
   PairingUIState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<PairingUIState, PairingUIState>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$PairingController extends $Notifier<PairingUIState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

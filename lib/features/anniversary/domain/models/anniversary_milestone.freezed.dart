@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'anniversary_milestone.dart';
@@ -9,6 +9,7 @@ part of 'anniversary_milestone.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $AnniversaryMilestoneCopyWith<AnniversaryMilestone> get copyWith => _$Anniversar
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnniversaryMilestone&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.isRecurringAnnual, isRecurringAnnual) || other.isRecurringAnnual == isRecurringAnnual)&&(identical(other.iconEmoji, iconEmoji) || other.iconEmoji == iconEmoji)&&(identical(other.note, note) || other.note == note)&&(identical(other.category, category) || other.category == category));
+  final _this = this as AnniversaryMilestone;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AnniversaryMilestone&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.targetDate, _this.targetDate) || other.targetDate == _this.targetDate)&&(identical(other.isRecurringAnnual, _this.isRecurringAnnual) || other.isRecurringAnnual == _this.isRecurringAnnual)&&(identical(other.iconEmoji, _this.iconEmoji) || other.iconEmoji == _this.iconEmoji)&&(identical(other.note, _this.note) || other.note == _this.note)&&(identical(other.category, _this.category) || other.category == _this.category));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,targetDate,isRecurringAnnual,iconEmoji,note,category);
+int get hashCode {
+  final _this = this as AnniversaryMilestone;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.targetDate,_this.isRecurringAnnual,_this.iconEmoji,_this.note,_this.category);
+}
 
 @override
 String toString() {
-  return 'AnniversaryMilestone(id: $id, title: $title, targetDate: $targetDate, isRecurringAnnual: $isRecurringAnnual, iconEmoji: $iconEmoji, note: $note, category: $category)';
+  final _this = this as AnniversaryMilestone;
+  return 'AnniversaryMilestone(id: ${_this.id}, title: ${_this.title}, targetDate: ${_this.targetDate}, isRecurringAnnual: ${_this.isRecurringAnnual}, iconEmoji: ${_this.iconEmoji}, note: ${_this.note}, category: ${_this.category})';
 }
 
 
@@ -66,7 +72,7 @@ class _$AnniversaryMilestoneCopyWithImpl<$Res>
 /// Create a copy of AnniversaryMilestone
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? targetDate = null,Object? isRecurringAnnual = null,Object? iconEmoji = null,Object? note = freezed,Object? category = null,}) {
-  return _then(_self.copyWith(
+  return _then(AnniversaryMilestone(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,targetDate: null == targetDate ? _self.targetDate : targetDate // ignore: cast_nullable_to_non_nullable
@@ -239,16 +245,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnniversaryMilestone&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.isRecurringAnnual, isRecurringAnnual) || other.isRecurringAnnual == isRecurringAnnual)&&(identical(other.iconEmoji, iconEmoji) || other.iconEmoji == iconEmoji)&&(identical(other.note, note) || other.note == note)&&(identical(other.category, category) || other.category == category));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AnniversaryMilestone&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.isRecurringAnnual, isRecurringAnnual) || other.isRecurringAnnual == isRecurringAnnual)&&(identical(other.iconEmoji, iconEmoji) || other.iconEmoji == iconEmoji)&&(identical(other.note, note) || other.note == note)&&(identical(other.category, category) || other.category == category));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,targetDate,isRecurringAnnual,iconEmoji,note,category);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,targetDate,isRecurringAnnual,iconEmoji,note,category);
+}
 
 @override
 String toString() {
-  return 'AnniversaryMilestone(id: $id, title: $title, targetDate: $targetDate, isRecurringAnnual: $isRecurringAnnual, iconEmoji: $iconEmoji, note: $note, category: $category)';
+    return 'AnniversaryMilestone(id: $id, title: $title, targetDate: $targetDate, isRecurringAnnual: $isRecurringAnnual, iconEmoji: $iconEmoji, note: $note, category: $category)';
 }
 
 

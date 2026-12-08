@@ -10,7 +10,7 @@ part of 'websocket_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(webSocketService)
-const webSocketServiceProvider = WebSocketServiceProvider._();
+final webSocketServiceProvider = WebSocketServiceProvider._();
 
 final class WebSocketServiceProvider
     extends
@@ -20,7 +20,7 @@ final class WebSocketServiceProvider
           WebSocketService
         >
     with $Provider<WebSocketService> {
-  const WebSocketServiceProvider._()
+  WebSocketServiceProvider._()
     : super(
         from: null,
         argument: null,

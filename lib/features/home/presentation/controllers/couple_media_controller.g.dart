@@ -10,11 +10,11 @@ part of 'couple_media_controller.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(CoupleMediaController)
-const coupleMediaControllerProvider = CoupleMediaControllerProvider._();
+final coupleMediaControllerProvider = CoupleMediaControllerProvider._();
 
 final class CoupleMediaControllerProvider
     extends $NotifierProvider<CoupleMediaController, CoupleMediaState> {
-  const CoupleMediaControllerProvider._()
+  CoupleMediaControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -42,14 +42,13 @@ final class CoupleMediaControllerProvider
 }
 
 String _$coupleMediaControllerHash() =>
-    r'b71d98d4ca8d7952f8c4b046a174ab02407af936';
+    r'094a7845ac8b3ce62ba1bc905788d2e1c0d8c55f';
 
 abstract class _$CoupleMediaController extends $Notifier<CoupleMediaState> {
   CoupleMediaState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<CoupleMediaState, CoupleMediaState>;
     final element =
         ref.element
@@ -59,6 +58,6 @@ abstract class _$CoupleMediaController extends $Notifier<CoupleMediaState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

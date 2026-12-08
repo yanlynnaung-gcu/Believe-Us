@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'trusted_place_model.dart';
@@ -9,6 +9,7 @@ part of 'trusted_place_model.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $TrustedPlaceModelCopyWith<TrustedPlaceModel> get copyWith => _$TrustedPlaceMode
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrustedPlaceModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.radiusMeters, radiusMeters) || other.radiusMeters == radiusMeters)&&(identical(other.notifyArrival, notifyArrival) || other.notifyArrival == notifyArrival)&&(identical(other.notifyDeparture, notifyDeparture) || other.notifyDeparture == notifyDeparture)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  final _this = this as TrustedPlaceModel;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TrustedPlaceModel&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.iconName, _this.iconName) || other.iconName == _this.iconName)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.radiusMeters, _this.radiusMeters) || other.radiusMeters == _this.radiusMeters)&&(identical(other.notifyArrival, _this.notifyArrival) || other.notifyArrival == _this.notifyArrival)&&(identical(other.notifyDeparture, _this.notifyDeparture) || other.notifyDeparture == _this.notifyDeparture)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,iconName,latitude,longitude,radiusMeters,notifyArrival,notifyDeparture,createdAt);
+int get hashCode {
+  final _this = this as TrustedPlaceModel;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.iconName,_this.latitude,_this.longitude,_this.radiusMeters,_this.notifyArrival,_this.notifyDeparture,_this.createdAt);
+}
 
 @override
 String toString() {
-  return 'TrustedPlaceModel(id: $id, name: $name, iconName: $iconName, latitude: $latitude, longitude: $longitude, radiusMeters: $radiusMeters, notifyArrival: $notifyArrival, notifyDeparture: $notifyDeparture, createdAt: $createdAt)';
+  final _this = this as TrustedPlaceModel;
+  return 'TrustedPlaceModel(id: ${_this.id}, name: ${_this.name}, iconName: ${_this.iconName}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, radiusMeters: ${_this.radiusMeters}, notifyArrival: ${_this.notifyArrival}, notifyDeparture: ${_this.notifyDeparture}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -66,7 +72,7 @@ class _$TrustedPlaceModelCopyWithImpl<$Res>
 /// Create a copy of TrustedPlaceModel
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? iconName = null,Object? latitude = null,Object? longitude = null,Object? radiusMeters = null,Object? notifyArrival = null,Object? notifyDeparture = null,Object? createdAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(TrustedPlaceModel(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,iconName: null == iconName ? _self.iconName : iconName // ignore: cast_nullable_to_non_nullable
@@ -243,16 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrustedPlaceModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.radiusMeters, radiusMeters) || other.radiusMeters == radiusMeters)&&(identical(other.notifyArrival, notifyArrival) || other.notifyArrival == notifyArrival)&&(identical(other.notifyDeparture, notifyDeparture) || other.notifyDeparture == notifyDeparture)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TrustedPlaceModel&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.iconName, iconName) || other.iconName == iconName)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.radiusMeters, radiusMeters) || other.radiusMeters == radiusMeters)&&(identical(other.notifyArrival, notifyArrival) || other.notifyArrival == notifyArrival)&&(identical(other.notifyDeparture, notifyDeparture) || other.notifyDeparture == notifyDeparture)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,iconName,latitude,longitude,radiusMeters,notifyArrival,notifyDeparture,createdAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,iconName,latitude,longitude,radiusMeters,notifyArrival,notifyDeparture,createdAt);
+}
 
 @override
 String toString() {
-  return 'TrustedPlaceModel(id: $id, name: $name, iconName: $iconName, latitude: $latitude, longitude: $longitude, radiusMeters: $radiusMeters, notifyArrival: $notifyArrival, notifyDeparture: $notifyDeparture, createdAt: $createdAt)';
+    return 'TrustedPlaceModel(id: $id, name: $name, iconName: $iconName, latitude: $latitude, longitude: $longitude, radiusMeters: $radiusMeters, notifyArrival: $notifyArrival, notifyDeparture: $notifyDeparture, createdAt: $createdAt)';
 }
 
 

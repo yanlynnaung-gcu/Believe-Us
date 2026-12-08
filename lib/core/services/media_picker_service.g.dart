@@ -10,7 +10,7 @@ part of 'media_picker_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(mediaPickerService)
-const mediaPickerServiceProvider = MediaPickerServiceProvider._();
+final mediaPickerServiceProvider = MediaPickerServiceProvider._();
 
 final class MediaPickerServiceProvider
     extends
@@ -20,7 +20,7 @@ final class MediaPickerServiceProvider
           MediaPickerService
         >
     with $Provider<MediaPickerService> {
-  const MediaPickerServiceProvider._()
+  MediaPickerServiceProvider._()
     : super(
         from: null,
         argument: null,

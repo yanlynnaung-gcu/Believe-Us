@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Helper to resolve Flutter ImageProvider into dart:ui Image
 Future<ui.Image?> resolveImageToDartUi(

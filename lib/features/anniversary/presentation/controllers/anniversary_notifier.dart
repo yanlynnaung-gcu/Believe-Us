@@ -53,7 +53,7 @@ class AnniversaryEngineState {
   }
 }
 
-@riverpod
+@Riverpod(keepAlive: true)
 class AnniversaryNotifier extends _$AnniversaryNotifier {
   StreamSubscription? _wsAnniversarySub;
   StreamSubscription? _wsMilestoneAddedSub;

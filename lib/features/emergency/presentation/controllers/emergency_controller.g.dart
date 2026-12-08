@@ -10,11 +10,11 @@ part of 'emergency_controller.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(EmergencyController)
-const emergencyControllerProvider = EmergencyControllerProvider._();
+final emergencyControllerProvider = EmergencyControllerProvider._();
 
 final class EmergencyControllerProvider
     extends $NotifierProvider<EmergencyController, EmergencyState> {
-  const EmergencyControllerProvider._()
+  EmergencyControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,8 +48,7 @@ abstract class _$EmergencyController extends $Notifier<EmergencyState> {
   EmergencyState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<EmergencyState, EmergencyState>;
     final element =
         ref.element
@@ -59,6 +58,6 @@ abstract class _$EmergencyController extends $Notifier<EmergencyState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

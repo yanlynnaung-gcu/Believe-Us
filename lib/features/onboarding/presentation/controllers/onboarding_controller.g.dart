@@ -10,11 +10,11 @@ part of 'onboarding_controller.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(OnboardingController)
-const onboardingControllerProvider = OnboardingControllerProvider._();
+final onboardingControllerProvider = OnboardingControllerProvider._();
 
 final class OnboardingControllerProvider
     extends $NotifierProvider<OnboardingController, int> {
-  const OnboardingControllerProvider._()
+  OnboardingControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -48,8 +48,7 @@ abstract class _$OnboardingController extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -59,6 +58,6 @@ abstract class _$OnboardingController extends $Notifier<int> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

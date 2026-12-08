@@ -10,7 +10,7 @@ part of 'websocket_sync_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(webSocketSyncService)
-const webSocketSyncServiceProvider = WebSocketSyncServiceProvider._();
+final webSocketSyncServiceProvider = WebSocketSyncServiceProvider._();
 
 final class WebSocketSyncServiceProvider
     extends
@@ -20,7 +20,7 @@ final class WebSocketSyncServiceProvider
           WebSocketSyncService
         >
     with $Provider<WebSocketSyncService> {
-  const WebSocketSyncServiceProvider._()
+  WebSocketSyncServiceProvider._()
     : super(
         from: null,
         argument: null,

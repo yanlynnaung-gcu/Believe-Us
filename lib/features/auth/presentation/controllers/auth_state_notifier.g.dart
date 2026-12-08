@@ -10,11 +10,11 @@ part of 'auth_state_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AuthStateNotifier)
-const authStateProvider = AuthStateNotifierProvider._();
+final authStateProvider = AuthStateNotifierProvider._();
 
 final class AuthStateNotifierProvider
     extends $NotifierProvider<AuthStateNotifier, UserProfile?> {
-  const AuthStateNotifierProvider._()
+  AuthStateNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -47,8 +47,7 @@ abstract class _$AuthStateNotifier extends $Notifier<UserProfile?> {
   UserProfile? build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<UserProfile?, UserProfile?>;
     final element =
         ref.element
@@ -58,6 +57,6 @@ abstract class _$AuthStateNotifier extends $Notifier<UserProfile?> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

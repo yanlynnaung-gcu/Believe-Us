@@ -10,7 +10,7 @@ part of 'location_detail_controller.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(geocodingService)
-const geocodingServiceProvider = GeocodingServiceProvider._();
+final geocodingServiceProvider = GeocodingServiceProvider._();
 
 final class GeocodingServiceProvider
     extends
@@ -20,7 +20,7 @@ final class GeocodingServiceProvider
           GeocodingService
         >
     with $Provider<GeocodingService> {
-  const GeocodingServiceProvider._()
+  GeocodingServiceProvider._()
     : super(
         from: null,
         argument: null,
@@ -56,7 +56,7 @@ final class GeocodingServiceProvider
 String _$geocodingServiceHash() => r'bc1cee82703540e849f5a7391ba70f2e9d455dad';
 
 @ProviderFor(locationArrivalRepository)
-const locationArrivalRepositoryProvider = LocationArrivalRepositoryProvider._();
+final locationArrivalRepositoryProvider = LocationArrivalRepositoryProvider._();
 
 final class LocationArrivalRepositoryProvider
     extends
@@ -66,7 +66,7 @@ final class LocationArrivalRepositoryProvider
           LocationArrivalRepository
         >
     with $Provider<LocationArrivalRepository> {
-  const LocationArrivalRepositoryProvider._()
+  LocationArrivalRepositoryProvider._()
     : super(
         from: null,
         argument: null,
@@ -104,11 +104,11 @@ String _$locationArrivalRepositoryHash() =>
     r'47e96aa42cf8dd96b8e35ce855028465ad242620';
 
 @ProviderFor(LocationDetailController)
-const locationDetailControllerProvider = LocationDetailControllerProvider._();
+final locationDetailControllerProvider = LocationDetailControllerProvider._();
 
 final class LocationDetailControllerProvider
     extends $NotifierProvider<LocationDetailController, LocationDetailState> {
-  const LocationDetailControllerProvider._()
+  LocationDetailControllerProvider._()
     : super(
         from: null,
         argument: null,
@@ -143,8 +143,7 @@ abstract class _$LocationDetailController
   LocationDetailState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref = this.ref as $Ref<LocationDetailState, LocationDetailState>;
     final element =
         ref.element
@@ -154,6 +153,6 @@ abstract class _$LocationDetailController
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

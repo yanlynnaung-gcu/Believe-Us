@@ -10,7 +10,7 @@ part of 'fcm_notification_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(fcmNotificationService)
-const fcmNotificationServiceProvider = FcmNotificationServiceProvider._();
+final fcmNotificationServiceProvider = FcmNotificationServiceProvider._();
 
 final class FcmNotificationServiceProvider
     extends
@@ -20,7 +20,7 @@ final class FcmNotificationServiceProvider
           FcmNotificationService
         >
     with $Provider<FcmNotificationService> {
-  const FcmNotificationServiceProvider._()
+  FcmNotificationServiceProvider._()
     : super(
         from: null,
         argument: null,

@@ -10,12 +10,12 @@ part of 'mqtt_sos_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(mqttSosService)
-const mqttSosServiceProvider = MqttSosServiceProvider._();
+final mqttSosServiceProvider = MqttSosServiceProvider._();
 
 final class MqttSosServiceProvider
     extends $FunctionalProvider<MqttSosService, MqttSosService, MqttSosService>
     with $Provider<MqttSosService> {
-  const MqttSosServiceProvider._()
+  MqttSosServiceProvider._()
     : super(
         from: null,
         argument: null,

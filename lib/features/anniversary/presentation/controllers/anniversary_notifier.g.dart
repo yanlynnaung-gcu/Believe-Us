@@ -10,17 +10,17 @@ part of 'anniversary_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(AnniversaryNotifier)
-const anniversaryProvider = AnniversaryNotifierProvider._();
+final anniversaryProvider = AnniversaryNotifierProvider._();
 
 final class AnniversaryNotifierProvider
     extends $NotifierProvider<AnniversaryNotifier, AnniversaryEngineState> {
-  const AnniversaryNotifierProvider._()
+  AnniversaryNotifierProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'anniversaryProvider',
-        isAutoDispose: true,
+        isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -42,14 +42,13 @@ final class AnniversaryNotifierProvider
 }
 
 String _$anniversaryNotifierHash() =>
-    r'cb272c245933027e157353958999b5ca23fcd202';
+    r'cef11600e3d62f99a717428ffbeb0c93771ad874';
 
 abstract class _$AnniversaryNotifier extends $Notifier<AnniversaryEngineState> {
   AnniversaryEngineState build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AnniversaryEngineState, AnniversaryEngineState>;
     final element =
@@ -60,6 +59,6 @@ abstract class _$AnniversaryNotifier extends $Notifier<AnniversaryEngineState> {
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }

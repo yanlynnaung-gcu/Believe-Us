@@ -10,7 +10,7 @@ part of 'pairing_repository_impl.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(pairingRepository)
-const pairingRepositoryProvider = PairingRepositoryProvider._();
+final pairingRepositoryProvider = PairingRepositoryProvider._();
 
 final class PairingRepositoryProvider
     extends
@@ -20,7 +20,7 @@ final class PairingRepositoryProvider
           PairingRepository
         >
     with $Provider<PairingRepository> {
-  const PairingRepositoryProvider._()
+  PairingRepositoryProvider._()
     : super(
         from: null,
         argument: null,

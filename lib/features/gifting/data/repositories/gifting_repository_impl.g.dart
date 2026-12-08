@@ -10,7 +10,7 @@ part of 'gifting_repository_impl.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(giftingRepository)
-const giftingRepositoryProvider = GiftingRepositoryProvider._();
+final giftingRepositoryProvider = GiftingRepositoryProvider._();
 
 final class GiftingRepositoryProvider
     extends
@@ -20,7 +20,7 @@ final class GiftingRepositoryProvider
           GiftingRepository
         >
     with $Provider<GiftingRepository> {
-  const GiftingRepositoryProvider._()
+  GiftingRepositoryProvider._()
     : super(
         from: null,
         argument: null,

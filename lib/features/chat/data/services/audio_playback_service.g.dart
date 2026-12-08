@@ -10,7 +10,7 @@ part of 'audio_playback_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(audioPlaybackService)
-const audioPlaybackServiceProvider = AudioPlaybackServiceProvider._();
+final audioPlaybackServiceProvider = AudioPlaybackServiceProvider._();
 
 final class AudioPlaybackServiceProvider
     extends
@@ -20,7 +20,7 @@ final class AudioPlaybackServiceProvider
           AudioPlaybackService
         >
     with $Provider<AudioPlaybackService> {
-  const AudioPlaybackServiceProvider._()
+  AudioPlaybackServiceProvider._()
     : super(
         from: null,
         argument: null,

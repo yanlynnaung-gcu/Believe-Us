@@ -10,7 +10,7 @@ part of 'audio_recorder_service.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(audioRecorderService)
-const audioRecorderServiceProvider = AudioRecorderServiceProvider._();
+final audioRecorderServiceProvider = AudioRecorderServiceProvider._();
 
 final class AudioRecorderServiceProvider
     extends
@@ -20,7 +20,7 @@ final class AudioRecorderServiceProvider
           AudioRecorderService
         >
     with $Provider<AudioRecorderService> {
-  const AudioRecorderServiceProvider._()
+  AudioRecorderServiceProvider._()
     : super(
         from: null,
         argument: null,

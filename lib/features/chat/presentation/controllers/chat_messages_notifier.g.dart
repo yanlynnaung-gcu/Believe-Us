@@ -10,11 +10,11 @@ part of 'chat_messages_notifier.dart';
 // ignore_for_file: type=lint, type=warning
 
 @ProviderFor(ChatMessagesNotifier)
-const chatMessagesProvider = ChatMessagesNotifierProvider._();
+final chatMessagesProvider = ChatMessagesNotifierProvider._();
 
 final class ChatMessagesNotifierProvider
     extends $StreamNotifierProvider<ChatMessagesNotifier, List<ChatMessage>> {
-  const ChatMessagesNotifierProvider._()
+  ChatMessagesNotifierProvider._()
     : super(
         from: null,
         argument: null,
@@ -41,8 +41,7 @@ abstract class _$ChatMessagesNotifier
   Stream<List<ChatMessage>> build();
   @$mustCallSuper
   @override
-  void runBuild() {
-    final created = build();
+  WhenComplete runBuild() {
     final ref =
         this.ref as $Ref<AsyncValue<List<ChatMessage>>, List<ChatMessage>>;
     final element =
@@ -53,6 +52,6 @@ abstract class _$ChatMessagesNotifier
               Object?,
               Object?
             >;
-    element.handleValue(ref, created);
+    return element.handleCreate(ref, build);
   }
 }
