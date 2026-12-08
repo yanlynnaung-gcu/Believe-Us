@@ -167,7 +167,7 @@ class WdPartnerBottomCard extends StatelessWidget {
 
             // Secondary Button: View Arrival Logs & Safe Places
             GestureDetector(
-              onTap: () => context.push(AppRoutes.locationDetails),
+              onTap: () => context.pushNamed(AppRouteNames.locationDetails),
               child: Container(
                 height: 38.h,
                 width: double.infinity,

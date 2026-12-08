@@ -12,18 +12,18 @@ import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/emergency/data/repositories/emergency_repository.dart';
 import 'package:thae_nge_lay/features/emergency/data/services/volume_button_service.dart';
-import 'package:thae_nge_lay/features/emergency/domain/models/emergency_sos_model.dart';
+import 'package:thae_nge_lay/features/emergency/domain/emergency_sos_model.dart';
 import 'package:thae_nge_lay/features/emergency/presentation/controllers/emergency_controller.dart';
-import 'package:thae_nge_lay/features/emergency/presentation/screens/emergency_alarm_screen.dart';
-import 'package:thae_nge_lay/features/location/data/services/location_service.dart';
+import 'package:thae_nge_lay/features/emergency/presentation/screens/sc_emergency_alarm_screen.dart';
+import 'package:thae_nge_lay/features/location/services/location_service.dart';
 import 'package:thae_nge_lay/features/location_trust/data/repositories/location_arrival_repository.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/trusted_place_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/trusted_place_model.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_controller.dart';
 import 'package:thae_nge_lay/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_summary.dart';
 import 'package:thae_nge_lay/features/pairing/domain/repositories/pairing_repository.dart';
-import 'package:thae_nge_lay/services/mqtt_sos_service.dart';
+import 'package:thae_nge_lay/features/emergency/data/services/mqtt_sos_service.dart';
 
 class _FakeLocalStorageService extends Fake implements LocalStorageService {
   @override

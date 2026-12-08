@@ -1,5 +1,5 @@
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/trusted_place_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/trusted_place_model.dart';
 
 class LocationDetailState {
   final double currentUserLatitude;

@@ -44,22 +44,7 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
-# Spring Boot Backend Build Files & Database Artifacts
-backend/**/target/
-backend/**/.mvn/
-backend/**/*.log
-backend/**/data/
-*.mv.db
-*.trace.db
-backend/**/data/
-backend/**/uploads/
-backend/**/.moquette*
-data/
-uploads/
-*.db
-*.mv.db
-.neon
-node_modules/
+# Local environment secrets
 .env
 .env.*
 .env.local

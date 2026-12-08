@@ -1,11 +1,13 @@
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/utils/image_provider_helper.dart';
-import 'package:thae_nge_lay/features/home/presentation/controllers/couple_media_controller.dart';
+import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
 import 'package:thae_nge_lay/features/location/presentation/utils/romantic_marker_generator.dart';
 
 /// Loads custom partner and user BitmapDescriptor icons
-Future<Map<String, BitmapDescriptor>> loadCoupleMarkerIcons(CoupleMediaState media) async {
+Future<Map<String, BitmapDescriptor>> loadCoupleMarkerIcons(
+  CoupleMediaState media,
+) async {
   final Map<String, BitmapDescriptor> icons = {};
   try {
     icons['partner'] = await RomanticMarkerGenerator.createCoupleMarker(

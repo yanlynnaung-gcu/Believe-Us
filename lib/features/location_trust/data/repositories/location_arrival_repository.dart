@@ -5,9 +5,9 @@ import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/features/location_trust/data/datasources/initial_location_trust_data.dart';
 import 'package:thae_nge_lay/features/location_trust/data/services/geocoding_service.dart';
 import 'package:thae_nge_lay/features/location_trust/data/services/smart_arrival_engine.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/trusted_place_model.dart';
-import 'package:thae_nge_lay/features/notifications/data/services/fcm_notification_service.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/trusted_place_model.dart';
+import 'package:thae_nge_lay/features/notifications/service/fcm_notification_service.dart';
 
 class LocationArrivalRepository {
   final Dio _dio;
@@ -18,12 +18,12 @@ class LocationArrivalRepository {
     Dio? dio,
     required GeocodingService geocodingService,
     required FcmNotificationService fcmService,
-  })  : _dio = dio ?? Dio(),
-        _fcmService = fcmService,
-        _arrivalEngine = SmartArrivalEngine(
-          geocodingService: geocodingService,
-          fcmService: fcmService,
-        );
+  }) : _dio = dio ?? Dio(),
+       _fcmService = fcmService,
+       _arrivalEngine = SmartArrivalEngine(
+         geocodingService: geocodingService,
+         fcmService: fcmService,
+       );
 
   final List<TrustedPlaceModel> _cachedTrustedPlaces =
       getInitialTrustedPlaces();
@@ -36,14 +36,11 @@ class LocationArrivalRepository {
     double lat2,
     double lon2,
   ) {
-    return SmartArrivalEngine.calculateDistanceMeters(
-        lat1, lon1, lat2, lon2);
+    return SmartArrivalEngine.calculateDistanceMeters(lat1, lon1, lat2, lon2);
   }
 
   Future<Either<Failure, List<PartnerLocationArrivalModel>>>
-      getTodayArrivalLogs({
-    String userId = 'partner_thae_nge_lay',
-  }) async {
+  getTodayArrivalLogs({String userId = 'partner_thae_nge_lay'}) async {
     try {
       final response = await _dio.get('${ApiEndpoints.arrivalsPath}/$userId');
       if (response.statusCode == 200 && response.data is List) {
@@ -132,7 +129,8 @@ class LocationArrivalRepository {
         return right(created);
       }
       return left(
-          Failure.server('Failed to save place: ${response.statusCode}'));
+        Failure.server('Failed to save place: ${response.statusCode}'),
+      );
     } on DioException catch (_) {
       final fallback = TrustedPlaceModel(
         id: 'place-${DateTime.now().millisecondsSinceEpoch}',
@@ -153,7 +151,7 @@ class LocationArrivalRepository {
   }
 
   Future<Either<Failure, PartnerLocationArrivalModel>>
-      processLocationHeartbeat({
+  processLocationHeartbeat({
     required String partnerId,
     required String partnerName,
     required double latitude,
@@ -182,8 +180,7 @@ class LocationArrivalRepository {
         );
         return right(arrivalLog);
       }
-      return left(
-          Failure.server('Heartbeat failed: ${response.statusCode}'));
+      return left(Failure.server('Heartbeat failed: ${response.statusCode}'));
     } on DioException catch (_) {
       return _arrivalEngine.processLocalHeartbeat(
         partnerId: partnerId,
@@ -207,10 +204,7 @@ class LocationArrivalRepository {
     try {
       await _dio.post(
         ApiEndpoints.nudgePath,
-        data: {
-          'partnerName': partnerName,
-          'senderName': 'You',
-        },
+        data: {'partnerName': partnerName, 'senderName': 'You'},
       );
       _fcmService.triggerTextMessagePush(
         senderName: 'You',

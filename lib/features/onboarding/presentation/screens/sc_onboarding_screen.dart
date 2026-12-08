@@ -1,26 +1,20 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
-import 'package:thae_nge_lay/features/onboarding/domain/models/onboarding_item.dart';
+import 'package:thae_nge_lay/features/onboarding/domain/onboarding_item.dart';
 import 'package:thae_nge_lay/features/onboarding/presentation/controllers/onboarding_controller.dart';
 import 'package:thae_nge_lay/features/onboarding/presentation/widgets/wd_onboarding_controls.dart';
 import 'package:thae_nge_lay/features/onboarding/presentation/widgets/wd_onboarding_header.dart';
 import 'package:thae_nge_lay/features/onboarding/presentation/widgets/wd_onboarding_page_card.dart';
 
-class OnboardingScreen extends ConsumerStatefulWidget {
+class OnboardingScreen extends HookConsumerWidget {
   const OnboardingScreen({super.key});
 
-  @override
-  ConsumerState<OnboardingScreen> createState() => _OnboardingScreenState();
-}
-
-class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  final PageController _pageController = PageController();
-
-  final List<OnboardingItem> _pages = const [
+  static const List<OnboardingItem> _pages = [
     OnboardingItem(
       title: 'Two Hearts, One Sacred Space',
       subtitle:
@@ -48,47 +42,42 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   ];
 
   @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  void _onNext() async {
-    final currentIndex = ref.read(onboardingControllerProvider);
-    if (currentIndex < _pages.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOutCubic,
-      );
-    } else {
-      await ref.read(onboardingControllerProvider.notifier).completeOnboarding();
-      if (mounted) {
-        context.go(AppRoutes.login);
-      }
-    }
-  }
-
-  void _onSkip() async {
-    await ref.read(onboardingControllerProvider.notifier).completeOnboarding();
-    if (mounted) {
-      context.go(AppRoutes.login);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final pageController = usePageController();
     final currentIndex = ref.watch(onboardingControllerProvider);
     final isLastPage = currentIndex == _pages.length - 1;
+
+    Future<void> onNext() async {
+      final index = ref.read(onboardingControllerProvider);
+      if (index < _pages.length - 1) {
+        pageController.nextPage(
+          duration: const Duration(milliseconds: 350),
+          curve: Curves.easeInOutCubic,
+        );
+      } else {
+        await ref.read(onboardingControllerProvider.notifier).completeOnboarding();
+        if (context.mounted) {
+          context.goNamed(AppRouteNames.login);
+        }
+      }
+    }
+
+    Future<void> onSkip() async {
+      await ref.read(onboardingControllerProvider.notifier).completeOnboarding();
+      if (context.mounted) {
+        context.goNamed(AppRouteNames.login);
+      }
+    }
 
     return Scaffold(
       backgroundColor: BelieveColors.background,
       body: SafeArea(
         child: Column(
           children: [
-            WdOnboardingHeader(isLastPage: isLastPage, onSkip: _onSkip),
+            WdOnboardingHeader(isLastPage: isLastPage, onSkip: onSkip),
             Expanded(
               child: PageView.builder(
-                controller: _pageController,
+                controller: pageController,
                 itemCount: _pages.length,
                 onPageChanged: (index) {
                   ref
@@ -104,7 +93,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               currentIndex: currentIndex,
               pageCount: _pages.length,
               isLastPage: isLastPage,
-              onNext: _onNext,
+              onNext: onNext,
             ),
           ],
         ),

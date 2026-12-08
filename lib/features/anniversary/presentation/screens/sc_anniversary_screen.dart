@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/features/anniversary/presentation/controllers/anniversary_notifier.dart';
@@ -7,15 +8,10 @@ import 'package:thae_nge_lay/features/anniversary/presentation/widgets/wd_add_mi
 import 'package:thae_nge_lay/features/anniversary/presentation/widgets/wd_anniversary_days_banner.dart';
 import 'package:thae_nge_lay/features/anniversary/presentation/widgets/wd_milestone_card.dart';
 
-class AnniversaryScreen extends ConsumerStatefulWidget {
+class AnniversaryScreen extends ConsumerWidget {
   const AnniversaryScreen({super.key});
 
-  @override
-  ConsumerState<AnniversaryScreen> createState() => _AnniversaryScreenState();
-}
-
-class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen> {
-  void _openAddMilestoneSheet() {
+  void _openAddMilestoneSheet(BuildContext context, WidgetRef ref) {
     WdAddMilestoneSheet.show(
       context,
       onSave: ({
@@ -36,13 +32,14 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen> {
     );
   }
 
-  Future<void> _editAnniversaryDate() async {
+  Future<void> _editAnniversaryDate(BuildContext context, WidgetRef ref) async {
     final state = ref.read(anniversaryProvider);
     final initialDate = state.officialStartDate ?? DateTime.now();
 
     final picked = await showDatePicker(
       context: context,
-      initialDate: initialDate.isAfter(DateTime.now()) ? DateTime.now() : initialDate,
+      initialDate:
+          initialDate.isAfter(DateTime.now()) ? DateTime.now() : initialDate,
       firstDate: DateTime(1970),
       lastDate: DateTime.now(),
       helpText: 'Select Couple Official Start Date',
@@ -53,7 +50,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen> {
           .read(anniversaryProvider.notifier)
           .updateAnniversaryDate(picked);
 
-      if (mounted) {
+      if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -68,7 +65,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(anniversaryProvider);
 
     return Scaffold(
@@ -77,17 +74,17 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen> {
         title: const Text('Shared Anniversary Timeline'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 20),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.edit_calendar_rounded, color: BelieveColors.primary),
             tooltip: 'Edit Start Date',
-            onPressed: _editAnniversaryDate,
+            onPressed: () => _editAnniversaryDate(context, ref),
           ),
           IconButton(
             icon: const Icon(Icons.add_rounded, color: BelieveColors.primary),
-            onPressed: _openAddMilestoneSheet,
+            onPressed: () => _openAddMilestoneSheet(context, ref),
           ),
         ],
       ),
@@ -102,7 +99,7 @@ class _AnniversaryScreenState extends ConsumerState<AnniversaryScreen> {
                   children: [
                     WdAnniversaryDaysBanner(
                       daysTogether: state.daysTogether,
-                      onTapEditDate: _editAnniversaryDate,
+                      onTapEditDate: () => _editAnniversaryDate(context, ref),
                     ),
                     SizedBox(height: 24.h),
                     Text(

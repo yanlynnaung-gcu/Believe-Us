@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_controller.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/widgets/wd_arrival_timeline_tab.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/widgets/wd_live_status_card.dart';

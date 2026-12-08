@@ -10,10 +10,10 @@ import 'package:thae_nge_lay/features/auth/data/repositories/auth_repository_imp
 import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
 import 'package:thae_nge_lay/features/auth/domain/repositories/auth_repository.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
-import 'package:thae_nge_lay/features/auth/presentation/screens/forgot_password_screen.dart';
-import 'package:thae_nge_lay/features/auth/presentation/screens/login_screen.dart';
-import 'package:thae_nge_lay/features/auth/presentation/screens/otp_verify_screen.dart';
-import 'package:thae_nge_lay/features/home/presentation/controllers/couple_media_controller.dart';
+import 'package:thae_nge_lay/features/auth/presentation/screens/sc_forgot_password_screen.dart';
+import 'package:thae_nge_lay/features/auth/presentation/screens/sc_login_screen.dart';
+import 'package:thae_nge_lay/features/auth/presentation/screens/sc_otp_verify_screen.dart';
+import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
 import 'package:thae_nge_lay/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_space.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_summary.dart';
@@ -23,8 +23,12 @@ class MockAuthRepository implements AuthRepository {
   UserProfile? registeredUser;
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> sendEmailOtp(String email) async {
-    return Right({'message': 'A 6-digit verification code has been sent to $email'});
+  Future<Either<Failure, Map<String, dynamic>>> sendEmailOtp(
+    String email,
+  ) async {
+    return Right({
+      'message': 'A 6-digit verification code has been sent to $email',
+    });
   }
 
   @override
@@ -43,8 +47,12 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> sendForgotPasswordOtp(String email) async {
-    return Right({'message': 'A 6-digit verification code has been sent to $email'});
+  Future<Either<Failure, Map<String, dynamic>>> sendForgotPasswordOtp(
+    String email,
+  ) async {
+    return Right({
+      'message': 'A 6-digit verification code has been sent to $email',
+    });
   }
 
   @override
@@ -141,16 +149,18 @@ class MockAuthRepository implements AuthRepository {
     String? avatarUrl,
     DateTime? anniversaryDate,
   }) async {
-    return Right(UserProfile(
-      id: userId,
-      displayName: displayName,
-      emailOrPhone: 'user@believeus.app',
-      role: role ?? 'BOYFRIEND',
-      birthday: birthday,
-      photoUrl: avatarUrl,
-      anniversaryDate: anniversaryDate,
-      isProfileComplete: true,
-    ));
+    return Right(
+      UserProfile(
+        id: userId,
+        displayName: displayName,
+        emailOrPhone: 'user@believeus.app',
+        role: role ?? 'BOYFRIEND',
+        birthday: birthday,
+        photoUrl: avatarUrl,
+        anniversaryDate: anniversaryDate,
+        isProfileComplete: true,
+      ),
+    );
   }
 
   @override
@@ -175,22 +185,28 @@ class MockPairingRepository implements PairingRepository {
     required String currentUserId,
     required String inviteCode,
   }) async {
-    return Right(CoupleSpace(
-      id: 'space_real_123',
-      user1Id: 'usr_boyfriend',
-      user2Id: currentUserId,
-      inviteCode: inviteCode,
-      pairedAt: DateTime.now(),
-    ));
+    return Right(
+      CoupleSpace(
+        id: 'space_real_123',
+        user1Id: 'usr_boyfriend',
+        user2Id: currentUserId,
+        inviteCode: inviteCode,
+        pairedAt: DateTime.now(),
+      ),
+    );
   }
 
   @override
-  Future<Either<Failure, CoupleSpace?>> getCoupleSpace(String coupleSpaceId) async {
+  Future<Either<Failure, CoupleSpace?>> getCoupleSpace(
+    String coupleSpaceId,
+  ) async {
     return const Right(null);
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> checkPairingStatus(String userId) async {
+  Future<Either<Failure, Map<String, dynamic>>> checkPairingStatus(
+    String userId,
+  ) async {
     return const Right({'isPaired': false});
   }
 
@@ -199,26 +215,28 @@ class MockPairingRepository implements PairingRepository {
     required String coupleSpaceId,
     String? userId,
   }) async {
-    return Right(CoupleSummary(
-      coupleSpaceId: coupleSpaceId,
-      coverPhotoUrl: '/uploads/covers/our_space.jpg',
-      daysTogether: 42,
-      myProfile: const UserProfile(
-        id: 'usr_boyfriend',
-        displayName: 'Ko Ko',
-        emailOrPhone: 'koko@believeus.app',
-        role: 'BOYFRIEND',
-        photoUrl: '/uploads/avatars/koko.jpg',
+    return Right(
+      CoupleSummary(
+        coupleSpaceId: coupleSpaceId,
+        coverPhotoUrl: '/uploads/covers/our_space.jpg',
+        daysTogether: 42,
+        myProfile: const UserProfile(
+          id: 'usr_boyfriend',
+          displayName: 'Ko Ko',
+          emailOrPhone: 'koko@believeus.app',
+          role: 'BOYFRIEND',
+          photoUrl: '/uploads/avatars/koko.jpg',
+        ),
+        partnerProfile: UserProfile(
+          id: 'usr_girlfriend',
+          displayName: 'Thae Nge Lay',
+          emailOrPhone: 'thae@believeus.app',
+          role: 'GIRLFRIEND',
+          birthday: DateTime(2000, 8, 20),
+          photoUrl: '/uploads/avatars/thae.jpg',
+        ),
       ),
-      partnerProfile: UserProfile(
-        id: 'usr_girlfriend',
-        displayName: 'Thae Nge Lay',
-        emailOrPhone: 'thae@believeus.app',
-        role: 'GIRLFRIEND',
-        birthday: DateTime(2000, 8, 20),
-        photoUrl: '/uploads/avatars/thae.jpg',
-      ),
-    ));
+    );
   }
 
   @override
@@ -226,11 +244,13 @@ class MockPairingRepository implements PairingRepository {
     required String coupleSpaceId,
     required DateTime anniversaryDate,
   }) async {
-    return Right(CoupleSummary(
-      coupleSpaceId: coupleSpaceId,
-      anniversaryDate: anniversaryDate,
-      daysTogether: 1,
-    ));
+    return Right(
+      CoupleSummary(
+        coupleSpaceId: coupleSpaceId,
+        anniversaryDate: anniversaryDate,
+        daysTogether: 1,
+      ),
+    );
   }
 
   @override
@@ -281,7 +301,8 @@ class MockLocalStorageService implements LocalStorageService {
   @override
   String? get partnerAvatarPath => _partnerAvatar;
   @override
-  Future<void> setPartnerAvatarPath(String? path) async => _partnerAvatar = path;
+  Future<void> setPartnerAvatarPath(String? path) async =>
+      _partnerAvatar = path;
   @override
   String? get partnerName => _partnerName;
   @override
@@ -316,97 +337,106 @@ void main() {
       mockStorage = MockLocalStorageService();
     });
 
-    testWidgets('LoginScreen toggles between Sign In and Sign Up tabs cleanly and shows Forgot Password', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(mockAuthRepo),
-            localStorageServiceProvider.overrideWithValue(mockStorage),
-          ],
-          child: ScreenUtilInit(
-            designSize: const Size(390, 844),
-            builder: (context, child) => const MaterialApp(
-              home: LoginScreen(),
+    testWidgets(
+      'LoginScreen toggles between Sign In and Sign Up tabs cleanly and shows Forgot Password',
+      (tester) async {
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWithValue(mockAuthRepo),
+              localStorageServiceProvider.overrideWithValue(mockStorage),
+            ],
+            child: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              builder: (context, child) =>
+                  const MaterialApp(home: LoginScreen()),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Initially on Sign In tab (Email OTP tab removed)
-      expect(find.text('Welcome Back, My Love'), findsOneWidget);
-      expect(find.text('Sign In With Love 💕'), findsOneWidget);
-      expect(find.text('Forgot Password?'), findsOneWidget);
-      expect(find.text('Continue with Google Account'), findsOneWidget);
+        // Initially on Sign In tab (Email OTP tab removed)
+        expect(find.text('Welcome Back, My Love'), findsOneWidget);
+        expect(find.text('Sign In With Love 💕'), findsOneWidget);
+        expect(find.text('Forgot Password?'), findsOneWidget);
+        expect(find.text('Continue with Google Account'), findsOneWidget);
 
-      // Email OTP tab is removed completely
-      expect(find.text('Email OTP 💌'), findsNothing);
-      expect(find.text('Free Email OTP Sign-In'), findsNothing);
+        // Email OTP tab is removed completely
+        expect(find.text('Email OTP 💌'), findsNothing);
+        expect(find.text('Free Email OTP Sign-In'), findsNothing);
 
-      // Tap on "Sign Up ✨" tab
-      await tester.tap(find.text('Sign Up ✨'));
-      await tester.pumpAndSettle();
+        // Tap on "Sign Up ✨" tab
+        await tester.tap(find.text('Sign Up ✨'));
+        await tester.pumpAndSettle();
 
-      // Now on Create Account tab
-      expect(find.text('Create Our Love Account'), findsOneWidget);
-      expect(find.text('Your Romantic Display Name'), findsOneWidget);
-      expect(find.text('Boyfriend'), findsOneWidget);
-      expect(find.text('Girlfriend'), findsOneWidget);
-      expect(find.text('Your Birthday'), findsOneWidget);
-      expect(find.text('Create Our Love Account ✨'), findsOneWidget);
+        // Now on Create Account tab
+        expect(find.text('Create Our Love Account'), findsOneWidget);
+        expect(find.text('Your Romantic Display Name'), findsOneWidget);
+        expect(find.text('Boyfriend'), findsOneWidget);
+        expect(find.text('Girlfriend'), findsOneWidget);
+        expect(find.text('Your Birthday'), findsOneWidget);
+        expect(find.text('Create Our Love Account ✨'), findsOneWidget);
 
-      // Tap back to "Sign In 💕" tab
-      await tester.tap(find.text('Sign In 💕'));
-      await tester.pumpAndSettle();
-      expect(find.text('Welcome Back, My Love'), findsOneWidget);
-      expect(find.text('Forgot Password?'), findsOneWidget);
-    });
+        // Tap back to "Sign In 💕" tab
+        await tester.tap(find.text('Sign In 💕'));
+        await tester.pumpAndSettle();
+        expect(find.text('Welcome Back, My Love'), findsOneWidget);
+        expect(find.text('Forgot Password?'), findsOneWidget);
+      },
+    );
 
-    testWidgets('ForgotPasswordScreen renders request OTP step and transitions to reset step', (tester) async {
-      tester.view.physicalSize = const Size(1170, 2532);
-      tester.view.devicePixelRatio = 3.0;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
+    testWidgets(
+      'ForgotPasswordScreen renders request OTP step and transitions to reset step',
+      (tester) async {
+        tester.view.physicalSize = const Size(1170, 2532);
+        tester.view.devicePixelRatio = 3.0;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(mockAuthRepo),
-            localStorageServiceProvider.overrideWithValue(mockStorage),
-          ],
-          child: ScreenUtilInit(
-            designSize: const Size(390, 844),
-            builder: (context, child) => const MaterialApp(
-              home: ForgotPasswordScreen(initialEmail: 'tester@believeus.app'),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWithValue(mockAuthRepo),
+              localStorageServiceProvider.overrideWithValue(mockStorage),
+            ],
+            child: ScreenUtilInit(
+              designSize: const Size(390, 844),
+              builder: (context, child) => const MaterialApp(
+                home: ForgotPasswordScreen(
+                  initialEmail: 'tester@believeus.app',
+                ),
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      // Step 1: Request OTP
-      expect(find.text('Forgot Password'), findsOneWidget);
-      expect(find.text('Find Your Account'), findsOneWidget);
-      expect(find.text('tester@believeus.app'), findsOneWidget);
-      expect(find.text('Send 6-Digit OTP Code 💌'), findsOneWidget);
+        // Step 1: Request OTP
+        expect(find.text('Forgot Password'), findsOneWidget);
+        expect(find.text('Find Your Account'), findsOneWidget);
+        expect(find.text('tester@believeus.app'), findsOneWidget);
+        expect(find.text('Send 6-Digit OTP Code 💌'), findsOneWidget);
 
-      // Tap Send OTP
-      await tester.ensureVisible(find.text('Send 6-Digit OTP Code 💌'));
-      await tester.tap(find.text('Send 6-Digit OTP Code 💌'));
-      await tester.pumpAndSettle();
+        // Tap Send OTP
+        await tester.ensureVisible(find.text('Send 6-Digit OTP Code 💌'));
+        await tester.tap(find.text('Send 6-Digit OTP Code 💌'));
+        await tester.pumpAndSettle();
 
-      // Step 2: Reset Password with OTP
-      expect(find.text('Reset Password'), findsWidgets);
-      expect(find.text('Code sent to tester@believeus.app'), findsOneWidget);
-      expect(find.text('Enter 6-Digit Code'), findsOneWidget);
-      expect(find.text('New Password'), findsOneWidget);
-      expect(find.text('Confirm New Password'), findsOneWidget);
-      expect(find.text('Reset Password 💕'), findsOneWidget);
-    });
+        // Step 2: Reset Password with OTP
+        expect(find.text('Reset Password'), findsWidgets);
+        expect(find.text('Code sent to tester@believeus.app'), findsOneWidget);
+        expect(find.text('Enter 6-Digit Code'), findsOneWidget);
+        expect(find.text('New Password'), findsOneWidget);
+        expect(find.text('Confirm New Password'), findsOneWidget);
+        expect(find.text('Reset Password 💕'), findsOneWidget);
+      },
+    );
 
-    testWidgets('OtpVerifyScreen renders 6 digits and email recipient badge', (tester) async {
+    testWidgets('OtpVerifyScreen renders 6 digits and email recipient badge', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
@@ -430,25 +460,25 @@ void main() {
       expect(find.byType(TextField), findsNWidgets(6));
     });
 
-    test('CoupleMediaController populates real partner name, avatar, and birthday from CoupleSummary', () async {
-      final container = ProviderContainer(
-        overrides: [
-          authRepositoryProvider.overrideWithValue(mockAuthRepo),
-          pairingRepositoryProvider.overrideWithValue(mockPairingRepo),
-          localStorageServiceProvider.overrideWithValue(mockStorage),
-          authStateProvider.overrideWith(() => _TestAuthStateNotifier()),
-        ],
-      );
+    test(
+      'CoupleMediaController populates real partner name, avatar, and birthday from CoupleSummary',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(mockAuthRepo),
+            pairingRepositoryProvider.overrideWithValue(mockPairingRepo),
+            localStorageServiceProvider.overrideWithValue(mockStorage),
+            authStateProvider.overrideWith(() => _TestAuthStateNotifier()),
+          ],
+        );
 
-      final controller = container.read(coupleMediaProvider.notifier);
-      final summaryResult = await mockPairingRepo.getCoupleSummary(
-        coupleSpaceId: 'space_real_123',
-        userId: 'usr_boyfriend',
-      );
+        final controller = container.read(coupleMediaProvider.notifier);
+        final summaryResult = await mockPairingRepo.getCoupleSummary(
+          coupleSpaceId: 'space_real_123',
+          userId: 'usr_boyfriend',
+        );
 
-      summaryResult.fold(
-        (_) => fail('Failed to get summary'),
-        (summary) {
+        summaryResult.fold((_) => fail('Failed to get summary'), (summary) {
           controller.initFromCoupleSummary(summary);
           final state = container.read(coupleMediaProvider);
           expect(state.partnerName, equals('Thae Nge Lay'));
@@ -457,30 +487,33 @@ void main() {
           expect(state.userAvatarPath, equals('/uploads/avatars/koko.jpg'));
           expect(state.partnerBirthday.month, equals(8));
           expect(state.partnerBirthday.day, equals(20));
-        },
-      );
-    });
+        });
+      },
+    );
 
-    test('UserProfile model supports readValue serialization from backend email and avatarUrl', () {
-      final backendJson = {
-        'id': 'usr_real_001',
-        'email': 'thae@believeus.app',
-        'displayName': 'Thae Nge Lay',
-        'role': 'GIRLFRIEND',
-        'avatarUrl': '/uploads/avatars/thae_real.jpg',
-        'birthday': '2000-08-20',
-      };
+    test(
+      'UserProfile model supports readValue serialization from backend email and avatarUrl',
+      () {
+        final backendJson = {
+          'id': 'usr_real_001',
+          'email': 'thae@believeus.app',
+          'displayName': 'Thae Nge Lay',
+          'role': 'GIRLFRIEND',
+          'avatarUrl': '/uploads/avatars/thae_real.jpg',
+          'birthday': '2000-08-20',
+        };
 
-      final profile = UserProfile.fromJson(backendJson);
-      expect(profile.id, equals('usr_real_001'));
-      expect(profile.displayName, equals('Thae Nge Lay'));
-      expect(profile.emailOrPhone, equals('thae@believeus.app'));
-      expect(profile.role, equals('GIRLFRIEND'));
-      expect(profile.photoUrl, equals('/uploads/avatars/thae_real.jpg'));
-      expect(profile.birthday?.year, equals(2000));
-      expect(profile.birthday?.month, equals(8));
-      expect(profile.birthday?.day, equals(20));
-    });
+        final profile = UserProfile.fromJson(backendJson);
+        expect(profile.id, equals('usr_real_001'));
+        expect(profile.displayName, equals('Thae Nge Lay'));
+        expect(profile.emailOrPhone, equals('thae@believeus.app'));
+        expect(profile.role, equals('GIRLFRIEND'));
+        expect(profile.photoUrl, equals('/uploads/avatars/thae_real.jpg'));
+        expect(profile.birthday?.year, equals(2000));
+        expect(profile.birthday?.month, equals(8));
+        expect(profile.birthday?.day, equals(20));
+      },
+    );
   });
 }
 

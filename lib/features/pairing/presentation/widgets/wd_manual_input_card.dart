@@ -8,7 +8,6 @@ import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/controllers/pairing_controller.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_lock_security_card.dart';
 
-/// 6-digit Code Input Card with Connect Button & Security Badge
 class WdManualInputCard extends StatelessWidget {
   final TextEditingController codeController;
   final PairingUIState pairingState;
@@ -30,7 +29,9 @@ class WdManualInputCard extends StatelessWidget {
         const Center(
           child: Row(
             children: [
-              Expanded(child: Divider(color: BelieveColors.border, thickness: 1)),
+              Expanded(
+                child: Divider(color: BelieveColors.border, thickness: 1),
+              ),
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 12),
                 child: Text(
@@ -42,7 +43,9 @@ class WdManualInputCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(child: Divider(color: BelieveColors.border, thickness: 1)),
+              Expanded(
+                child: Divider(color: BelieveColors.border, thickness: 1),
+              ),
             ],
           ),
         ),
@@ -169,10 +172,14 @@ class WdManualInputCard extends StatelessWidget {
                 ),
               ),
 
-              if (pairingState.errorMessage != null && !pairingState.isLoading) ...[
+              if (pairingState.errorMessage != null &&
+                  !pairingState.isLoading) ...[
                 SizedBox(height: 14.h),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 14.w,
+                    vertical: 10.h,
+                  ),
                   decoration: BoxDecoration(
                     color: BelieveColors.error.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(12.r),

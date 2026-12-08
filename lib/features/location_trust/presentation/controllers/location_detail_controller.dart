@@ -6,10 +6,10 @@ import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/location_trust/data/repositories/location_arrival_repository.dart';
 import 'package:thae_nge_lay/features/location_trust/data/services/geocoding_service.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/trusted_place_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/trusted_place_model.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_state.dart';
-import 'package:thae_nge_lay/features/notifications/data/services/fcm_notification_service.dart';
+import 'package:thae_nge_lay/features/notifications/service/fcm_notification_service.dart';
 
 export 'location_detail_state.dart';
 
@@ -58,10 +58,11 @@ class LocationDetailController extends _$LocationDetailController {
     _locSub = ws.onEvent('LOCATION_UPDATE').listen((e) {
       try {
         final arrival = PartnerLocationArrivalModel.fromJson(
-            Map<String, dynamic>.from(e.data));
+          Map<String, dynamic>.from(e.data),
+        );
         final updatedList = [
           arrival,
-          ...state.todayArrivalLogs.where((l) => l.id != arrival.id)
+          ...state.todayArrivalLogs.where((l) => l.id != arrival.id),
         ];
         _updateStateWithLogs(updatedList);
       } catch (_) {}
@@ -99,19 +100,18 @@ class LocationDetailController extends _$LocationDetailController {
   }
 
   void _loadInitialData(
-      LocationArrivalRepository repo, String partnerId) async {
+    LocationArrivalRepository repo,
+    String partnerId,
+  ) async {
     final logsEither = await repo.getTodayArrivalLogs(userId: partnerId);
     final placesEither = await repo.getTrustedPlaces(userId: partnerId);
 
-    logsEither.fold(
-      (_) => state = state.copyWith(isLoading: false),
-      (logs) {
-        placesEither.fold(
-          (_) => _updateStateWithLogs(logs),
-          (places) => _updateStateWithLogs(logs, places: places),
-        );
-      },
-    );
+    logsEither.fold((_) => state = state.copyWith(isLoading: false), (logs) {
+      placesEither.fold(
+        (_) => _updateStateWithLogs(logs),
+        (places) => _updateStateWithLogs(logs, places: places),
+      );
+    });
   }
 
   void _updateStateWithLogs(
@@ -160,7 +160,8 @@ class LocationDetailController extends _$LocationDetailController {
     const r = 6371.0;
     final dLat = (lat2 - lat1) * pi / 180.0;
     final dLon = (lon2 - lon1) * pi / 180.0;
-    final a = sin(dLat / 2) * sin(dLat / 2) +
+    final a =
+        sin(dLat / 2) * sin(dLat / 2) +
         cos(lat1 * pi / 180.0) *
             cos(lat2 * pi / 180.0) *
             sin(dLon / 2) *
@@ -178,15 +179,12 @@ class LocationDetailController extends _$LocationDetailController {
     final logsEither = await repo.getTodayArrivalLogs(userId: partnerId);
     final placesEither = await repo.getTrustedPlaces(userId: partnerId);
 
-    logsEither.fold(
-      (_) => state = state.copyWith(isLoading: false),
-      (logs) {
-        placesEither.fold(
-          (_) => _updateStateWithLogs(logs),
-          (places) => _updateStateWithLogs(logs, places: places),
-        );
-      },
-    );
+    logsEither.fold((_) => state = state.copyWith(isLoading: false), (logs) {
+      placesEither.fold(
+        (_) => _updateStateWithLogs(logs),
+        (places) => _updateStateWithLogs(logs, places: places),
+      );
+    });
   }
 
   void selectArrivalLog(PartnerLocationArrivalModel? log) {
@@ -215,14 +213,9 @@ class LocationDetailController extends _$LocationDetailController {
       longitude: longitude,
     );
 
-    return result.fold(
-      (failure) => false,
-      (newPlace) {
-        state = state.copyWith(
-          trustedPlaces: [...state.trustedPlaces, newPlace],
-        );
-        return true;
-      },
-    );
+    return result.fold((failure) => false, (newPlace) {
+      state = state.copyWith(trustedPlaces: [...state.trustedPlaces, newPlace]);
+      return true;
+    });
   }
 }

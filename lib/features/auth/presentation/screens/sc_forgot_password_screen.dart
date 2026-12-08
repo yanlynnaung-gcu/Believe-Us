@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -14,65 +15,17 @@ import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_forgot_passwo
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_forgot_password_reset_step.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_otp_digit_input_row.dart';
 
-class ForgotPasswordScreen extends ConsumerStatefulWidget {
+class ForgotPasswordScreen extends HookConsumerWidget {
   final String initialEmail;
 
   const ForgotPasswordScreen({super.key, this.initialEmail = ''});
 
-  @override
-  ConsumerState<ForgotPasswordScreen> createState() =>
-      _ForgotPasswordScreenState();
-}
-
-class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
-  int _currentStep = 0;
-  late final TextEditingController _emailController;
-  final List<TextEditingController> _otpControllers =
-      List.generate(6, (_) => TextEditingController());
-  final List<FocusNode> _focusNodes = List.generate(6, (_) => FocusNode());
-  final TextEditingController _newPasswordController = TextEditingController();
-  final TextEditingController _confirmPasswordController =
-      TextEditingController();
-  int _resendCountdown = 60;
-  Timer? _countdownTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _emailController = TextEditingController(text: widget.initialEmail);
-  }
-
-  @override
-  void dispose() {
-    _countdownTimer?.cancel();
-    _emailController.dispose();
-    for (final c in _otpControllers) {
-      c.dispose();
-    }
-    for (final f in _focusNodes) {
-      f.dispose();
-    }
-    _newPasswordController.dispose();
-    _confirmPasswordController.dispose();
-    super.dispose();
-  }
-
-  void _startCountdown() {
-    _countdownTimer?.cancel();
-    setState(() => _resendCountdown = 60);
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_resendCountdown > 0) {
-        setState(() => _resendCountdown--);
-      } else {
-        timer.cancel();
-      }
-    });
-  }
-
-  String get _otp => _otpControllers.map((c) => c.text.trim()).join();
-
-  void _showFeedback(String message, {bool isError = false}) {
-    if (!mounted) return;
+  void _showFeedback(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -84,88 +37,157 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     );
   }
 
-  void _onRequestOtp() async {
-    final email = _emailController.text.trim().toLowerCase();
-    if (email.isEmpty || !email.contains('@')) {
-      _showFeedback('Please enter a valid email address.', isError: true);
-      return;
-    }
-    final success = await ref
-        .read(authControllerProvider.notifier)
-        .sendForgotPasswordOtp(email);
-    if (mounted) {
-      if (success) {
-        setState(() => _currentStep = 1);
-        _startCountdown();
-        _showFeedback('A 6-digit code has been sent to $email');
-      } else {
-        final err = ref.read(authControllerProvider).errorMessage;
-        _showFeedback(err ?? 'Failed to send OTP code. Please try again.',
-            isError: true);
-      }
-    }
-  }
-
-  void _onResendOtp() async {
-    if (_resendCountdown > 0) return;
-    final email = _emailController.text.trim().toLowerCase();
-    final success = await ref
-        .read(authControllerProvider.notifier)
-        .sendForgotPasswordOtp(email);
-    if (mounted) {
-      if (success) {
-        _startCountdown();
-        _showFeedback('A fresh 6-digit code has been sent to $email');
-      } else {
-        final err = ref.read(authControllerProvider).errorMessage;
-        _showFeedback(err ?? 'Failed to resend code. Please try again.',
-            isError: true);
-      }
-    }
-  }
-
-  void _onResetPassword() async {
-    final email = _emailController.text.trim().toLowerCase();
-    final otp = _otp;
-    final newPassword = _newPasswordController.text;
-    final confirmPassword = _confirmPasswordController.text;
-
-    if (otp.length < 6) {
-      _showFeedback('Please enter all 6 digits of your verification code.',
-          isError: true);
-      return;
-    }
-    if (newPassword.isEmpty || newPassword.length < 6) {
-      _showFeedback('Password must be at least 6 characters long.',
-          isError: true);
-      return;
-    }
-    if (newPassword != confirmPassword) {
-      _showFeedback('Passwords do not match. Please re-enter.', isError: true);
-      return;
-    }
-
-    final success = await ref.read(authControllerProvider.notifier).resetPassword(
-          email: email,
-          otp: otp,
-          newPassword: newPassword,
-        );
-
-    if (mounted) {
-      if (success) {
-        _showFeedback(
-            'Password reset successfully! Please sign in with your new password.');
-        context.go(AppRoutes.login);
-      } else {
-        final err = ref.read(authControllerProvider).errorMessage;
-        _showFeedback(err ?? 'Failed to reset password. Please check your code.',
-            isError: true);
-      }
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentStep = useState(0);
+    final emailController = useTextEditingController(text: initialEmail);
+    final otpControllers = useMemoized(
+      () => List.generate(6, (_) => TextEditingController()),
+    );
+    final focusNodes = useMemoized(
+      () => List.generate(6, (_) => FocusNode()),
+    );
+    final newPasswordController = useTextEditingController();
+    final confirmPasswordController = useTextEditingController();
+    final resendCountdown = useState(60);
+    final countdownKey = useState(0);
+
+    useEffect(() {
+      return () {
+        for (final c in otpControllers) {
+          c.dispose();
+        }
+        for (final f in focusNodes) {
+          f.dispose();
+        }
+      };
+    }, const []);
+
+    useEffect(() {
+      if (countdownKey.value == 0) return null;
+      final timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+        if (resendCountdown.value > 0) {
+          resendCountdown.value--;
+        } else {
+          timer.cancel();
+        }
+      });
+      return timer.cancel;
+    }, [countdownKey.value]);
+
+    void startCountdown() {
+      resendCountdown.value = 60;
+      countdownKey.value++;
+    }
+
+    String currentOtp() => otpControllers.map((c) => c.text.trim()).join();
+
+    Future<void> onRequestOtp() async {
+      final email = emailController.text.trim().toLowerCase();
+      if (email.isEmpty || !email.contains('@')) {
+        _showFeedback(
+          context,
+          'Please enter a valid email address.',
+          isError: true,
+        );
+        return;
+      }
+      final success = await ref
+          .read(authControllerProvider.notifier)
+          .sendForgotPasswordOtp(email);
+      if (context.mounted) {
+        if (success) {
+          currentStep.value = 1;
+          startCountdown();
+          _showFeedback(context, 'A 6-digit code has been sent to $email');
+        } else {
+          final err = ref.read(authControllerProvider).errorMessage;
+          _showFeedback(
+            context,
+            err ?? 'Failed to send OTP code. Please try again.',
+            isError: true,
+          );
+        }
+      }
+    }
+
+    Future<void> onResendOtp() async {
+      if (resendCountdown.value > 0) return;
+      final email = emailController.text.trim().toLowerCase();
+      final success = await ref
+          .read(authControllerProvider.notifier)
+          .sendForgotPasswordOtp(email);
+      if (context.mounted) {
+        if (success) {
+          startCountdown();
+          _showFeedback(context, 'A fresh 6-digit code has been sent to $email');
+        } else {
+          final err = ref.read(authControllerProvider).errorMessage;
+          _showFeedback(
+            context,
+            err ?? 'Failed to resend code. Please try again.',
+            isError: true,
+          );
+        }
+      }
+    }
+
+    Future<void> onResetPassword() async {
+      final email = emailController.text.trim().toLowerCase();
+      final otp = currentOtp();
+      final newPassword = newPasswordController.text;
+      final confirmPassword = confirmPasswordController.text;
+
+      if (otp.length < 6) {
+        _showFeedback(
+          context,
+          'Please enter all 6 digits of your verification code.',
+          isError: true,
+        );
+        return;
+      }
+      if (newPassword.isEmpty || newPassword.length < 6) {
+        _showFeedback(
+          context,
+          'Password must be at least 6 characters long.',
+          isError: true,
+        );
+        return;
+      }
+      if (newPassword != confirmPassword) {
+        _showFeedback(
+          context,
+          'Passwords do not match. Please re-enter.',
+          isError: true,
+        );
+        return;
+      }
+
+      final success =
+          await ref.read(authControllerProvider.notifier).resetPassword(
+                email: email,
+                otp: otp,
+                newPassword: newPassword,
+              );
+
+      if (context.mounted) {
+        if (success) {
+          _showFeedback(
+            context,
+            'Password reset successfully! Please sign in with your new password.',
+          );
+          context.goNamed(AppRouteNames.login);
+        } else {
+          final err = ref.read(authControllerProvider).errorMessage;
+          _showFeedback(
+            context,
+            err ?? 'Failed to reset password. Please check your code.',
+            isError: true,
+          );
+        }
+      }
+    }
+
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
@@ -177,8 +199,8 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           icon:
               const Icon(LucideIcons.arrowLeft, color: BelieveColors.textPrimary),
           onPressed: () {
-            if (_currentStep == 1) {
-              setState(() => _currentStep = 0);
+            if (currentStep.value == 1) {
+              currentStep.value = 0;
             } else {
               context.pop();
             }
@@ -200,32 +222,32 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              WdForgotPasswordHeader(currentStep: _currentStep),
-              if (_currentStep == 0)
+              WdForgotPasswordHeader(currentStep: currentStep.value),
+              if (currentStep.value == 0)
                 WdForgotPasswordEmailStep(
-                  emailController: _emailController,
+                  emailController: emailController,
                   isLoading: authState.isLoading,
-                  onRequestOtp: _onRequestOtp,
+                  onRequestOtp: onRequestOtp,
                 )
               else
                 WdForgotPasswordResetStep(
-                  email: _emailController.text.trim().toLowerCase(),
-                  otpControllers: _otpControllers,
-                  focusNodes: _focusNodes,
-                  newPasswordController: _newPasswordController,
-                  confirmPasswordController: _confirmPasswordController,
-                  resendCountdown: _resendCountdown,
+                  email: emailController.text.trim().toLowerCase(),
+                  otpControllers: otpControllers,
+                  focusNodes: focusNodes,
+                  newPasswordController: newPasswordController,
+                  confirmPasswordController: confirmPasswordController,
+                  resendCountdown: resendCountdown.value,
                   isLoading: authState.isLoading,
                   onDigitChanged: (index, val) =>
                       WdOtpDigitInputRow.handleDigitChanged(
                     index: index,
                     value: val,
-                    controllers: _otpControllers,
-                    focusNodes: _focusNodes,
+                    controllers: otpControllers,
+                    focusNodes: focusNodes,
                   ),
-                  onResendOtp: _onResendOtp,
-                  onEditEmail: () => setState(() => _currentStep = 0),
-                  onResetPassword: _onResetPassword,
+                  onResendOtp: onResendOtp,
+                  onEditEmail: () => currentStep.value = 0,
+                  onResetPassword: onResetPassword,
                 ),
               const WdForgotPasswordFooter(),
             ],

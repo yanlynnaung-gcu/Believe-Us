@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -6,7 +7,7 @@ import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_otp_digit_input_row.dart';
 
-class WdForgotPasswordResetStep extends StatefulWidget {
+class WdForgotPasswordResetStep extends HookWidget {
   final String email;
   final List<TextEditingController> otpControllers;
   final List<FocusNode> focusNodes;
@@ -35,16 +36,10 @@ class WdForgotPasswordResetStep extends StatefulWidget {
   });
 
   @override
-  State<WdForgotPasswordResetStep> createState() =>
-      _WdForgotPasswordResetStepState();
-}
-
-class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
-  bool _obscureNewPassword = true;
-  bool _obscureConfirmPassword = true;
-
-  @override
   Widget build(BuildContext context) {
+    final obscureNewPassword = useState(true);
+    final obscureConfirmPassword = useState(true);
+
     return GlassmorphicCard(
       padding: EdgeInsets.all(22.r),
       child: Column(
@@ -64,7 +59,7 @@ class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
                 SizedBox(width: 10.w),
                 Expanded(
                   child: Text(
-                    'Code sent to ${widget.email}',
+                    'Code sent to $email',
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 12.sp,
@@ -74,7 +69,7 @@ class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
                   ),
                 ),
                 GestureDetector(
-                  onTap: widget.onEditEmail,
+                  onTap: onEditEmail,
                   child: Text(
                     'Edit',
                     style: GoogleFonts.plusJakartaSans(
@@ -99,23 +94,23 @@ class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
           ),
           SizedBox(height: 10.h),
           WdOtpDigitInputRow(
-            controllers: widget.otpControllers,
-            focusNodes: widget.focusNodes,
-            onDigitChanged: widget.onDigitChanged,
+            controllers: otpControllers,
+            focusNodes: focusNodes,
+            onDigitChanged: onDigitChanged,
           ),
           SizedBox(height: 10.h),
           Align(
             alignment: Alignment.centerRight,
             child: GestureDetector(
-              onTap: widget.resendCountdown > 0 ? null : widget.onResendOtp,
+              onTap: resendCountdown > 0 ? null : onResendOtp,
               child: Text(
-                widget.resendCountdown > 0
-                    ? 'Resend code in ${widget.resendCountdown}s'
+                resendCountdown > 0
+                    ? 'Resend code in ${resendCountdown}s'
                     : 'Resend 6-Digit Code 💌',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
-                  color: widget.resendCountdown > 0
+                  color: resendCountdown > 0
                       ? BelieveColors.textMuted
                       : BelieveColors.primary,
                 ),
@@ -133,21 +128,20 @@ class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.newPasswordController,
-            obscureText: _obscureNewPassword,
+            controller: newPasswordController,
+            obscureText: obscureNewPassword.value,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
               prefixIcon: const Icon(LucideIcons.lock, size: 18),
               hintText: 'At least 6 characters',
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscureNewPassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                  obscureNewPassword.value ? LucideIcons.eyeOff : LucideIcons.eye,
                   size: 18,
                   color: BelieveColors.textMuted,
                 ),
-                onPressed: () {
-                  setState(() => _obscureNewPassword = !_obscureNewPassword);
-                },
+                onPressed: () =>
+                    obscureNewPassword.value = !obscureNewPassword.value,
               ),
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             ),
@@ -163,28 +157,29 @@ class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.confirmPasswordController,
-            obscureText: _obscureConfirmPassword,
+            controller: confirmPasswordController,
+            obscureText: obscureConfirmPassword.value,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
               prefixIcon: const Icon(LucideIcons.lock, size: 18),
               hintText: 'Re-enter your new password',
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscureConfirmPassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                  obscureConfirmPassword.value
+                      ? LucideIcons.eyeOff
+                      : LucideIcons.eye,
                   size: 18,
                   color: BelieveColors.textMuted,
                 ),
-                onPressed: () {
-                  setState(() => _obscureConfirmPassword = !_obscureConfirmPassword);
-                },
+                onPressed: () =>
+                    obscureConfirmPassword.value = !obscureConfirmPassword.value,
               ),
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             ),
           ),
           SizedBox(height: 24.h),
           GestureDetector(
-            onTap: widget.isLoading ? null : widget.onResetPassword,
+            onTap: isLoading ? null : onResetPassword,
             child: Container(
               height: 52.h,
               width: double.infinity,
@@ -200,7 +195,7 @@ class _WdForgotPasswordResetStepState extends State<WdForgotPasswordResetStep> {
                 ],
               ),
               child: Center(
-                child: widget.isLoading
+                child: isLoading
                     ? const SizedBox(
                         width: 22,
                         height: 22,

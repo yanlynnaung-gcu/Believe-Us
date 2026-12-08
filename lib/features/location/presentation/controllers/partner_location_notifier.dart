@@ -1,8 +1,8 @@
 import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
-import 'package:thae_nge_lay/features/location/data/services/location_service.dart';
-import 'package:thae_nge_lay/features/location/domain/models/location_data.dart';
+import 'package:thae_nge_lay/features/location/domain/partner_location_status.dart';
+import 'package:thae_nge_lay/features/location/services/location_service.dart';
 
 part 'partner_location_notifier.g.dart';
 

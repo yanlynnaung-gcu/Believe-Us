@@ -25,7 +25,7 @@ class WdForgotPasswordFooter extends StatelessWidget {
               ),
             ),
             GestureDetector(
-              onTap: () => context.go(AppRoutes.login),
+              onTap: () => context.goNamed(AppRouteNames.login),
               child: Text(
                 'Sign In 💕',
                 style: GoogleFonts.plusJakartaSans(

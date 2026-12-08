@@ -12,28 +12,89 @@ import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
-import 'package:thae_nge_lay/features/home/presentation/widgets/home_redesign_widgets.dart';
-import 'package:thae_nge_lay/features/location/data/services/location_service.dart';
-import 'package:thae_nge_lay/features/location/presentation/screens/partner_map_screen.dart';
+import 'package:thae_nge_lay/features/home/widgets/wd_interlocking_dual_avatars.dart';
+import 'package:thae_nge_lay/features/location/services/location_service.dart';
+import 'package:thae_nge_lay/features/location/presentation/screens/sc_partner_map_screen.dart';
 import 'package:thae_nge_lay/features/location/presentation/utils/romantic_marker_generator.dart';
 import 'package:thae_nge_lay/features/location_trust/data/repositories/location_arrival_repository.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/trusted_place_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/trusted_place_model.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_controller.dart';
-import 'package:thae_nge_lay/features/location_trust/presentation/screens/partner_location_detail_screen.dart';
+import 'package:thae_nge_lay/features/location_trust/presentation/screens/sc_partner_location_detail_screen.dart';
 import 'package:thae_nge_lay/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_summary.dart';
 import 'package:thae_nge_lay/features/pairing/domain/repositories/pairing_repository.dart';
-import 'package:thae_nge_lay/features/settings/presentation/screens/contact_us_screen.dart';
-import 'package:thae_nge_lay/features/settings/presentation/screens/settings_screen.dart';
+import 'package:thae_nge_lay/features/settings/screens/sc_contact_us_screen.dart';
+import 'package:thae_nge_lay/features/settings/screens/sc_settings_screen.dart';
 
 final Uint8List _transparentPng = Uint8List.fromList([
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-  0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-  0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ]);
 
 class _MockHttpOverrides extends HttpOverrides {
@@ -164,9 +225,7 @@ class _FakeLocationArrivalRepository extends Fake
     implements LocationArrivalRepository {
   @override
   Future<Either<Failure, List<PartnerLocationArrivalModel>>>
-      getTodayArrivalLogs({
-    String userId = 'partner_thae_nge_lay',
-  }) async {
+  getTodayArrivalLogs({String userId = 'partner_thae_nge_lay'}) async {
     return const Right([]);
   }
 
@@ -221,45 +280,43 @@ class _FakePairingRepository extends Fake implements PairingRepository {
     required String coupleSpaceId,
     String? userId,
   }) async {
-    return Right(CoupleSummary(
-      coupleSpaceId: coupleSpaceId,
-      coverPhotoUrl: '/uploads/covers/our_space.jpg',
-      daysTogether: 42,
-      myProfile: const UserProfile(
-        id: 'usr_me',
-        displayName: 'Ko Ko',
-        emailOrPhone: 'koko@believeus.app',
-        role: 'BOYFRIEND',
+    return Right(
+      CoupleSummary(
+        coupleSpaceId: coupleSpaceId,
+        coverPhotoUrl: '/uploads/covers/our_space.jpg',
+        daysTogether: 42,
+        myProfile: const UserProfile(
+          id: 'usr_me',
+          displayName: 'Ko Ko',
+          emailOrPhone: 'koko@believeus.app',
+          role: 'BOYFRIEND',
+        ),
+        partnerProfile: UserProfile(
+          id: 'usr_partner',
+          displayName: 'Thae Thae',
+          emailOrPhone: 'thae@believeus.app',
+          role: 'GIRLFRIEND',
+          birthday: DateTime(2000, 8, 20),
+        ),
       ),
-      partnerProfile: UserProfile(
-        id: 'usr_partner',
-        displayName: 'Thae Thae',
-        emailOrPhone: 'thae@believeus.app',
-        role: 'GIRLFRIEND',
-        birthday: DateTime(2000, 8, 20),
-      ),
-    ));
+    );
   }
 }
 
 Widget createTestApp(Widget child) {
   return ProviderScope(
     overrides: [
-      localStorageServiceProvider
-          .overrideWithValue(_FakeLocalStorageService()),
-      locationArrivalRepositoryProvider
-          .overrideWithValue(_FakeLocationArrivalRepository()),
-      locationServiceProvider
-          .overrideWithValue(_FakeLocationService()),
-      pairingRepositoryProvider
-          .overrideWithValue(_FakePairingRepository()),
+      localStorageServiceProvider.overrideWithValue(_FakeLocalStorageService()),
+      locationArrivalRepositoryProvider.overrideWithValue(
+        _FakeLocationArrivalRepository(),
+      ),
+      locationServiceProvider.overrideWithValue(_FakeLocationService()),
+      pairingRepositoryProvider.overrideWithValue(_FakePairingRepository()),
     ],
     child: ScreenUtilInit(
       designSize: const Size(393, 852),
       minTextAdapt: true,
-      builder: (context, _) => MaterialApp(
-        home: child,
-      ),
+      builder: (context, _) => MaterialApp(home: child),
     ),
   );
 }
@@ -269,130 +326,152 @@ void main() {
   HttpOverrides.global = _MockHttpOverrides();
 
   group('Feature 2: Contact Us & Settings Screens', () {
-    testWidgets('ContactUsScreen renders romantic header and all 4 contact channels',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'ContactUsScreen renders romantic header and all 4 contact channels',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(createTestApp(const ContactUsScreen()));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestApp(const ContactUsScreen()));
+        await tester.pumpAndSettle();
 
-      // Check Header
-      expect(find.text('Contact Us ✨'), findsOneWidget);
-      expect(find.text('We Love Hearing From You'), findsOneWidget);
-      expect(find.text('Direct Channels'), findsOneWidget);
+        // Check Header
+        expect(find.text('Contact Us ✨'), findsOneWidget);
+        expect(find.text('We Love Hearing From You'), findsOneWidget);
+        expect(find.text('Direct Channels'), findsOneWidget);
 
-      // Check all 4 interactive channels
-      expect(find.text('Direct Phone Call'), findsOneWidget);
-      expect(find.text('Email Support'), findsOneWidget);
-      expect(find.text('Facebook Page'), findsOneWidget);
-      expect(find.text('Viber Direct Chat'), findsOneWidget);
+        // Check all 4 interactive channels
+        expect(find.text('Direct Phone Call'), findsOneWidget);
+        expect(find.text('Email Support'), findsOneWidget);
+        expect(find.text('Facebook Page'), findsOneWidget);
+        expect(find.text('Viber Direct Chat'), findsOneWidget);
 
-      // Check Quick Note section
-      expect(find.text('Send Us A Quick Love Note'), findsOneWidget);
-      expect(find.text('Send via Email'), findsOneWidget);
-    });
+        // Check Quick Note section
+        expect(find.text('Send Us A Quick Love Note'), findsOneWidget);
+        expect(find.text('Send via Email'), findsOneWidget);
+      },
+    );
 
-    testWidgets('SettingsScreen displays couple space details and Contact Us tile',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'SettingsScreen displays couple space details and Contact Us tile',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(createTestApp(const SettingsScreen()));
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(createTestApp(const SettingsScreen()));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Settings & Sanctuary ✨'), findsOneWidget);
-      expect(find.text('Support & Love Concierge'), findsOneWidget);
-      expect(find.text('Contact Us'), findsOneWidget);
-      expect(find.text('Phone, Email, Viber & Facebook Support'), findsOneWidget);
-      expect(find.text('Anniversary Milestones'), findsOneWidget);
-      expect(find.text('Live Location & Guard'), findsOneWidget);
-      expect(find.text('Sign Out'), findsOneWidget);
-    });
+        expect(find.text('Settings & Sanctuary ✨'), findsOneWidget);
+        expect(find.text('Support & Love Concierge'), findsOneWidget);
+        expect(find.text('Contact Us'), findsOneWidget);
+        expect(
+          find.text('Phone, Email, Viber & Facebook Support'),
+          findsOneWidget,
+        );
+        expect(find.text('Anniversary Milestones'), findsOneWidget);
+        expect(find.text('Live Location & Guard'), findsOneWidget);
+        expect(find.text('Sign Out'), findsOneWidget);
+      },
+    );
   });
 
   group('Feature 1: RomanticMarkerGenerator & PartnerMapScreen', () {
-    test('RomanticMarkerGenerator generates custom BitmapDescriptor markers',
-        () async {
-      final partnerMarker = await RomanticMarkerGenerator.createCoupleMarker(
-        label: 'Thae Thae ❤️',
-        borderColor: BelieveColors.primary,
-        isPartner: true,
-      );
+    test(
+      'RomanticMarkerGenerator generates custom BitmapDescriptor markers',
+      () async {
+        final partnerMarker = await RomanticMarkerGenerator.createCoupleMarker(
+          label: 'Thae Thae ❤️',
+          borderColor: BelieveColors.primary,
+          isPartner: true,
+        );
 
-      final userMarker = await RomanticMarkerGenerator.createCoupleMarker(
-        label: 'You',
-        borderColor: BelieveColors.accentLavender,
-        isPartner: false,
-      );
+        final userMarker = await RomanticMarkerGenerator.createCoupleMarker(
+          label: 'You',
+          borderColor: BelieveColors.accentLavender,
+          isPartner: false,
+        );
 
-      expect(partnerMarker, isNotNull);
-      expect(userMarker, isNotNull);
-    });
+        expect(partnerMarker, isNotNull);
+        expect(userMarker, isNotNull);
+      },
+    );
 
-    testWidgets('PartnerMapScreen mounts with GoogleMap, overlay buttons, and Check-In button',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'PartnerMapScreen mounts with GoogleMap, overlay buttons, and Check-In button',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(createTestApp(const PartnerMapScreen()));
-      await tester.pump();
+        await tester.pumpWidget(createTestApp(const PartnerMapScreen()));
+        await tester.pump();
 
-      // Verify Screen Title
-      expect(find.text('Where You Are ✨'), findsOneWidget);
+        // Verify Screen Title
+        expect(find.text('Where You Are ✨'), findsOneWidget);
 
-      // Verify GoogleMap widget presence
-      expect(find.byType(GoogleMap), findsOneWidget);
+        // Verify GoogleMap widget presence
+        expect(find.byType(GoogleMap), findsOneWidget);
 
-      // Verify Overlay Control Buttons
-      expect(find.byTooltip('Center on Partner (Love)'), findsOneWidget);
-      expect(find.byTooltip('Refresh Location & Fit Both'), findsOneWidget);
-      expect(find.byTooltip('Current Location'), findsOneWidget);
-      expect(find.byTooltip('Toggle Satellite / Pastel Map'), findsOneWidget);
+        // Verify Overlay Control Buttons
+        expect(find.byTooltip('Center on Partner (Love)'), findsOneWidget);
+        expect(find.byTooltip('Refresh Location & Fit Both'), findsOneWidget);
+        expect(find.byTooltip('Current Location'), findsOneWidget);
+        expect(find.byTooltip('Toggle Satellite / Pastel Map'), findsOneWidget);
 
-      // Test tapping Refresh button
-      await tester.tap(find.byTooltip('Refresh Location & Fit Both'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Coordinates refreshed & synced with partner! ✨'), findsOneWidget);
+        // Test tapping Refresh button
+        await tester.tap(find.byTooltip('Refresh Location & Fit Both'));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        expect(
+          find.text('Coordinates refreshed & synced with partner! ✨'),
+          findsOneWidget,
+        );
 
-      // Verify Bottom Check-In Button
-      expect(find.text('Send Arrival Alert & Check-In'), findsOneWidget);
+        // Verify Bottom Check-In Button
+        expect(find.text('Send Arrival Alert & Check-In'), findsOneWidget);
 
-      // Settle any asynchronous marker load timeout timers
-      await tester.pump(const Duration(seconds: 5));
-    });
+        // Settle any asynchronous marker load timeout timers
+        await tester.pump(const Duration(seconds: 5));
+      },
+    );
   });
 
   group('Feature 3: Dashboard Dual Avatars', () {
-    testWidgets('InterlockingDualAvatars renders user and partner avatars cleanly',
-        (tester) async {
-      await tester.pumpWidget(createTestApp(const Scaffold(
-        body: Center(child: InterlockingDualAvatars()),
-      )));
-      await tester.pump();
+    testWidgets(
+      'InterlockingDualAvatars renders user and partner avatars cleanly',
+      (tester) async {
+        await tester.pumpWidget(
+          createTestApp(
+            const Scaffold(body: Center(child: InterlockingDualAvatars())),
+          ),
+        );
+        await tester.pump();
 
-      expect(find.byType(InterlockingDualAvatars), findsOneWidget);
-      expect(find.byType(CircleAvatar), findsNWidgets(2));
-    });
+        expect(find.byType(InterlockingDualAvatars), findsOneWidget);
+        expect(find.byType(CircleAvatar), findsNWidgets(2));
+      },
+    );
   });
 
   group('Feature 2: Dismissible Draggable Sheet in Location Detail', () {
-    testWidgets('PartnerLocationDetailScreen contains DraggableScrollableSheet with full map support',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'PartnerLocationDetailScreen contains DraggableScrollableSheet with full map support',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(createTestApp(const PartnerLocationDetailScreen()));
-      await tester.pump();
+        await tester.pumpWidget(
+          createTestApp(const PartnerLocationDetailScreen()),
+        );
+        await tester.pump();
 
-      expect(find.byType(DraggableScrollableSheet), findsOneWidget);
-      expect(find.text('Today\'s Arrival Log & Places'), findsOneWidget);
-      expect(find.byTooltip('Full Screen Map'), findsOneWidget);
-    });
+        expect(find.byType(DraggableScrollableSheet), findsOneWidget);
+        expect(find.text('Today\'s Arrival Log & Places'), findsOneWidget);
+        expect(find.byTooltip('Full Screen Map'), findsOneWidget);
+      },
+    );
   });
 }

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -17,23 +18,10 @@ import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_profile_heade
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_profile_save_button.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_signup_role_selector.dart';
 
-class ProfileSetupScreen extends ConsumerStatefulWidget {
+class ProfileSetupScreen extends HookConsumerWidget {
   const ProfileSetupScreen({super.key});
 
-  @override
-  ConsumerState<ProfileSetupScreen> createState() =>
-      _ProfileSetupScreenState();
-}
-
-class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
-  final TextEditingController _nameController = TextEditingController();
-  String _selectedRole = 'BOYFRIEND';
-  DateTime? _selectedBirthday;
-  DateTime? _selectedAnniversary;
-  int _selectedAvatarIndex = 0;
-  File? _customAvatarFile;
-
-  final List<String> _avatarUrls = [
+  static const List<String> _avatarUrls = [
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200',
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200',
     'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200',
@@ -41,34 +29,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=200',
   ];
 
-  @override
-  void initState() {
-    super.initState();
-    final currentUser = ref.read(authStateProvider);
-    if (currentUser != null &&
-        currentUser.displayName != 'Couple Member' &&
-        currentUser.displayName != 'My Love') {
-      _nameController.text = currentUser.displayName;
-    }
-    if (currentUser?.role != null) {
-      _selectedRole = currentUser!.role;
-    }
-    if (currentUser?.birthday != null) {
-      _selectedBirthday = currentUser!.birthday;
-    }
-    if (currentUser?.anniversaryDate != null) {
-      _selectedAnniversary = currentUser!.anniversaryDate;
-    }
-  }
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    super.dispose();
-  }
-
-  void _showFeedback(String message) {
-    if (!mounted) return;
+  void _showFeedback(BuildContext context, String message) {
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -78,89 +40,103 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     );
   }
 
-  void _pickBirthdayDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedBirthday ?? DateTime(now.year - 22, 1, 1),
-      firstDate: DateTime(1960),
-      lastDate: now,
-      helpText: 'Select Your Birthday 🎂',
-    );
-    if (picked != null) {
-      setState(() => _selectedBirthday = picked);
-    }
-  }
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final initialUser = useMemoized(() => ref.read(authStateProvider));
+    final initialName = (initialUser != null &&
+            initialUser.displayName != 'Couple Member' &&
+            initialUser.displayName != 'My Love')
+        ? initialUser.displayName
+        : '';
 
-  void _pickAnniversaryDate() async {
-    final now = DateTime.now();
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _selectedAnniversary ?? now,
-      firstDate: DateTime(2000),
-      lastDate: now,
-      helpText: 'Select Anniversary Date 💍',
-    );
-    if (picked != null) {
-      setState(() => _selectedAnniversary = picked);
-    }
-  }
+    final nameController = useTextEditingController(text: initialName);
+    final selectedRole = useState(initialUser?.role ?? 'BOYFRIEND');
+    final selectedBirthday = useState<DateTime?>(initialUser?.birthday);
+    final selectedAnniversary = useState<DateTime?>(initialUser?.anniversaryDate);
+    final selectedAvatarIndex = useState(0);
+    final customAvatarFile = useState<File?>(null);
 
-  void _pickCustomAvatar() async {
-    final picker = ref.read(mediaPickerServiceProvider);
-    final file = await picker.pickAndCropImage(
-      context: context,
-      cropType: CropType.circleAvatar,
-      title: 'Choose Profile Photo ✨',
-    );
-    if (file != null) {
-      setState(() => _customAvatarFile = file);
-    }
-  }
-
-  void _onSaveProfile() async {
-    final name = _nameController.text.trim();
-    if (name.isEmpty) {
-      _showFeedback('Please enter your romantic name or nickname.');
-      return;
-    }
-    if (_selectedBirthday == null) {
-      _showFeedback('Please select your birthday date.');
-      return;
-    }
-
-    final avatarUrl = _customAvatarFile != null
-        ? _customAvatarFile!.path
-        : _avatarUrls[_selectedAvatarIndex];
-
-    final success =
-        await ref.read(authControllerProvider.notifier).completeProfile(
-              displayName: name,
-              photoUrl: avatarUrl,
-              role: _selectedRole,
-              birthday: _selectedBirthday,
-              anniversaryDate: _selectedAnniversary ?? DateTime.now(),
-            );
-
-    if (mounted) {
-      if (success) {
-        final user = ref.read(authStateProvider);
-        if (user != null &&
-            user.partnerId != null &&
-            user.coupleSpaceId != null) {
-          context.go(AppRoutes.home);
-        } else {
-          context.go(AppRoutes.pairing);
-        }
-      } else {
-        final error = ref.read(authControllerProvider).errorMessage;
-        _showFeedback(error ?? 'Failed to complete profile.');
+    Future<void> pickBirthdayDate() async {
+      final now = DateTime.now();
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: selectedBirthday.value ?? DateTime(now.year - 22, 1, 1),
+        firstDate: DateTime(1960),
+        lastDate: now,
+        helpText: 'Select Your Birthday 🎂',
+      );
+      if (picked != null && context.mounted) {
+        selectedBirthday.value = picked;
       }
     }
-  }
 
-  @override
-  Widget build(BuildContext context) {
+    Future<void> pickAnniversaryDate() async {
+      final now = DateTime.now();
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: selectedAnniversary.value ?? now,
+        firstDate: DateTime(2000),
+        lastDate: now,
+        helpText: 'Select Anniversary Date 💍',
+      );
+      if (picked != null && context.mounted) {
+        selectedAnniversary.value = picked;
+      }
+    }
+
+    Future<void> pickCustomAvatar() async {
+      final picker = ref.read(mediaPickerServiceProvider);
+      final file = await picker.pickAndCropImage(
+        context: context,
+        cropType: CropType.circleAvatar,
+        title: 'Choose Profile Photo ✨',
+      );
+      if (file != null && context.mounted) {
+        customAvatarFile.value = file;
+      }
+    }
+
+    Future<void> onSaveProfile() async {
+      final name = nameController.text.trim();
+      if (name.isEmpty) {
+        _showFeedback(context, 'Please enter your romantic name or nickname.');
+        return;
+      }
+      if (selectedBirthday.value == null) {
+        _showFeedback(context, 'Please select your birthday date.');
+        return;
+      }
+
+      final avatarUrl = customAvatarFile.value != null
+          ? customAvatarFile.value!.path
+          : _avatarUrls[selectedAvatarIndex.value];
+
+      final success =
+          await ref.read(authControllerProvider.notifier).completeProfile(
+                displayName: name,
+                photoUrl: avatarUrl,
+                role: selectedRole.value,
+                birthday: selectedBirthday.value,
+                anniversaryDate: selectedAnniversary.value ?? DateTime.now(),
+              );
+
+      if (context.mounted) {
+        if (success) {
+          final user = ref.read(authStateProvider);
+          if (user != null &&
+              user.partnerId != null &&
+              user.coupleSpaceId != null) {
+            context.goNamed(AppRouteNames.home);
+          } else {
+            context.goNamed(AppRouteNames.pairing);
+          }
+        } else {
+          final error = ref.read(authControllerProvider).errorMessage;
+          _showFeedback(context, error ?? 'Failed to complete profile.');
+        }
+      }
+    }
+
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
@@ -185,19 +161,19 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             children: [
               const WdProfileHeader(),
               WdProfileAvatarSelector(
-                customAvatarFile: _customAvatarFile,
-                selectedAvatarIndex: _selectedAvatarIndex,
+                customAvatarFile: customAvatarFile.value,
+                selectedAvatarIndex: selectedAvatarIndex.value,
                 avatarUrls: _avatarUrls,
-                onPickCustomAvatar: _pickCustomAvatar,
-                onSelectPreset: (index) => setState(() {
-                  _customAvatarFile = null;
-                  _selectedAvatarIndex = index;
-                }),
+                onPickCustomAvatar: pickCustomAvatar,
+                onSelectPreset: (index) {
+                  customAvatarFile.value = null;
+                  selectedAvatarIndex.value = index;
+                },
               ),
               SizedBox(height: 20.h),
               WdSignupRoleSelector(
-                selectedRole: _selectedRole,
-                onRoleSelected: (role) => setState(() => _selectedRole = role),
+                selectedRole: selectedRole.value,
+                onRoleSelected: (role) => selectedRole.value = role,
               ),
               SizedBox(height: 20.h),
               Text(
@@ -210,7 +186,7 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               ),
               SizedBox(height: 8.h),
               TextField(
-                controller: _nameController,
+                controller: nameController,
                 style: GoogleFonts.plusJakartaSans(fontSize: 15.sp),
                 decoration: InputDecoration(
                   prefixIcon: const Icon(LucideIcons.user, size: 20),
@@ -221,18 +197,18 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
               ),
               SizedBox(height: 20.h),
               WdProfileBirthdayCard(
-                selectedBirthday: _selectedBirthday,
-                onPickBirthday: _pickBirthdayDate,
+                selectedBirthday: selectedBirthday.value,
+                onPickBirthday: pickBirthdayDate,
               ),
               SizedBox(height: 20.h),
               WdProfileAnniversaryPicker(
-                selectedAnniversary: _selectedAnniversary,
-                onPickAnniversary: _pickAnniversaryDate,
+                selectedAnniversary: selectedAnniversary.value,
+                onPickAnniversary: pickAnniversaryDate,
               ),
               SizedBox(height: 32.h),
               WdProfileSaveButton(
                 isLoading: authState.isLoading,
-                onSave: _onSaveProfile,
+                onSave: onSaveProfile,
               ),
               SizedBox(height: 24.h),
             ],

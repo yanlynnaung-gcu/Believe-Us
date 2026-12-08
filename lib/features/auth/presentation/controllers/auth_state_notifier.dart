@@ -3,7 +3,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
-import 'package:thae_nge_lay/features/notifications/data/services/fcm_notification_service.dart';
+import 'package:thae_nge_lay/features/notifications/service/fcm_notification_service.dart';
 
 part 'auth_state_notifier.g.dart';
 
@@ -20,7 +20,9 @@ class AuthStateNotifier extends _$AuthStateNotifier {
         // Automatically sync device FCM registration token on app restoration
         Future.microtask(() {
           try {
-            ref.read(fcmNotificationServiceProvider).syncTokenWithBackend(
+            ref
+                .read(fcmNotificationServiceProvider)
+                .syncTokenWithBackend(
                   userId: user.id,
                   dio: ref.read(dioClientProvider),
                 );
@@ -39,7 +41,9 @@ class AuthStateNotifier extends _$AuthStateNotifier {
       await storage.setActiveUserId(user.id);
       await storage.setUserProfileJson(jsonEncode(user.toJson()));
       try {
-        ref.read(fcmNotificationServiceProvider).syncTokenWithBackend(
+        ref
+            .read(fcmNotificationServiceProvider)
+            .syncTokenWithBackend(
               userId: user.id,
               dio: ref.read(dioClientProvider),
             );
@@ -92,10 +96,7 @@ class AuthStateNotifier extends _$AuthStateNotifier {
     final currentUser = state;
     if (currentUser == null) return;
 
-    final updated = currentUser.copyWith(
-      partnerId: null,
-      coupleSpaceId: null,
-    );
+    final updated = currentUser.copyWith(partnerId: null, coupleSpaceId: null);
     await setUser(updated);
   }
 

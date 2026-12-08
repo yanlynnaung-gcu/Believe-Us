@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,7 @@ import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 
-class WdLoginSignInTab extends StatefulWidget {
+class WdLoginSignInTab extends HookWidget {
   final TextEditingController emailController;
   final TextEditingController passwordController;
   final bool isLoading;
@@ -22,14 +23,9 @@ class WdLoginSignInTab extends StatefulWidget {
   });
 
   @override
-  State<WdLoginSignInTab> createState() => _WdLoginSignInTabState();
-}
-
-class _WdLoginSignInTabState extends State<WdLoginSignInTab> {
-  bool _obscurePassword = true;
-
-  @override
   Widget build(BuildContext context) {
+    final obscurePassword = useState(true);
+
     return GlassmorphicCard(
       padding: EdgeInsets.all(22.r),
       child: Column(
@@ -62,7 +58,7 @@ class _WdLoginSignInTabState extends State<WdLoginSignInTab> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.emailController,
+            controller: emailController,
             keyboardType: TextInputType.emailAddress,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
@@ -82,21 +78,19 @@ class _WdLoginSignInTabState extends State<WdLoginSignInTab> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.passwordController,
-            obscureText: _obscurePassword,
+            controller: passwordController,
+            obscureText: obscurePassword.value,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
               prefixIcon: const Icon(LucideIcons.lock, size: 18),
               hintText: 'Enter your password',
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                  obscurePassword.value ? LucideIcons.eyeOff : LucideIcons.eye,
                   size: 18,
                   color: BelieveColors.textMuted,
                 ),
-                onPressed: () {
-                  setState(() => _obscurePassword = !_obscurePassword);
-                },
+                onPressed: () => obscurePassword.value = !obscurePassword.value,
               ),
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             ),
@@ -106,8 +100,8 @@ class _WdLoginSignInTabState extends State<WdLoginSignInTab> {
             alignment: Alignment.centerRight,
             child: TextButton(
               onPressed: () {
-                final currentEmail = widget.emailController.text.trim();
-                context.push(AppRoutes.forgotPassword, extra: currentEmail);
+                final currentEmail = emailController.text.trim();
+                context.pushNamed(AppRouteNames.forgotPassword, extra: currentEmail);
               },
               style: TextButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
@@ -126,7 +120,7 @@ class _WdLoginSignInTabState extends State<WdLoginSignInTab> {
           ),
           SizedBox(height: 18.h),
           GestureDetector(
-            onTap: widget.isLoading ? null : widget.onLogin,
+            onTap: isLoading ? null : onLogin,
             child: Container(
               height: 52.h,
               width: double.infinity,
@@ -142,7 +136,7 @@ class _WdLoginSignInTabState extends State<WdLoginSignInTab> {
                 ],
               ),
               child: Center(
-                child: widget.isLoading
+                child: isLoading
                     ? const SizedBox(
                         width: 22,
                         height: 22,

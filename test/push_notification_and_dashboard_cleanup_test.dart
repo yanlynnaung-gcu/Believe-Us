@@ -12,19 +12,80 @@ import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
-import 'package:thae_nge_lay/features/home/presentation/screens/sc_home_dashboard_screen.dart';
-import 'package:thae_nge_lay/features/home/presentation/widgets/wd_full_bleed_couple_hero.dart';
-import 'package:thae_nge_lay/features/home/presentation/widgets/wd_push_test_hub.dart';
-import 'package:thae_nge_lay/features/home/presentation/widgets/wd_couple_bond_banner.dart';
+import 'package:thae_nge_lay/features/home/screens/sc_home_dashboard_screen.dart';
+import 'package:thae_nge_lay/features/home/widgets/wd_full_bleed_couple_hero.dart';
+import 'package:thae_nge_lay/features/home/widgets/wd_push_test_hub.dart';
+import 'package:thae_nge_lay/features/home/widgets/wd_couple_bond_banner.dart';
 
 // 1x1 transparent PNG bytes for mocking NetworkImage in widget tests
 final Uint8List _transparentPng = Uint8List.fromList([
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-  0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-  0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ]);
 
 class _MockHttpOverrides extends HttpOverrides {
@@ -99,14 +160,14 @@ class _FakeHttpClientResponse extends Fake implements HttpClientResponse {
 class FakeLocalStorageService extends Fake implements LocalStorageService {
   @override
   String? get userProfileJson => jsonEncode({
-        'id': 'usr_test_101',
-        'displayName': 'Ko Ko',
-        'emailOrPhone': 'lover@believeus.app',
-        'role': 'BOYFRIEND',
-        'partnerId': 'usr_test_202',
-        'coupleSpaceId': 'space_sacred_777',
-        'isProfileComplete': true,
-      });
+    'id': 'usr_test_101',
+    'displayName': 'Ko Ko',
+    'emailOrPhone': 'lover@believeus.app',
+    'role': 'BOYFRIEND',
+    'partnerId': 'usr_test_202',
+    'coupleSpaceId': 'space_sacred_777',
+    'isProfileComplete': true,
+  });
 
   @override
   String? get activeUserId => 'usr_test_101';
@@ -169,100 +230,112 @@ void main() {
   HttpOverrides.global = _MockHttpOverrides();
 
   group('Home Dashboard Cleanup & Background Push Notifications Tests', () {
-    testWidgets('Dashboard UI is cleaned up: WdPushTestHub and WdCoupleBondBanner removed',
-        (tester) async {
-      tester.view.physicalSize = const Size(1080, 2400);
-      tester.view.devicePixelRatio = 2.625;
-      addTearDown(() => tester.view.resetPhysicalSize());
+    testWidgets(
+      'Dashboard UI is cleaned up: WdPushTestHub and WdCoupleBondBanner removed',
+      (tester) async {
+        tester.view.physicalSize = const Size(1080, 2400);
+        tester.view.devicePixelRatio = 2.625;
+        addTearDown(() => tester.view.resetPhysicalSize());
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            localStorageServiceProvider.overrideWithValue(FakeLocalStorageService()),
-            authStateProvider.overrideWith(() => _MockAuthStateNotifier()),
-          ],
-          child: ScreenUtilInit(
-            designSize: const Size(393, 852),
-            minTextAdapt: true,
-            builder: (context, _) => const MaterialApp(
-              home: HomeDashboardScreen(),
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              localStorageServiceProvider.overrideWithValue(
+                FakeLocalStorageService(),
+              ),
+              authStateProvider.overrideWith(() => _MockAuthStateNotifier()),
+            ],
+            child: ScreenUtilInit(
+              designSize: const Size(393, 852),
+              minTextAdapt: true,
+              builder: (context, _) =>
+                  const MaterialApp(home: HomeDashboardScreen()),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 250));
 
-      // 1. Verify WdPushTestHub is completely absent
-      expect(find.byType(WdPushTestHub), findsNothing);
-      expect(find.text('Push Notification Engine'), findsNothing);
+        // 1. Verify WdPushTestHub is completely absent
+        expect(find.byType(WdPushTestHub), findsNothing);
+        expect(find.text('Push Notification Engine'), findsNothing);
 
-      // 2. Verify duplicate settings/logout banner WdCoupleBondBanner is absent
-      expect(find.byType(WdCoupleBondBanner), findsNothing);
-      expect(find.textContaining('1-to-1 Sacred Connection'), findsNothing);
+        // 2. Verify duplicate settings/logout banner WdCoupleBondBanner is absent
+        expect(find.byType(WdCoupleBondBanner), findsNothing);
+        expect(find.textContaining('1-to-1 Sacred Connection'), findsNothing);
 
-      // 3. Verify FullBleedCoupleHero is present and contains the title bar settings icon
-      expect(find.byType(FullBleedCoupleHero), findsOneWidget);
-      expect(find.byIcon(LucideIcons.settings), findsOneWidget);
-    });
+        // 3. Verify FullBleedCoupleHero is present and contains the title bar settings icon
+        expect(find.byType(FullBleedCoupleHero), findsOneWidget);
+        expect(find.byIcon(LucideIcons.settings), findsOneWidget);
+      },
+    );
 
-    test('NotificationManager: KPay and WavePay heads-up banners trigger properly', () async {
-      final notifManager = NotificationManager.instance;
-      await notifManager.init();
+    test(
+      'NotificationManager: KPay and WavePay heads-up banners trigger properly',
+      () async {
+        final notifManager = NotificationManager.instance;
+        await notifManager.init();
 
-      await notifManager.showTransactionNotification(
-        provider: 'KBZPay',
-        amount: '50,000 MMK',
-        senderName: 'Thae Thae',
-        note: 'Sweet bubble tea and roses ❤️',
-      );
+        await notifManager.showTransactionNotification(
+          provider: 'KBZPay',
+          amount: '50,000 MMK',
+          senderName: 'Thae Thae',
+          note: 'Sweet bubble tea and roses ❤️',
+        );
 
-      await notifManager.showTransactionNotification(
-        provider: 'WavePay',
-        amount: '30,000 MMK',
-        senderName: 'Thae Thae',
-      );
+        await notifManager.showTransactionNotification(
+          provider: 'WavePay',
+          amount: '30,000 MMK',
+          senderName: 'Thae Thae',
+        );
 
-      expect(notifManager.fcmToken, isNotEmpty);
-    });
+        expect(notifManager.fcmToken, isNotEmpty);
+      },
+    );
 
-    test('NotificationManager: Chat, Arrival and Pairing banners trigger properly', () async {
-      final notifManager = NotificationManager.instance;
+    test(
+      'NotificationManager: Chat, Arrival and Pairing banners trigger properly',
+      () async {
+        final notifManager = NotificationManager.instance;
 
-      await notifManager.showChatMessageNotification(
-        senderName: 'Thae Thae',
-        message: 'Can’t wait to hold you in my arms tonight ❤️',
-        type: 'text',
-      );
+        await notifManager.showChatMessageNotification(
+          senderName: 'Thae Thae',
+          message: 'Can’t wait to hold you in my arms tonight ❤️',
+          type: 'text',
+        );
 
-      await notifManager.showChatMessageNotification(
-        senderName: 'Thae Thae',
-        message: '',
-        type: 'voice',
-      );
+        await notifManager.showChatMessageNotification(
+          senderName: 'Thae Thae',
+          message: '',
+          type: 'voice',
+        );
 
-      await notifManager.showArrivalNotification(
-        partnerName: 'Thae Thae',
-        placeName: 'Sule Square, Downtown',
-      );
+        await notifManager.showArrivalNotification(
+          partnerName: 'Thae Thae',
+          placeName: 'Sule Square, Downtown',
+        );
 
-      await notifManager.showPairingNotification(
-        partnerName: 'Thae Thae',
-        coupleSpaceId: 'space_forever_999',
-      );
-    });
+        await notifManager.showPairingNotification(
+          partnerName: 'Thae Thae',
+          coupleSpaceId: 'space_forever_999',
+        );
+      },
+    );
 
-    test('NotificationManager: Tap payload routing and cold start wake up navigation', () async {
-      final notifManager = NotificationManager.instance;
+    test(
+      'NotificationManager: Tap payload routing and cold start wake up navigation',
+      () async {
+        final notifManager = NotificationManager.instance;
 
-      notifManager.navigateToRoute(AppRoutes.chat);
-      expect(notifManager.consumePendingRoute(), equals(AppRoutes.chat));
-      expect(notifManager.consumePendingRoute(), isNull);
+        notifManager.navigateToRoute(AppRoutes.chat);
+        expect(notifManager.consumePendingRoute(), equals(AppRoutes.chat));
+        expect(notifManager.consumePendingRoute(), isNull);
 
-      notifManager.navigateToRoute(AppRoutes.gifting);
-      expect(notifManager.consumePendingRoute(), equals(AppRoutes.gifting));
-      expect(notifManager.consumePendingRoute(), isNull);
-    });
+        notifManager.navigateToRoute(AppRoutes.gifting);
+        expect(notifManager.consumePendingRoute(), equals(AppRoutes.gifting));
+        expect(notifManager.consumePendingRoute(), isNull);
+      },
+    );
   });
 }

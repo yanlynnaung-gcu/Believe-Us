@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -11,38 +12,11 @@ import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_login_header.
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_login_sign_in_tab.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_login_sign_up_tab.dart';
 
-class LoginScreen extends ConsumerStatefulWidget {
+class LoginScreen extends HookConsumerWidget {
   const LoginScreen({super.key});
 
-  @override
-  ConsumerState<LoginScreen> createState() => _LoginScreenState();
-}
-
-class _LoginScreenState extends ConsumerState<LoginScreen> {
-  int _activeTabIndex = 0;
-
-  final TextEditingController _loginEmailController = TextEditingController();
-  final TextEditingController _loginPasswordController = TextEditingController();
-
-  final TextEditingController _regNameController = TextEditingController();
-  final TextEditingController _regEmailController = TextEditingController();
-  final TextEditingController _regPasswordController = TextEditingController();
-  String _selectedRole = 'BOYFRIEND';
-  DateTime? _selectedBirthday;
-  File? _pickedAvatarFile;
-
-  @override
-  void dispose() {
-    _loginEmailController.dispose();
-    _loginPasswordController.dispose();
-    _regNameController.dispose();
-    _regEmailController.dispose();
-    _regPasswordController.dispose();
-    super.dispose();
-  }
-
-  void _showError(String message) {
-    if (!mounted) return;
+  void _showError(BuildContext context, String message) {
+    if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
@@ -53,117 +27,127 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     );
   }
 
-  Future<void> _pickAvatar() async {
-    final file = await ref.read(mediaPickerServiceProvider).pickAndCropImage(
-      context: context,
-      cropType: CropType.circleAvatar,
-      title: 'Choose Profile Photo ✨',
-    );
-    if (file != null) {
-      setState(() => _pickedAvatarFile = file);
-    }
-  }
-
-  Future<void> _pickBirthday() async {
-    final now = DateTime.now();
-    final initial = _selectedBirthday ?? DateTime(now.year - 22, 1, 1);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial,
-      firstDate: DateTime(1960),
-      lastDate: now,
-      helpText: 'Select Your Birthday 🎂',
-      builder: (context, child) {
-        return Theme(
-          data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
-              primary: BelieveColors.primary,
-              onPrimary: Colors.white,
-              onSurface: BelieveColors.textPrimary,
-            ),
-          ),
-          child: child!,
-        );
-      },
-    );
-    if (picked != null) {
-      setState(() => _selectedBirthday = picked);
-    }
-  }
-
-  void _onLogin() async {
-    final email = _loginEmailController.text.trim();
-    final password = _loginPasswordController.text;
-
-    if (email.isEmpty || !email.contains('@')) {
-      _showError('Please enter a valid email address.');
-      return;
-    }
-    if (password.isEmpty) {
-      _showError('Please enter your password.');
-      return;
-    }
-
-    final success = await ref.read(authControllerProvider.notifier).login(
-      email: email,
-      password: password,
-    );
-    if (!success && mounted) {
-      final err = ref.read(authControllerProvider).errorMessage;
-      _showError(err ?? 'Login failed. Please check your credentials.');
-    }
-  }
-
-  void _onRegister() async {
-    final name = _regNameController.text.trim();
-    final email = _regEmailController.text.trim();
-    final password = _regPasswordController.text;
-
-    if (name.isEmpty) {
-      _showError('Please enter your romantic name or nickname.');
-      return;
-    }
-    if (_selectedBirthday == null) {
-      _showError('Please select your birthday date.');
-      return;
-    }
-    if (email.isEmpty || !email.contains('@')) {
-      _showError('Please enter a valid email address.');
-      return;
-    }
-    if (password.length < 6) {
-      _showError('Password must be at least 6 characters.');
-      return;
-    }
-
-    final success = await ref.read(authControllerProvider.notifier).register(
-      email: email,
-      password: password,
-      displayName: name,
-      role: _selectedRole,
-      birthday: _selectedBirthday,
-      avatarFile: _pickedAvatarFile,
-    );
-
-    if (!success && mounted) {
-      final err = ref.read(authControllerProvider).errorMessage;
-      _showError(err ?? 'Registration failed. Please try again.');
-    }
-  }
-
-  void _onGoogleSignIn() async {
-    final success = await ref.read(authControllerProvider.notifier).signInWithGoogle(
-      role: _selectedRole,
-      birthday: _selectedBirthday,
-    );
-    if (!success && mounted) {
-      final err = ref.read(authControllerProvider).errorMessage;
-      if (err != null) _showError(err);
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activeTabIndex = useState(0);
+    final loginEmailController = useTextEditingController();
+    final loginPasswordController = useTextEditingController();
+    final regNameController = useTextEditingController();
+    final regEmailController = useTextEditingController();
+    final regPasswordController = useTextEditingController();
+    final selectedRole = useState('BOYFRIEND');
+    final selectedBirthday = useState<DateTime?>(null);
+    final pickedAvatarFile = useState<File?>(null);
+
+    Future<void> pickAvatar() async {
+      final file = await ref.read(mediaPickerServiceProvider).pickAndCropImage(
+            context: context,
+            cropType: CropType.circleAvatar,
+            title: 'Choose Profile Photo ✨',
+          );
+      if (file != null && context.mounted) {
+        pickedAvatarFile.value = file;
+      }
+    }
+
+    Future<void> pickBirthday() async {
+      final now = DateTime.now();
+      final initial = selectedBirthday.value ?? DateTime(now.year - 22, 1, 1);
+      final picked = await showDatePicker(
+        context: context,
+        initialDate: initial,
+        firstDate: DateTime(1960),
+        lastDate: now,
+        helpText: 'Select Your Birthday 🎂',
+        builder: (context, child) {
+          return Theme(
+            data: Theme.of(context).copyWith(
+              colorScheme: const ColorScheme.light(
+                primary: BelieveColors.primary,
+                onPrimary: Colors.white,
+                onSurface: BelieveColors.textPrimary,
+              ),
+            ),
+            child: child!,
+          );
+        },
+      );
+      if (picked != null && context.mounted) {
+        selectedBirthday.value = picked;
+      }
+    }
+
+    Future<void> onLogin() async {
+      final email = loginEmailController.text.trim();
+      final password = loginPasswordController.text;
+
+      if (email.isEmpty || !email.contains('@')) {
+        _showError(context, 'Please enter a valid email address.');
+        return;
+      }
+      if (password.isEmpty) {
+        _showError(context, 'Please enter your password.');
+        return;
+      }
+
+      final success = await ref.read(authControllerProvider.notifier).login(
+            email: email,
+            password: password,
+          );
+      if (!success && context.mounted) {
+        final err = ref.read(authControllerProvider).errorMessage;
+        _showError(context, err ?? 'Login failed. Please check your credentials.');
+      }
+    }
+
+    Future<void> onRegister() async {
+      final name = regNameController.text.trim();
+      final email = regEmailController.text.trim();
+      final password = regPasswordController.text;
+
+      if (name.isEmpty) {
+        _showError(context, 'Please enter your romantic name or nickname.');
+        return;
+      }
+      if (selectedBirthday.value == null) {
+        _showError(context, 'Please select your birthday date.');
+        return;
+      }
+      if (email.isEmpty || !email.contains('@')) {
+        _showError(context, 'Please enter a valid email address.');
+        return;
+      }
+      if (password.length < 6) {
+        _showError(context, 'Password must be at least 6 characters.');
+        return;
+      }
+
+      final success = await ref.read(authControllerProvider.notifier).register(
+            email: email,
+            password: password,
+            displayName: name,
+            role: selectedRole.value,
+            birthday: selectedBirthday.value,
+            avatarFile: pickedAvatarFile.value,
+          );
+
+      if (!success && context.mounted) {
+        final err = ref.read(authControllerProvider).errorMessage;
+        _showError(context, err ?? 'Registration failed. Please try again.');
+      }
+    }
+
+    Future<void> onGoogleSignIn() async {
+      final success = await ref.read(authControllerProvider.notifier).signInWithGoogle(
+            role: selectedRole.value,
+            birthday: selectedBirthday.value,
+          );
+      if (!success && context.mounted) {
+        final err = ref.read(authControllerProvider).errorMessage;
+        if (err != null) _showError(context, err);
+      }
+    }
+
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
@@ -176,36 +160,36 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             children: [
               const WdLoginHeader(),
               WdAuthTabSwitcher(
-                activeIndex: _activeTabIndex,
-                onTabSelected: (idx) => setState(() => _activeTabIndex = idx),
+                activeIndex: activeTabIndex.value,
+                onTabSelected: (idx) => activeTabIndex.value = idx,
                 tabs: const ['Sign In 💕', 'Sign Up ✨'],
               ),
               SizedBox(height: 18.h),
-              if (_activeTabIndex == 0)
+              if (activeTabIndex.value == 0)
                 WdLoginSignInTab(
-                  emailController: _loginEmailController,
-                  passwordController: _loginPasswordController,
+                  emailController: loginEmailController,
+                  passwordController: loginPasswordController,
                   isLoading: authState.isLoading,
-                  onLogin: _onLogin,
+                  onLogin: onLogin,
                 )
               else
                 WdLoginSignUpTab(
-                  nameController: _regNameController,
-                  emailController: _regEmailController,
-                  passwordController: _regPasswordController,
-                  selectedRole: _selectedRole,
-                  selectedBirthday: _selectedBirthday,
-                  pickedAvatarFile: _pickedAvatarFile,
+                  nameController: regNameController,
+                  emailController: regEmailController,
+                  passwordController: regPasswordController,
+                  selectedRole: selectedRole.value,
+                  selectedBirthday: selectedBirthday.value,
+                  pickedAvatarFile: pickedAvatarFile.value,
                   isLoading: authState.isLoading,
-                  onRoleChanged: (role) => setState(() => _selectedRole = role),
-                  onPickAvatar: _pickAvatar,
-                  onPickBirthday: _pickBirthday,
-                  onRegister: _onRegister,
+                  onRoleChanged: (role) => selectedRole.value = role,
+                  onPickAvatar: pickAvatar,
+                  onPickBirthday: pickBirthday,
+                  onRegister: onRegister,
                 ),
               SizedBox(height: 18.h),
               WdGoogleSignInButton(
                 isLoading: authState.isLoading,
-                onGoogleSignIn: _onGoogleSignIn,
+                onGoogleSignIn: onGoogleSignIn,
               ),
             ],
           ),

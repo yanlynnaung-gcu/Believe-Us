@@ -9,16 +9,77 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/features/chat/presentation/controllers/unread_messages_controller.dart';
 import 'package:thae_nge_lay/features/gifting/presentation/controllers/unseen_gifts_controller.dart';
-import 'package:thae_nge_lay/features/home/presentation/widgets/home_redesign_widgets.dart';
+import 'package:thae_nge_lay/features/home/widgets/wd_floating_glass_nav_bar.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/partner_movement_status_controller.dart';
 
 final Uint8List _transparentPng = Uint8List.fromList([
-  0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-  0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-  0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-  0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-  0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+  0x89,
+  0x50,
+  0x4E,
+  0x47,
+  0x0D,
+  0x0A,
+  0x1A,
+  0x0A,
+  0x00,
+  0x00,
+  0x00,
+  0x0D,
+  0x49,
+  0x48,
+  0x44,
+  0x52,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x00,
+  0x01,
+  0x08,
+  0x06,
+  0x00,
+  0x00,
+  0x00,
+  0x1F,
+  0x15,
+  0xC4,
+  0x89,
+  0x00,
+  0x00,
+  0x00,
+  0x0A,
+  0x49,
+  0x44,
+  0x41,
+  0x54,
+  0x78,
+  0x9C,
+  0x63,
+  0x00,
+  0x01,
+  0x00,
+  0x00,
+  0x05,
+  0x00,
+  0x01,
+  0x0D,
+  0x0A,
+  0x2D,
+  0xB4,
+  0x00,
+  0x00,
+  0x00,
+  0x00,
+  0x49,
+  0x45,
+  0x4E,
+  0x44,
+  0xAE,
+  0x42,
+  0x60,
+  0x82,
 ]);
 
 class _MockHttpOverrides extends HttpOverrides {
@@ -149,32 +210,37 @@ void main() {
   });
 
   group('Real-Time Badges & Live Status on RomanticBottomNavBar', () {
-    test('UnreadMessagesNotifier tracks and clears message counts correctly', () {
-      final container = ProviderContainer(
-        overrides: [
-          localStorageServiceProvider
-              .overrideWithValue(FakeLocalStorageService()),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'UnreadMessagesNotifier tracks and clears message counts correctly',
+      () {
+        final container = ProviderContainer(
+          overrides: [
+            localStorageServiceProvider.overrideWithValue(
+              FakeLocalStorageService(),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final notifier = container.read(unreadMessagesProvider.notifier);
-      expect(container.read(unreadMessagesProvider), 0);
+        final notifier = container.read(unreadMessagesProvider.notifier);
+        expect(container.read(unreadMessagesProvider), 0);
 
-      notifier.increment();
-      notifier.increment();
-      notifier.increment();
-      expect(container.read(unreadMessagesProvider), 3);
+        notifier.increment();
+        notifier.increment();
+        notifier.increment();
+        expect(container.read(unreadMessagesProvider), 3);
 
-      notifier.reset();
-      expect(container.read(unreadMessagesProvider), 0);
-    });
+        notifier.reset();
+        expect(container.read(unreadMessagesProvider), 0);
+      },
+    );
 
     test('UnseenGiftsNotifier tracks and clears unseen gifts count', () {
       final container = ProviderContainer(
         overrides: [
-          localStorageServiceProvider
-              .overrideWithValue(FakeLocalStorageService()),
+          localStorageServiceProvider.overrideWithValue(
+            FakeLocalStorageService(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -192,8 +258,9 @@ void main() {
     test('PartnerMovementStatusNotifier updates speed and moving state', () {
       final container = ProviderContainer(
         overrides: [
-          localStorageServiceProvider
-              .overrideWithValue(FakeLocalStorageService()),
+          localStorageServiceProvider.overrideWithValue(
+            FakeLocalStorageService(),
+          ),
         ],
       );
       addTearDown(container.dispose);
@@ -216,8 +283,9 @@ void main() {
       (tester) async {
         final container = ProviderContainer(
           overrides: [
-            localStorageServiceProvider
-                .overrideWithValue(FakeLocalStorageService()),
+            localStorageServiceProvider.overrideWithValue(
+              FakeLocalStorageService(),
+            ),
           ],
         );
         addTearDown(container.dispose);
@@ -226,8 +294,12 @@ void main() {
         container.read(unreadMessagesProvider.notifier).increment();
         container.read(unreadMessagesProvider.notifier).increment();
         container.read(unreadMessagesProvider.notifier).increment(); // 3 unread
-        container.read(unseenGiftsProvider.notifier).increment(); // 1 unseen gift
-        container.read(partnerMovementStatusProvider.notifier).updateStatus(
+        container
+            .read(unseenGiftsProvider.notifier)
+            .increment(); // 1 unseen gift
+        container
+            .read(partnerMovementStatusProvider.notifier)
+            .updateStatus(
               isMoving: true,
               speedKmh: 15.0,
               placeLabel: 'Moving (15 km/h)',
@@ -266,7 +338,10 @@ void main() {
         expect(find.text('🎁'), findsOneWidget);
 
         // 4. Tap Chat Tab -> Automatically clears unread messages badge
-        await tester.tap(find.byIcon(LucideIcons.messageCircle), warnIfMissed: false);
+        await tester.tap(
+          find.byIcon(LucideIcons.messageCircle),
+          warnIfMissed: false,
+        );
         await tester.pump();
         expect(container.read(unreadMessagesProvider), 0);
         expect(find.text('3'), findsNothing);
@@ -278,7 +353,9 @@ void main() {
         expect(find.text('🎁'), findsNothing);
 
         // 6. Stop movement -> Movement pill disappears
-        container.read(partnerMovementStatusProvider.notifier).updateStatus(
+        container
+            .read(partnerMovementStatusProvider.notifier)
+            .updateStatus(
               isMoving: false,
               speedKmh: 0.0,
               placeLabel: 'Sweet Home',

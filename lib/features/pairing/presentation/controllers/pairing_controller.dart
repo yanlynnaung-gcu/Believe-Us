@@ -4,7 +4,7 @@ import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/features/anniversary/presentation/controllers/anniversary_notifier.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
-import 'package:thae_nge_lay/features/home/presentation/controllers/couple_media_controller.dart';
+import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
 import 'package:thae_nge_lay/features/pairing/data/repositories/pairing_repository_impl.dart';
 
 part 'pairing_controller.g.dart';
@@ -76,22 +76,29 @@ class PairingController extends _$PairingController {
       final user2 = data['user2Id']?.toString();
       final spaceId = data['id']?.toString();
       final partnerId = user1 == user.id ? user2 : user1;
-      final dateStr = data['anniversaryDate']?.toString() ??
+      final dateStr =
+          data['anniversaryDate']?.toString() ??
           data['startDate']?.toString() ??
           data['pairedAt']?.toString() ??
           data['createdAt']?.toString();
-      final anniversaryDate = dateStr != null ? DateTime.tryParse(dateStr)?.toUtc() : null;
+      final anniversaryDate = dateStr != null
+          ? DateTime.tryParse(dateStr)?.toUtc()
+          : null;
 
       if (partnerId != null && spaceId != null) {
         _pollTimer?.cancel();
         _pollTimer = null;
-        await ref.read(authStateProvider.notifier).pairPartner(
+        await ref
+            .read(authStateProvider.notifier)
+            .pairPartner(
               partnerId: partnerId,
               coupleSpaceId: spaceId,
               anniversaryDate: anniversaryDate,
             );
         if (anniversaryDate != null) {
-          await ref.read(localStorageServiceProvider).setAnniversaryDate(anniversaryDate);
+          await ref
+              .read(localStorageServiceProvider)
+              .setAnniversaryDate(anniversaryDate);
         }
         ref.invalidate(anniversaryProvider);
         await ref.read(coupleMediaProvider.notifier).syncCoupleSummary();
@@ -115,39 +122,48 @@ class PairingController extends _$PairingController {
       final repo = ref.read(pairingRepositoryProvider);
       final result = await repo.checkPairingStatus(user.id);
 
-      result.fold(
-        (_) => null,
-        (data) async {
-          final isPaired = data['isPaired'] == true;
-          if (isPaired && data.containsKey('coupleSpace') && data['coupleSpace'] is Map) {
-            final spaceMap = data['coupleSpace'] as Map;
-            final partnerId = data['partnerId']?.toString() ??
-                (spaceMap['user1Id'] == user.id ? spaceMap['user2Id'] : spaceMap['user1Id']);
-            final spaceId = spaceMap['id']?.toString();
-            final dateStr = spaceMap['anniversaryDate']?.toString() ??
-                spaceMap['startDate']?.toString() ??
-                spaceMap['pairedAt']?.toString() ??
-                spaceMap['createdAt']?.toString();
-            final anniversaryDate = dateStr != null ? DateTime.tryParse(dateStr)?.toUtc() : null;
+      result.fold((_) => null, (data) async {
+        final isPaired = data['isPaired'] == true;
+        if (isPaired &&
+            data.containsKey('coupleSpace') &&
+            data['coupleSpace'] is Map) {
+          final spaceMap = data['coupleSpace'] as Map;
+          final partnerId =
+              data['partnerId']?.toString() ??
+              (spaceMap['user1Id'] == user.id
+                  ? spaceMap['user2Id']
+                  : spaceMap['user1Id']);
+          final spaceId = spaceMap['id']?.toString();
+          final dateStr =
+              spaceMap['anniversaryDate']?.toString() ??
+              spaceMap['startDate']?.toString() ??
+              spaceMap['pairedAt']?.toString() ??
+              spaceMap['createdAt']?.toString();
+          final anniversaryDate = dateStr != null
+              ? DateTime.tryParse(dateStr)?.toUtc()
+              : null;
 
-            if (partnerId != null && spaceId != null) {
-              _pollTimer?.cancel();
-              _pollTimer = null;
-              await ref.read(authStateProvider.notifier).pairPartner(
-                    partnerId: partnerId,
-                    coupleSpaceId: spaceId,
-                    anniversaryDate: anniversaryDate,
-                  );
-              if (anniversaryDate != null) {
-                await ref.read(localStorageServiceProvider).setAnniversaryDate(anniversaryDate);
-              }
-              ref.invalidate(anniversaryProvider);
-              await ref.read(coupleMediaProvider.notifier).syncCoupleSummary();
-              state = state.copyWith(isPaired: true);
+          if (partnerId != null && spaceId != null) {
+            _pollTimer?.cancel();
+            _pollTimer = null;
+            await ref
+                .read(authStateProvider.notifier)
+                .pairPartner(
+                  partnerId: partnerId,
+                  coupleSpaceId: spaceId,
+                  anniversaryDate: anniversaryDate,
+                );
+            if (anniversaryDate != null) {
+              await ref
+                  .read(localStorageServiceProvider)
+                  .setAnniversaryDate(anniversaryDate);
             }
+            ref.invalidate(anniversaryProvider);
+            await ref.read(coupleMediaProvider.notifier).syncCoupleSummary();
+            state = state.copyWith(isPaired: true);
           }
-        },
-      );
+        }
+      });
     } finally {
       _isCheckingStatus = false;
     }
@@ -208,7 +224,8 @@ class PairingController extends _$PairingController {
     if (match == null) {
       state = state.copyWith(
         isLoading: false,
-        errorMessage: 'Invalid couple code. Please enter a valid 6-digit numeric code.',
+        errorMessage:
+            'Invalid couple code. Please enter a valid 6-digit numeric code.',
       );
       return false;
     }
@@ -231,11 +248,14 @@ class PairingController extends _$PairingController {
         return false;
       },
       (space) async {
-        final partnerId =
-            space.user1Id == user.id ? space.user2Id : space.user1Id;
+        final partnerId = space.user1Id == user.id
+            ? space.user2Id
+            : space.user1Id;
         _pollTimer?.cancel();
         final annDate = space.anniversaryDate ?? space.pairedAt;
-        await ref.read(authStateProvider.notifier).pairPartner(
+        await ref
+            .read(authStateProvider.notifier)
+            .pairPartner(
               partnerId: partnerId,
               coupleSpaceId: space.id,
               anniversaryDate: annDate,

@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -9,7 +10,7 @@ import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_signup_avatar
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_signup_birthday_picker.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_signup_role_selector.dart';
 
-class WdLoginSignUpTab extends StatefulWidget {
+class WdLoginSignUpTab extends HookWidget {
   final TextEditingController nameController;
   final TextEditingController emailController;
   final TextEditingController passwordController;
@@ -38,14 +39,9 @@ class WdLoginSignUpTab extends StatefulWidget {
   });
 
   @override
-  State<WdLoginSignUpTab> createState() => _WdLoginSignUpTabState();
-}
-
-class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
-  bool _obscurePassword = true;
-
-  @override
   Widget build(BuildContext context) {
+    final obscurePassword = useState(true);
+
     return GlassmorphicCard(
       padding: EdgeInsets.all(22.r),
       child: Column(
@@ -69,8 +65,8 @@ class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
           ),
           SizedBox(height: 20.h),
           WdSignupAvatarPicker(
-            pickedAvatarFile: widget.pickedAvatarFile,
-            onPickAvatar: widget.onPickAvatar,
+            pickedAvatarFile: pickedAvatarFile,
+            onPickAvatar: onPickAvatar,
           ),
           SizedBox(height: 18.h),
           Text(
@@ -83,7 +79,7 @@ class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.nameController,
+            controller: nameController,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
               prefixIcon: const Icon(LucideIcons.user, size: 18),
@@ -93,13 +89,13 @@ class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
           ),
           SizedBox(height: 14.h),
           WdSignupRoleSelector(
-            selectedRole: widget.selectedRole,
-            onRoleSelected: widget.onRoleChanged,
+            selectedRole: selectedRole,
+            onRoleSelected: onRoleChanged,
           ),
           SizedBox(height: 14.h),
           WdSignupBirthdayPicker(
-            selectedBirthday: widget.selectedBirthday,
-            onPickBirthday: widget.onPickBirthday,
+            selectedBirthday: selectedBirthday,
+            onPickBirthday: onPickBirthday,
           ),
           SizedBox(height: 14.h),
           Text(
@@ -112,7 +108,7 @@ class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.emailController,
+            controller: emailController,
             keyboardType: TextInputType.emailAddress,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
@@ -132,28 +128,26 @@ class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
           ),
           SizedBox(height: 6.h),
           TextField(
-            controller: widget.passwordController,
-            obscureText: _obscurePassword,
+            controller: passwordController,
+            obscureText: obscurePassword.value,
             style: GoogleFonts.plusJakartaSans(fontSize: 14.sp),
             decoration: InputDecoration(
               prefixIcon: const Icon(LucideIcons.lock, size: 18),
               hintText: 'Create a secure password',
               suffixIcon: IconButton(
                 icon: Icon(
-                  _obscurePassword ? LucideIcons.eyeOff : LucideIcons.eye,
+                  obscurePassword.value ? LucideIcons.eyeOff : LucideIcons.eye,
                   size: 18,
                   color: BelieveColors.textMuted,
                 ),
-                onPressed: () {
-                  setState(() => _obscurePassword = !_obscurePassword);
-                },
+                onPressed: () => obscurePassword.value = !obscurePassword.value,
               ),
               contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
             ),
           ),
           SizedBox(height: 22.h),
           GestureDetector(
-            onTap: widget.isLoading ? null : widget.onRegister,
+            onTap: isLoading ? null : onRegister,
             child: Container(
               height: 52.h,
               width: double.infinity,
@@ -169,7 +163,7 @@ class _WdLoginSignUpTabState extends State<WdLoginSignUpTab> {
                 ],
               ),
               child: Center(
-                child: widget.isLoading
+                child: isLoading
                     ? const SizedBox(
                         width: 22,
                         height: 22,

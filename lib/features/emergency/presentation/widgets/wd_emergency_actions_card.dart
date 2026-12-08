@@ -87,7 +87,7 @@ class WdEmergencyActionsCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14.r),
                   ),
                 ),
-                onPressed: () => context.push(AppRoutes.map),
+                onPressed: () => context.pushNamed(AppRouteNames.map),
                 icon: const Icon(LucideIcons.map, size: 18),
                 label: Text(
                   'View on Map',

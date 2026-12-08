@@ -1,4 +1,4 @@
-import 'package:thae_nge_lay/features/emergency/domain/models/emergency_sos_model.dart';
+import 'package:thae_nge_lay/features/emergency/domain/emergency_sos_model.dart';
 
 /// State representation for emergency listening, triggers, and active alerts.
 class EmergencyState {

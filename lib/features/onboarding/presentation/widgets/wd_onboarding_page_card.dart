@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
-import 'package:thae_nge_lay/features/onboarding/domain/models/onboarding_item.dart';
+import 'package:thae_nge_lay/features/onboarding/domain/onboarding_item.dart';
 
 class WdOnboardingPageCard extends StatelessWidget {
   final OnboardingItem item;

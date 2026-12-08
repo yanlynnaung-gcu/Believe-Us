@@ -9,9 +9,9 @@ import 'package:thae_nge_lay/features/gifting/domain/models/gift_package.dart';
 import 'package:thae_nge_lay/features/gifting/domain/models/gift_transaction.dart';
 import 'package:thae_nge_lay/features/location_trust/data/repositories/location_arrival_repository.dart';
 import 'package:thae_nge_lay/features/location_trust/data/services/geocoding_service.dart';
-import 'package:thae_nge_lay/features/location_trust/domain/models/partner_location_arrival_model.dart';
-import 'package:thae_nge_lay/features/notifications/data/services/fcm_notification_service.dart';
-import 'package:thae_nge_lay/features/notifications/domain/models/couple_notification.dart';
+import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arrival_model.dart';
+import 'package:thae_nge_lay/features/notifications/service/fcm_notification_service.dart';
+import 'package:thae_nge_lay/features/notifications/domain/couple_notification.dart';
 import 'package:thae_nge_lay/features/pairing/data/datasources/pairing_remote_data_source.dart';
 import 'package:thae_nge_lay/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_space.dart';
@@ -28,7 +28,8 @@ class FakePairingRemoteDataSource implements PairingRemoteDataSource {
     if (_userIdToCode.containsKey(userId)) {
       return _userIdToCode[userId]!;
     }
-    final code = 'COD${userId.hashCode.abs().toString().padLeft(3, '0').substring(0, 3)}';
+    final code =
+        'COD${userId.hashCode.abs().toString().padLeft(3, '0').substring(0, 3)}';
     _codeToUserId[code] = userId;
     _userIdToCode[userId] = code;
     return code;
@@ -36,7 +37,8 @@ class FakePairingRemoteDataSource implements PairingRemoteDataSource {
 
   @override
   Future<String> generateNewInviteCode(String userId) async {
-    final code = 'NEW${userId.hashCode.abs().toString().padLeft(3, '0').substring(0, 3)}';
+    final code =
+        'NEW${userId.hashCode.abs().toString().padLeft(3, '0').substring(0, 3)}';
     _codeToUserId[code] = userId;
     _userIdToCode[userId] = code;
     return code;
@@ -48,7 +50,9 @@ class FakePairingRemoteDataSource implements PairingRemoteDataSource {
     required String inviteCode,
   }) async {
     if (_pairedUserLocks.containsKey(currentUserId)) {
-      throw Exception('Strict 1-to-1 Lock Enforced: Your account is already bonded with a partner.');
+      throw Exception(
+        'Strict 1-to-1 Lock Enforced: Your account is already bonded with a partner.',
+      );
     }
     final targetUserId = _codeToUserId[inviteCode.trim().toUpperCase()];
     if (targetUserId == null) {
@@ -58,7 +62,9 @@ class FakePairingRemoteDataSource implements PairingRemoteDataSource {
       throw Exception('Self-pairing is strictly blocked.');
     }
     if (_pairedUserLocks.containsKey(targetUserId)) {
-      throw Exception('Strict 1-to-1 Lock Enforced: Partner is already bonded.');
+      throw Exception(
+        'Strict 1-to-1 Lock Enforced: Partner is already bonded.',
+      );
     }
 
     final space = CoupleSpace(
@@ -208,8 +214,7 @@ void main() {
 
     test('Self-pairing is strictly blocked with Failure.pairing', () async {
       const currentUserId = 'usr_alice';
-      final codeResult =
-          await pairingRepo.getOrCreateInviteCode(currentUserId);
+      final codeResult = await pairingRepo.getOrCreateInviteCode(currentUserId);
       final myCode = codeResult.getOrElse((_) => '');
 
       final pairResult = await pairingRepo.pairWithCode(
@@ -267,23 +272,25 @@ void main() {
       expect(packages.isNotEmpty, isTrue);
     });
 
-    test('Initiates and verifies payment generating transaction reference',
-        () async {
-      final result = await giftingRepo.initiateAndVerifyPayment(
-        senderId: 'usr_me',
-        receiverId: 'usr_partner',
-        coupleSpaceId: 'space_123',
-        packageTitle: '99 Red Roses Bouquet',
-        amountMmK: 35000,
-        provider: PaymentProvider.kbzPay,
-        note: 'Everlasting love',
-      );
+    test(
+      'Initiates and verifies payment generating transaction reference',
+      () async {
+        final result = await giftingRepo.initiateAndVerifyPayment(
+          senderId: 'usr_me',
+          receiverId: 'usr_partner',
+          coupleSpaceId: 'space_123',
+          packageTitle: '99 Red Roses Bouquet',
+          amountMmK: 35000,
+          provider: PaymentProvider.kbzPay,
+          note: 'Everlasting love',
+        );
 
-      expect(result.isRight(), isTrue);
-      final tx = result.getOrElse((_) => throw Exception());
-      expect(tx.transactionRef.startsWith('KBZ-'), isTrue);
-      expect(tx.amountMmK, equals(35000));
-    });
+        expect(result.isRight(), isTrue);
+        final tx = result.getOrElse((_) => throw Exception());
+        expect(tx.transactionRef.startsWith('KBZ-'), isTrue);
+        expect(tx.amountMmK, equals(35000));
+      },
+    );
 
     test('Invalid amount returns Left(Failure.payment)', () async {
       final result = await giftingRepo.initiateAndVerifyPayment(
@@ -341,54 +348,57 @@ void main() {
       await fcmService.init();
     });
 
-    test('Triggers all 5 domain push notifications into the reactive stream',
-        () async {
-      final received = <CoupleNotification>[];
-      final subscription =
-          fcmService.onNotificationReceived.listen(received.add);
+    test(
+      'Triggers all 5 domain push notifications into the reactive stream',
+      () async {
+        final received = <CoupleNotification>[];
+        final subscription = fcmService.onNotificationReceived.listen(
+          received.add,
+        );
 
-      // Event 1: New text message
-      fcmService.triggerTextMessagePush(
-        senderName: 'My Love',
-        previewText: 'Thinking about holding your hand ❤️',
-      );
+        // Event 1: New text message
+        fcmService.triggerTextMessagePush(
+          senderName: 'My Love',
+          previewText: 'Thinking about holding your hand ❤️',
+        );
 
-      // Event 2: New voice message
-      fcmService.triggerVoiceMessagePush(
-        senderName: 'My Love',
-        durationSeconds: 12,
-      );
+        // Event 2: New voice message
+        fcmService.triggerVoiceMessagePush(
+          senderName: 'My Love',
+          durationSeconds: 12,
+        );
 
-      // Event 3: KPay / WavePay gift received
-      fcmService.triggerGiftReceivedPush(
-        senderName: 'My Love',
-        provider: 'KBZPay',
-        amount: '50,000 MMK',
-      );
+        // Event 3: KPay / WavePay gift received
+        fcmService.triggerGiftReceivedPush(
+          senderName: 'My Love',
+          provider: 'KBZPay',
+          amount: '50,000 MMK',
+        );
 
-      // Event 4: Partner location check-in / arrival alert
-      fcmService.triggerLocationArrivalPush(
-        partnerName: 'My Love',
-        placeName: 'Mandalay, Myanmar',
-      );
+        // Event 4: Partner location check-in / arrival alert
+        fcmService.triggerLocationArrivalPush(
+          partnerName: 'My Love',
+          placeName: 'Mandalay, Myanmar',
+        );
 
-      // Event 5: Upcoming anniversary reminder
-      fcmService.triggerAnniversaryReminderPush(
-        title: 'The Day We Said Yes',
-        daysRemaining: 7,
-      );
+        // Event 5: Upcoming anniversary reminder
+        fcmService.triggerAnniversaryReminderPush(
+          title: 'The Day We Said Yes',
+          daysRemaining: 7,
+        );
 
-      await Future.delayed(const Duration(milliseconds: 100));
+        await Future.delayed(const Duration(milliseconds: 100));
 
-      expect(received.length, equals(5));
-      expect(received[0].type, equals(NotificationType.textMessage));
-      expect(received[1].type, equals(NotificationType.voiceMessage));
-      expect(received[2].type, equals(NotificationType.giftReceived));
-      expect(received[3].type, equals(NotificationType.locationArrival));
-      expect(received[4].type, equals(NotificationType.anniversaryReminder));
+        expect(received.length, equals(5));
+        expect(received[0].type, equals(NotificationType.textMessage));
+        expect(received[1].type, equals(NotificationType.voiceMessage));
+        expect(received[2].type, equals(NotificationType.giftReceived));
+        expect(received[3].type, equals(NotificationType.locationArrival));
+        expect(received[4].type, equals(NotificationType.anniversaryReminder));
 
-      await subscription.cancel();
-    });
+        await subscription.cancel();
+      },
+    );
   });
 
   group('Feature: Partner Location & Arrival Details (features/location_trust/)', () {
@@ -415,55 +425,55 @@ void main() {
       expect(distMeters, lessThan(8000));
     });
 
-    test('Partner entering 150m of Trusted Place triggers arrival log and push notification', () async {
-      final received = <CoupleNotification>[];
-      final sub = fcmService.onNotificationReceived.listen(received.add);
+    test(
+      'Partner entering 150m of Trusted Place triggers arrival log and push notification',
+      () async {
+        final received = <CoupleNotification>[];
+        final sub = fcmService.onNotificationReceived.listen(received.add);
 
-      // Heartbeat at Sweet Home coordinates (16.8295, 96.1305)
-      final result = await locationRepo.processLocationHeartbeat(
-        partnerId: 'partner-id',
-        partnerName: 'Thae Nge Lay',
-        latitude: 16.8295,
-        longitude: 96.1305,
-        speedKmh: 0.0,
-        batteryLevel: 80,
-        isCharging: true,
-      );
+        // Heartbeat at Sweet Home coordinates (16.8295, 96.1305)
+        final result = await locationRepo.processLocationHeartbeat(
+          partnerId: 'partner-id',
+          partnerName: 'Thae Nge Lay',
+          latitude: 16.8295,
+          longitude: 96.1305,
+          speedKmh: 0.0,
+          batteryLevel: 80,
+          isCharging: true,
+        );
 
-      expect(result.isRight(), isTrue);
-      result.fold(
-        (_) => fail('Should succeed'),
-        (arrival) {
+        expect(result.isRight(), isTrue);
+        result.fold((_) => fail('Should succeed'), (arrival) {
           expect(arrival.placeName, equals('Sweet Home'));
           expect(arrival.status, equals(MovementStatus.stationary));
           expect(arrival.batteryLevel, equals(80));
-        },
-      );
+        });
 
-      await sub.cancel();
-    });
+        await sub.cancel();
+      },
+    );
 
-    test('Partner moving > 200m departs previous location and marks moving status', () async {
-      // Move far away from Sweet Home (~1 km away)
-      final result = await locationRepo.processLocationHeartbeat(
-        partnerId: 'partner-id',
-        partnerName: 'Thae Nge Lay',
-        latitude: 16.8500,
-        longitude: 96.1400,
-        speedKmh: 35.0,
-        batteryLevel: 79,
-        isCharging: false,
-      );
+    test(
+      'Partner moving > 200m departs previous location and marks moving status',
+      () async {
+        // Move far away from Sweet Home (~1 km away)
+        final result = await locationRepo.processLocationHeartbeat(
+          partnerId: 'partner-id',
+          partnerName: 'Thae Nge Lay',
+          latitude: 16.8500,
+          longitude: 96.1400,
+          speedKmh: 35.0,
+          batteryLevel: 79,
+          isCharging: false,
+        );
 
-      expect(result.isRight(), isTrue);
-      result.fold(
-        (_) => fail('Should succeed'),
-        (arrival) {
+        expect(result.isRight(), isTrue);
+        result.fold((_) => fail('Should succeed'), (arrival) {
           expect(arrival.status, equals(MovementStatus.moving));
           expect(arrival.speedKmh, equals(35.0));
-        },
-      );
-    });
+        });
+      },
+    );
 
     test('Adding a new Trusted Place saves with 150m geofence', () async {
       final result = await locationRepo.addTrustedPlace(
@@ -475,34 +485,38 @@ void main() {
       );
 
       expect(result.isRight(), isTrue);
-      result.fold(
-        (_) => fail('Should add trusted place'),
-        (place) {
-          expect(place.name, equals('University Campus'));
-          expect(place.radiusMeters, equals(150.0));
-        },
-      );
+      result.fold((_) => fail('Should add trusted place'), (place) {
+        expect(place.name, equals('University Campus'));
+        expect(place.radiusMeters, equals(150.0));
+      });
 
       final placesResult = await locationRepo.getTrustedPlaces();
       placesResult.fold(
         (_) => fail('Should load places'),
-        (places) => expect(places.any((p) => p.name == 'University Campus'), isTrue),
+        (places) =>
+            expect(places.any((p) => p.name == 'University Campus'), isTrue),
       );
     });
 
-    test('Sending Reached Safely heart nudge triggers sweet notification', () async {
-      final received = <CoupleNotification>[];
-      final sub = fcmService.onNotificationReceived.listen(received.add);
+    test(
+      'Sending Reached Safely heart nudge triggers sweet notification',
+      () async {
+        final received = <CoupleNotification>[];
+        final sub = fcmService.onNotificationReceived.listen(received.add);
 
-      final result = await locationRepo.sendReachedSafelyNudge(
-        partnerName: 'Thae Nge Lay',
-      );
+        final result = await locationRepo.sendReachedSafelyNudge(
+          partnerName: 'Thae Nge Lay',
+        );
 
-      expect(result.isRight(), isTrue);
-      await Future.delayed(const Duration(milliseconds: 50));
-      expect(received.any((n) => n.body.contains('Have you reached safely')), isTrue);
+        expect(result.isRight(), isTrue);
+        await Future.delayed(const Duration(milliseconds: 50));
+        expect(
+          received.any((n) => n.body.contains('Have you reached safely')),
+          isTrue,
+        );
 
-      await sub.cancel();
-    });
+        await sub.cancel();
+      },
+    );
   });
 }

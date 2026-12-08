@@ -9,7 +9,6 @@ import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 
-/// Delightful success animation dialog with floating hearts navigating to dashboard
 void showPairingSuccessDialog(BuildContext context) {
   HapticFeedback.heavyImpact();
   showDialog(
@@ -22,7 +21,7 @@ void showPairingSuccessDialog(BuildContext context) {
           Navigator.of(dialogCtx).pop();
         }
         if (context.mounted) {
-          context.go(AppRoutes.home);
+          context.goNamed(AppRouteNames.home);
         }
       });
 
@@ -37,41 +36,44 @@ void showPairingSuccessDialog(BuildContext context) {
             Positioned(
               top: -30.h,
               left: 30.w,
-              child: const Icon(
-                LucideIcons.heart,
-                color: BelieveColors.primaryLight,
-                size: 28,
-              )
-                  .animate()
-                  .scale(duration: 600.ms)
-                  .fadeIn()
-                  .moveY(begin: 30, end: -60, duration: 1800.ms),
+              child:
+                  const Icon(
+                        LucideIcons.heart,
+                        color: BelieveColors.primaryLight,
+                        size: 28,
+                      )
+                      .animate()
+                      .scale(duration: 600.ms)
+                      .fadeIn()
+                      .moveY(begin: 30, end: -60, duration: 1800.ms),
             ),
             Positioned(
               top: -50.h,
               right: 40.w,
-              child: const Icon(
-                LucideIcons.heart,
-                color: BelieveColors.primary,
-                size: 36,
-              )
-                  .animate(delay: 150.ms)
-                  .scale(duration: 600.ms)
-                  .fadeIn()
-                  .moveY(begin: 40, end: -80, duration: 2000.ms),
+              child:
+                  const Icon(
+                        LucideIcons.heart,
+                        color: BelieveColors.primary,
+                        size: 36,
+                      )
+                      .animate(delay: 150.ms)
+                      .scale(duration: 600.ms)
+                      .fadeIn()
+                      .moveY(begin: 40, end: -80, duration: 2000.ms),
             ),
             Positioned(
               top: -15.h,
               right: 15.w,
-              child: const Icon(
-                LucideIcons.sparkles,
-                color: BelieveColors.champagne,
-                size: 24,
-              )
-                  .animate(delay: 300.ms)
-                  .scale()
-                  .fadeIn()
-                  .moveY(begin: 20, end: -50, duration: 1600.ms),
+              child:
+                  const Icon(
+                        LucideIcons.sparkles,
+                        color: BelieveColors.champagne,
+                        size: 24,
+                      )
+                      .animate(delay: 300.ms)
+                      .scale()
+                      .fadeIn()
+                      .moveY(begin: 20, end: -50, duration: 1600.ms),
             ),
 
             // Central Celebration Glass Card
@@ -103,10 +105,7 @@ void showPairingSuccessDialog(BuildContext context) {
                         size: 36,
                       ),
                     ),
-                  ).animate().scale(
-                    duration: 600.ms,
-                    curve: Curves.elasticOut,
-                  ),
+                  ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
                   SizedBox(height: 18.h),
                   Text(
                     'Soulmates Connected! ❤️',

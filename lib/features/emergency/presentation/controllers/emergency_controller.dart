@@ -5,12 +5,12 @@ import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/emergency/data/repositories/emergency_repository.dart';
 import 'package:thae_nge_lay/features/emergency/data/services/volume_button_service.dart';
-import 'package:thae_nge_lay/features/emergency/domain/models/emergency_sos_model.dart';
+import 'package:thae_nge_lay/features/emergency/domain/emergency_sos_model.dart';
 import 'package:thae_nge_lay/features/emergency/presentation/controllers/emergency_state.dart';
 import 'package:thae_nge_lay/features/emergency/presentation/controllers/volume_triple_press_detector.dart';
-import 'package:thae_nge_lay/features/location/data/services/location_service.dart';
+import 'package:thae_nge_lay/features/location/services/location_service.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_controller.dart';
-import 'package:thae_nge_lay/services/mqtt_sos_service.dart';
+import 'package:thae_nge_lay/features/emergency/data/services/mqtt_sos_service.dart';
 
 export 'emergency_state.dart';
 

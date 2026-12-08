@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
-import 'package:thae_nge_lay/features/emergency/domain/models/emergency_sos_model.dart';
+import 'package:thae_nge_lay/features/emergency/domain/emergency_sos_model.dart';
 
 class WdEmergencyLocationBadge extends StatelessWidget {
   final EmergencySOSModel? activeAlert;

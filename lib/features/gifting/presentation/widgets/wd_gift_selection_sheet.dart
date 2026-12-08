@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -12,7 +13,7 @@ import 'package:thae_nge_lay/features/gifting/presentation/widgets/wd_gift_pay_b
 import 'package:thae_nge_lay/features/gifting/presentation/widgets/wd_gift_provider_selector.dart';
 import 'package:thae_nge_lay/features/gifting/presentation/widgets/wd_gift_success_dialog.dart';
 
-class GiftSelectionSheet extends ConsumerStatefulWidget {
+class GiftSelectionSheet extends HookConsumerWidget {
   const GiftSelectionSheet({super.key});
 
   static Future<void> show(BuildContext context) {
@@ -25,52 +26,35 @@ class GiftSelectionSheet extends ConsumerStatefulWidget {
   }
 
   @override
-  ConsumerState<GiftSelectionSheet> createState() => _GiftSelectionSheetState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selectedProvider = useState(PaymentProvider.kbzPay);
+    final selectedPackageIndex = useState(0);
+    final noteController = useTextEditingController(
+      text: 'For my dearest love ❤️',
+    );
 
-class _GiftSelectionSheetState extends ConsumerState<GiftSelectionSheet>
-    with WidgetsBindingObserver {
-  PaymentProvider _selectedProvider = PaymentProvider.kbzPay;
-  int _selectedPackageIndex = 0;
-  final TextEditingController _noteController = TextEditingController(
-    text: 'For my dearest love ❤️',
-  );
+    useEffect(() {
+      final listener = AppLifecycleListener(
+        onResume: () {
+          final giftingState = ref.read(giftingControllerProvider);
+          if (giftingState.isAwaitingExternalPayment) {
+            ref.read(giftingControllerProvider.notifier).verifyPaymentReturn();
+          }
+        },
+      );
+      return listener.dispose;
+    }, const []);
 
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addObserver(this);
-  }
-
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
-      final giftingState = ref.read(giftingControllerProvider);
-      if (giftingState.isAwaitingExternalPayment) {
-        ref.read(giftingControllerProvider.notifier).verifyPaymentReturn();
-      }
+    Future<void> onConfirmPayment() async {
+      final selectedPackage = kDefaultGiftPackages[selectedPackageIndex.value];
+      final note = noteController.text.trim();
+      await ref.read(giftingControllerProvider.notifier).startExternalPayment(
+            package: selectedPackage,
+            provider: selectedProvider.value,
+            note: note,
+          );
     }
-  }
 
-  void _onConfirmPayment() async {
-    final selectedPackage = kDefaultGiftPackages[_selectedPackageIndex];
-    final note = _noteController.text.trim();
-    await ref.read(giftingControllerProvider.notifier).startExternalPayment(
-          package: selectedPackage,
-          provider: _selectedProvider,
-          note: note,
-        );
-  }
-
-  @override
-  Widget build(BuildContext context) {
     ref.listen<GiftingUIState>(giftingControllerProvider, (prev, next) {
       if (next.completedTransaction != null &&
           prev?.completedTransaction != next.completedTransaction) {
@@ -116,13 +100,25 @@ class _GiftSelectionSheetState extends ConsumerState<GiftSelectionSheet>
                     .read(giftingControllerProvider.notifier)
                     .cancelPendingPayment(),
               )
-            : _buildSelectionView(context, giftingState),
+            : _buildSelectionView(
+                giftingState: giftingState,
+                selectedProvider: selectedProvider,
+                selectedPackageIndex: selectedPackageIndex,
+                noteController: noteController,
+                onPay: onConfirmPayment,
+              ),
       ),
     );
   }
 
-  Widget _buildSelectionView(BuildContext context, GiftingUIState giftingState) {
-    final selectedPkg = kDefaultGiftPackages[_selectedPackageIndex];
+  Widget _buildSelectionView({
+    required GiftingUIState giftingState,
+    required ValueNotifier<PaymentProvider> selectedProvider,
+    required ValueNotifier<int> selectedPackageIndex,
+    required TextEditingController noteController,
+    required VoidCallback onPay,
+  }) {
+    final selectedPkg = kDefaultGiftPackages[selectedPackageIndex.value];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -178,14 +174,14 @@ class _GiftSelectionSheetState extends ConsumerState<GiftSelectionSheet>
         ),
         SizedBox(height: 20.h),
         WdGiftProviderSelector(
-          selectedProvider: _selectedProvider,
-          onProviderSelected: (p) => setState(() => _selectedProvider = p),
+          selectedProvider: selectedProvider.value,
+          onProviderSelected: (p) => selectedProvider.value = p,
         ),
         SizedBox(height: 20.h),
         WdGiftPackageList(
           packages: kDefaultGiftPackages,
-          selectedIndex: _selectedPackageIndex,
-          onSelectPackage: (i) => setState(() => _selectedPackageIndex = i),
+          selectedIndex: selectedPackageIndex.value,
+          onSelectPackage: (i) => selectedPackageIndex.value = i,
         ),
         SizedBox(height: 18.h),
         Text(
@@ -199,7 +195,7 @@ class _GiftSelectionSheetState extends ConsumerState<GiftSelectionSheet>
         ),
         SizedBox(height: 8.h),
         TextField(
-          controller: _noteController,
+          controller: noteController,
           decoration: const InputDecoration(
             hintText: 'Write a romantic message...',
             prefixIcon: Icon(
@@ -211,10 +207,10 @@ class _GiftSelectionSheetState extends ConsumerState<GiftSelectionSheet>
         ),
         SizedBox(height: 24.h),
         WdGiftPayButton(
-          selectedProvider: _selectedProvider,
+          selectedProvider: selectedProvider.value,
           package: selectedPkg,
           isProcessing: giftingState.isProcessing,
-          onPay: _onConfirmPayment,
+          onPay: onPay,
         ),
       ],
     );

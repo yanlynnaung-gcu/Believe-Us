@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
-import 'package:thae_nge_lay/features/home/presentation/controllers/couple_media_controller.dart';
+import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_controller.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/widgets/wd_romantic_map_pins.dart';
 
@@ -47,10 +47,7 @@ class WdLocationMapView extends StatelessWidget {
         ),
         child: Stack(
           children: [
-            CustomPaint(
-              size: Size.infinite,
-              painter: _PastelGridPainter(),
-            ),
+            CustomPaint(size: Size.infinite, painter: _PastelGridPainter()),
             WdRomanticHeartPinsOverlay(
               partnerName: state.partnerName,
               partnerAvatarPath: coupleMedia.partnerAvatarPath,
@@ -63,8 +60,10 @@ class WdLocationMapView extends StatelessWidget {
     }
 
     final partnerLatLng = LatLng(state.partnerLatitude, state.partnerLongitude);
-    final userLatLng =
-        LatLng(state.currentUserLatitude, state.currentUserLongitude);
+    final userLatLng = LatLng(
+      state.currentUserLatitude,
+      state.currentUserLongitude,
+    );
 
     final markers = <Marker>{
       Marker(
@@ -78,7 +77,10 @@ class WdLocationMapView extends StatelessWidget {
       Marker(
         markerId: const MarkerId('user'),
         position: userLatLng,
-        infoWindow: const InfoWindow(title: 'You', snippet: 'Your Live Location'),
+        infoWindow: const InfoWindow(
+          title: 'You',
+          snippet: 'Your Live Location',
+        ),
       ),
     };
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,103 +17,84 @@ import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_scanner_he
 import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_scanner_overlay.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_welcoming_header.dart';
 
-class PairingScreen extends ConsumerStatefulWidget {
+class PairingScreen extends HookConsumerWidget {
   const PairingScreen({super.key});
 
   @override
-  ConsumerState<PairingScreen> createState() => _PairingScreenState();
-}
-
-/// Compatibility typedef
-typedef QRPairingScreen = PairingScreen;
-
-class _PairingScreenState extends ConsumerState<PairingScreen>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
-  final TextEditingController _codeController = TextEditingController();
-
-  int _remainingSeconds = 1800; // 30 minutes
-  Timer? _countdownTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this);
-    _startCountdown();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(pairingControllerProvider.notifier).retryLoadCode();
-    });
-  }
-
-  void _startCountdown() {
-    _countdownTimer?.cancel();
-    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_remainingSeconds > 0) {
-        if (mounted) setState(() => _remainingSeconds--);
-      } else {
-        _remainingSeconds = 1800;
-        ref.read(pairingControllerProvider.notifier).generateNewInviteCode();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    _codeController.dispose();
-    _countdownTimer?.cancel();
-    super.dispose();
-  }
-
-  void _onPair() async {
-    final code = _codeController.text.trim();
-    if (code.length != 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter all 6 digits of your partner\'s code.'),
-          backgroundColor: BelieveColors.error,
-        ),
-      );
-      return;
-    }
-
-    final success = await ref
-        .read(pairingControllerProvider.notifier)
-        .pairWithCode(code);
-    if (!success && mounted) {
-      final err = ref.read(pairingControllerProvider).errorMessage;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(err ?? 'Pairing failed. Please verify the code.'),
-          backgroundColor: BelieveColors.error,
-        ),
-      );
-    }
-  }
-
-  void _openQrScanner() {
-    showQrScannerModal(
-      context,
-      onCodeScanned: (extractedCode) {
-        _codeController.text = extractedCode;
-        _onPair();
-      },
-      onManualInputRequested: () {
-        showManualInputDialog(
-          context,
-          onCodeEntered: (code) {
-            _codeController.text = code;
-            _onPair();
-          },
-        );
-      },
-      onInvalidQrScanned: (raw) => showInvalidQrDialog(context, raw),
+  Widget build(BuildContext context, WidgetRef ref) {
+    final vsync = useSingleTickerProvider();
+    final tabController = useMemoized(
+      () => TabController(length: 2, vsync: vsync),
+      [vsync],
     );
-  }
+    final codeController = useTextEditingController();
+    final remainingSeconds = useState(1800);
 
-  @override
-  Widget build(BuildContext context) {
+    useEffect(() => tabController.dispose, [tabController]);
+
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          ref.read(pairingControllerProvider.notifier).retryLoadCode();
+        }
+      });
+
+      final timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (remainingSeconds.value > 0) {
+          remainingSeconds.value--;
+        } else {
+          remainingSeconds.value = 1800;
+          ref.read(pairingControllerProvider.notifier).generateNewInviteCode();
+        }
+      });
+      return timer.cancel;
+    }, const []);
+
+    Future<void> onPair() async {
+      final code = codeController.text.trim();
+      if (code.length != 6) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please enter all 6 digits of your partner\'s code.'),
+            backgroundColor: BelieveColors.error,
+          ),
+        );
+        return;
+      }
+
+      final success =
+          await ref.read(pairingControllerProvider.notifier).pairWithCode(code);
+      if (!success && context.mounted) {
+        final err = ref.read(pairingControllerProvider).errorMessage;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(err ?? 'Pairing failed. Please verify the code.'),
+            backgroundColor: BelieveColors.error,
+          ),
+        );
+      }
+    }
+
+    void openQrScanner() {
+      showQrScannerModal(
+        context,
+        onCodeScanned: (extractedCode) {
+          codeController.text = extractedCode;
+          onPair();
+        },
+        onManualInputRequested: () {
+          showManualInputDialog(
+            context,
+            onCodeEntered: (code) {
+              codeController.text = code;
+              onPair();
+            },
+          );
+        },
+        onInvalidQrScanned: (raw) => showInvalidQrDialog(context, raw),
+      );
+    }
+
     // Listen for pairing completion to trigger celebration modal
     ref.listen<PairingUIState>(pairingControllerProvider, (previous, next) {
       if (next.isPaired && !(previous?.isPaired ?? false)) {
@@ -151,7 +133,7 @@ class _PairingScreenState extends ConsumerState<PairingScreen>
                     ],
                   ),
                   child: TabBar(
-                    controller: _tabController,
+                    controller: tabController,
                     indicatorColor: Colors.transparent,
                     dividerColor: Colors.transparent,
                     dividerHeight: 0.0,
@@ -188,18 +170,18 @@ class _PairingScreenState extends ConsumerState<PairingScreen>
                 // TabBarView Content
                 Expanded(
                   child: TabBarView(
-                    controller: _tabController,
+                    controller: tabController,
                     children: [
                       // TAB 1: Show My QR
                       WdQrDisplay(
                         pairingState: pairingState,
-                        remainingSeconds: _remainingSeconds,
+                        remainingSeconds: remainingSeconds.value,
                         onRetryLoadCode: () => ref
                             .read(pairingControllerProvider.notifier)
                             .retryLoadCode(),
                         onGenerateNewCode: () {
                           HapticFeedback.selectionClick();
-                          setState(() => _remainingSeconds = 1800);
+                          remainingSeconds.value = 1800;
                           ref
                               .read(pairingControllerProvider.notifier)
                               .generateNewInviteCode();
@@ -212,12 +194,12 @@ class _PairingScreenState extends ConsumerState<PairingScreen>
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            WdScannerHeroCard(onOpenScanner: _openQrScanner),
+                            WdScannerHeroCard(onOpenScanner: openQrScanner),
                             SizedBox(height: 16.h),
                             WdManualInputCard(
-                              codeController: _codeController,
+                              codeController: codeController,
                               pairingState: pairingState,
-                              onPair: _onPair,
+                              onPair: onPair,
                             ),
                           ],
                         ),
@@ -233,3 +215,6 @@ class _PairingScreenState extends ConsumerState<PairingScreen>
     );
   }
 }
+
+/// Compatibility typedef
+typedef QRPairingScreen = PairingScreen;

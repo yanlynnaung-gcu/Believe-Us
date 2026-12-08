@@ -5,7 +5,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 
-/// Clean manual fallback dialog opened when scanning has trouble
 void showManualInputDialog(
   BuildContext context, {
   required void Function(String code) onCodeEntered,
@@ -16,9 +15,7 @@ void showManualInputDialog(
     builder: (dialogCtx) => AlertDialog(
       backgroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       title: Row(
         children: [
           Container(

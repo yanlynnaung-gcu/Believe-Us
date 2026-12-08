@@ -426,11 +426,20 @@ class NotificationManager {
   void navigateToRoute(String route, {Object? extra}) {
     final context = rootNavigatorKey.currentContext;
     if (context != null && context.mounted) {
+      final routeName = AppRouteNames.fromPath(route);
       try {
-        GoRouter.of(context).push(route, extra: extra);
+        if (routeName != null) {
+          context.pushNamed(routeName, extra: extra);
+        } else {
+          context.push(route, extra: extra);
+        }
       } catch (_) {
         try {
-          GoRouter.of(context).go(route, extra: extra);
+          if (routeName != null) {
+            context.goNamed(routeName, extra: extra);
+          } else {
+            context.go(route, extra: extra);
+          }
         } catch (e) {
           debugPrint('[NotificationManager] Navigation failure for $route: $e');
         }

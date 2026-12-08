@@ -15,7 +15,7 @@ import 'package:thae_nge_lay/features/pairing/domain/models/couple_space.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_summary.dart';
 import 'package:thae_nge_lay/features/pairing/domain/repositories/pairing_repository.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/controllers/pairing_controller.dart';
-import 'package:thae_nge_lay/features/pairing/presentation/screens/pairing_screen.dart';
+import 'package:thae_nge_lay/features/pairing/presentation/screens/sc_pairing_screen.dart';
 
 class _FakeLocalStorageService extends Fake implements LocalStorageService {
   @override

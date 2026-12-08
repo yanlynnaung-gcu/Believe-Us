@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:ui';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -11,11 +12,11 @@ import 'package:thae_nge_lay/features/chat/presentation/controllers/chat_message
 import 'package:thae_nge_lay/features/chat/presentation/widgets/wd_chat_app_bar.dart';
 import 'package:thae_nge_lay/features/chat/presentation/widgets/wd_chat_input_bar.dart';
 import 'package:thae_nge_lay/features/chat/presentation/widgets/wd_chat_message_list.dart';
-import 'package:thae_nge_lay/features/gifting/presentation/widgets/gift_selection_sheet.dart';
-import 'package:thae_nge_lay/features/home/presentation/controllers/couple_media_controller.dart';
-import 'package:thae_nge_lay/features/location/presentation/widgets/partner_live_status_bar.dart';
+import 'package:thae_nge_lay/features/gifting/presentation/widgets/wd_gift_selection_sheet.dart';
+import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
+import 'package:thae_nge_lay/features/location/presentation/widgets/wd_partner_live_status_bar.dart';
 
-class ChatScreen extends ConsumerStatefulWidget {
+class ChatScreen extends HookConsumerWidget {
   final VoidCallback? onOpenGiftingSheet;
   final bool hasBottomNavBar;
   final double bottomNavHeight;
@@ -28,105 +29,90 @@ class ChatScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ChatScreen> createState() => _ChatScreenState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final textController = useTextEditingController();
+    final scrollController = useScrollController();
+    final isRecording = useState(false);
+    final recordSeconds = useState(0);
+    final recordTimerRef = useRef<Timer?>(null);
 
-class _ChatScreenState extends ConsumerState<ChatScreen> {
-  final TextEditingController _textController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
+    useEffect(() {
+      return () => recordTimerRef.value?.cancel();
+    }, const []);
 
-  bool _isRecording = false;
-  int _recordSeconds = 0;
-  Timer? _recordTimer;
+    Future<void> onSendText() async {
+      final text = textController.text.trim();
+      if (text.isEmpty) return;
 
-  @override
-  void dispose() {
-    _recordTimer?.cancel();
-    _textController.dispose();
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onSendText() async {
-    final text = _textController.text.trim();
-    if (text.isEmpty) return;
-
-    _textController.clear();
-    await ref.read(chatMessagesProvider.notifier).sendTextMessage(text);
-  }
-
-  void _startVoiceRecording() async {
-    final recorder = ref.read(audioRecorderServiceProvider);
-    final started = await recorder.startRecording();
-    if (!started) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Microphone permission required to record voice notes.'),
-            backgroundColor: BelieveColors.error,
-          ),
-        );
-      }
-      return;
+      textController.clear();
+      await ref.read(chatMessagesProvider.notifier).sendTextMessage(text);
     }
 
-    setState(() {
-      _isRecording = true;
-      _recordSeconds = 0;
-    });
-
-    _recordTimer?.cancel();
-    _recordTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      setState(() => _recordSeconds++);
-    });
-  }
-
-  void _stopAndSendVoice() async {
-    _recordTimer?.cancel();
-    final recorder = ref.read(audioRecorderServiceProvider);
-    final result = await recorder.stopRecording();
-
-    setState(() {
-      _isRecording = false;
-      _recordSeconds = 0;
-    });
-
-    if (result != null) {
-      await ref.read(chatMessagesProvider.notifier).sendVoiceMessage(
-            audioPath: result.path,
-            durationSeconds: result.durationSeconds,
-            waveforms: result.waveforms,
+    Future<void> startVoiceRecording() async {
+      final recorder = ref.read(audioRecorderServiceProvider);
+      final started = await recorder.startRecording();
+      if (!started) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'Microphone permission required to record voice notes.',
+              ),
+              backgroundColor: BelieveColors.error,
+            ),
           );
+        }
+        return;
+      }
+
+      isRecording.value = true;
+      recordSeconds.value = 0;
+
+      recordTimerRef.value?.cancel();
+      recordTimerRef.value = Timer.periodic(const Duration(seconds: 1), (_) {
+        recordSeconds.value++;
+      });
     }
-  }
 
-  void _cancelVoiceRecording() async {
-    _recordTimer?.cancel();
-    final recorder = ref.read(audioRecorderServiceProvider);
-    await recorder.cancelRecording();
+    Future<void> stopAndSendVoice() async {
+      recordTimerRef.value?.cancel();
+      final recorder = ref.read(audioRecorderServiceProvider);
+      final result = await recorder.stopRecording();
 
-    setState(() {
-      _isRecording = false;
-      _recordSeconds = 0;
-    });
-  }
+      isRecording.value = false;
+      recordSeconds.value = 0;
 
-  @override
-  Widget build(BuildContext context) {
+      if (result != null) {
+        await ref.read(chatMessagesProvider.notifier).sendVoiceMessage(
+              audioPath: result.path,
+              durationSeconds: result.durationSeconds,
+              waveforms: result.waveforms,
+            );
+      }
+    }
+
+    Future<void> cancelVoiceRecording() async {
+      recordTimerRef.value?.cancel();
+      final recorder = ref.read(audioRecorderServiceProvider);
+      await recorder.cancelRecording();
+
+      isRecording.value = false;
+      recordSeconds.value = 0;
+    }
+
     final user = ref.watch(authStateProvider);
     final media = ref.watch(coupleMediaProvider);
     final messagesAsync = ref.watch(chatMessagesProvider);
 
-    final bottomNavHeight = widget.bottomNavHeight;
     final safeAreaBottom = MediaQuery.paddingOf(context).bottom;
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
     final isKeyboardOpen = keyboardHeight > 0;
 
     final dynamicBottomSpacing = isKeyboardOpen
         ? 10.h
-        : (widget.hasBottomNavBar
-            ? (bottomNavHeight + safeAreaBottom + 8.h)
-            : (safeAreaBottom > 0 ? safeAreaBottom : 12.h));
+        : (hasBottomNavBar
+              ? (bottomNavHeight + safeAreaBottom + 8.h)
+              : (safeAreaBottom > 0 ? safeAreaBottom : 12.h));
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -169,23 +155,25 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     child: messagesAsync.when(
                       data: (messages) => WdChatMessageList(
                         messages: messages,
-                        scrollController: _scrollController,
+                        scrollController: scrollController,
                         currentUserId: user?.id,
                       ),
-                      loading: () => const Center(child: CircularProgressIndicator()),
+                      loading: () =>
+                          const Center(child: CircularProgressIndicator()),
                       error: (e, _) => Center(child: Text('Error: $e')),
                     ),
                   ),
                 ),
                 WdChatInputBar(
-                  textController: _textController,
-                  isRecording: _isRecording,
-                  recordSeconds: _recordSeconds,
-                  onSendText: _onSendText,
-                  onStartVoiceRecording: _startVoiceRecording,
-                  onStopAndSendVoice: _stopAndSendVoice,
-                  onCancelVoiceRecording: _cancelVoiceRecording,
-                  onOpenGifting: widget.onOpenGiftingSheet ??
+                  textController: textController,
+                  isRecording: isRecording.value,
+                  recordSeconds: recordSeconds.value,
+                  onSendText: onSendText,
+                  onStartVoiceRecording: startVoiceRecording,
+                  onStopAndSendVoice: stopAndSendVoice,
+                  onCancelVoiceRecording: cancelVoiceRecording,
+                  onOpenGifting:
+                      onOpenGiftingSheet ??
                       () => GiftSelectionSheet.show(context),
                   dynamicBottomSpacing: dynamicBottomSpacing,
                 ),

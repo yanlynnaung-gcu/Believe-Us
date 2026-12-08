@@ -1,7 +1,7 @@
 import 'package:geolocator/geolocator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
-import 'package:thae_nge_lay/features/location/data/services/location_service.dart';
+import 'package:thae_nge_lay/features/location/services/location_service.dart';
 
 part 'location_permission_controller.g.dart';
 

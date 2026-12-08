@@ -1,27 +1,22 @@
 import 'package:material_ui/material_ui.dart';
 
-/// "Thae Thae" - Warm, Romantic, Dreamy Glassmorphism Palette
 abstract final class BelieveColors {
-  // Primary Romantic Hues
-  static const primary = Color(0xFFFF5E7E); // Soft Coral Rose Pink
+  static const primary = Color(0xFFFF5E7E);
   static const primaryDark = Color(0xFFE04566);
   static const primaryLight = Color(0xFFFF8FA3);
-  static const primarySoft = Color(0xFFFFF0F3); // Soft blush background tint
+  static const primarySoft = Color(0xFFFFF0F3);
 
-  // Secondary Romantic Accents & Gradients
-  static const blushStart = Color(0xFFFF9A9E); // Romantic Sunset Blush Start
-  static const blushEnd = Color(0xFFFECFEF); // Romantic Sunset Blush End
-  static const accentLavender = Color(0xFFB892FF); // Dreamy Lavender Accent
+  static const blushStart = Color(0xFFFF9A9E);
+  static const blushEnd = Color(0xFFFECFEF);
+  static const accentLavender = Color(0xFFB892FF);
   static const roseGold = Color(0xFFF7A8B8);
-  static const champagne = Color(0xFFD4AF37); // Gold accent for anniversaries/gifts
-  static const burgundy = Color(0xFF781B34); // Deep passionate wine
+  static const champagne = Color(0xFFD4AF37);
+  static const burgundy = Color(0xFF781B34);
 
-  // Myanmar Payment Brands
-  static const kbzPay = Color(0xFF00377B); // Official KBZPay Deep Blue
-  static const wavePay = Color(0xFFFEE100); // Official WavePay Bright Yellow
+  static const kbzPay = Color(0xFF00377B);
+  static const wavePay = Color(0xFFFEE100);
   static const wavePayDark = Color(0xFFE5C800);
 
-  // Status & Utility
   static const success = Color(0xFF2EB872);
   static const successSoft = Color(0xFFE8F8F0);
   static const warning = Color(0xFFF39C12);
@@ -30,20 +25,18 @@ abstract final class BelieveColors {
   static const errorSoft = Color(0xFFFFF0F3);
   static const info = Color(0xFF5E8BFF);
 
-  // Neutrals (Warm Pearl Blush Light & Deep Velvet Plum Dark)
-  static const background = Color(0xFFFFF8FA); // Warm Pearl Blush
+  static const background = Color(0xFFFFF8FA);
   static const surface = Color(0xFFFFFFFF);
-  static const glassSurface = Color(0xD9FFFFFF); // 85% opacity white
-  static const glassBorder = Color(0xFFFFE3EC); // Soft pink glass border
+  static const glassSurface = Color(0xD9FFFFFF);
+  static const glassBorder = Color(0xFFFFE3EC);
   static const surfaceSubtle = Color(0xFFFFF2F6);
-  static const textPrimary = Color(0xFF2A1B22); // Deep rich plum-black
-  static const textSecondary = Color(0xFF7D6B73); // Soft warm mauve
+  static const textPrimary = Color(0xFF2A1B22);
+  static const textSecondary = Color(0xFF7D6B73);
   static const textMuted = Color(0xFFAD9BA3);
   static const border = Color(0xFFFFE3EC);
   static const divider = Color(0xFFF7E6EB);
 
-  // Dark Mode (Deep Velvet Plum)
-  static const darkBackground = Color(0xFF1A121B); // Deep Velvet Plum
+  static const darkBackground = Color(0xFF1A121B);
   static const darkSurface = Color(0xFF261B27);
   static const darkGlassSurface = Color(0xD9261B27);
   static const darkGlassBorder = Color(0xFF402E42);
@@ -51,7 +44,6 @@ abstract final class BelieveColors {
   static const darkTextPrimary = Color(0xFFFFF2F6);
   static const darkTextSecondary = Color(0xFFCBB7C1);
 
-  // Dreamy Gradients
   static const romanticSunsetGradient = LinearGradient(
     colors: [Color(0xFFFF9A9E), Color(0xFFFECFEF)],
     begin: Alignment.topLeft,
@@ -82,7 +74,6 @@ abstract final class BelieveColors {
     end: Alignment.bottomRight,
   );
 
-  // Soft Rose Shadow (Optimized compile-time constant for low GPU overhead)
   static const softRoseShadow = BoxShadow(
     color: Color(0x14FF5E7E),
     blurRadius: 14,

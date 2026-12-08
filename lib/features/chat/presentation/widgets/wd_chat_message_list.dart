@@ -6,7 +6,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/features/chat/domain/models/chat_message.dart';
 import 'package:thae_nge_lay/features/chat/presentation/widgets/wd_chat_gift_card_bubble.dart';
-import 'package:thae_nge_lay/features/chat/presentation/widgets/waveform_player_bubble.dart';
+import 'package:thae_nge_lay/features/chat/presentation/widgets/wd_waveform_player_bubble.dart';
 
 class WdChatMessageList extends StatelessWidget {
   final List<ChatMessage> messages;

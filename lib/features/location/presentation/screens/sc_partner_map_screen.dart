@@ -1,15 +1,16 @@
 import 'dart:async';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
-import 'package:thae_nge_lay/features/home/presentation/controllers/couple_media_controller.dart';
-import 'package:thae_nge_lay/features/location/data/services/location_service.dart';
+import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
 import 'package:thae_nge_lay/features/location/presentation/controllers/partner_location_notifier.dart';
 import 'package:thae_nge_lay/features/location/presentation/utils/marker_loader_helper.dart';
 import 'package:thae_nge_lay/features/location/presentation/utils/partner_map_animator.dart';
@@ -18,175 +19,201 @@ import 'package:thae_nge_lay/features/location/presentation/widgets/wd_location_
 import 'package:thae_nge_lay/features/location/presentation/widgets/wd_map_action_column.dart';
 import 'package:thae_nge_lay/features/location/presentation/widgets/wd_partner_bottom_card.dart';
 import 'package:thae_nge_lay/features/location/presentation/widgets/wd_partner_google_map.dart';
+import 'package:thae_nge_lay/features/location/services/location_service.dart';
 
-class PartnerMapScreen extends ConsumerStatefulWidget {
+class PartnerMapScreen extends HookConsumerWidget {
   const PartnerMapScreen({super.key});
 
   @override
-  ConsumerState<PartnerMapScreen> createState() => _PartnerMapScreenState();
-}
-
-class _PartnerMapScreenState extends ConsumerState<PartnerMapScreen>
-    with TickerProviderStateMixin {
-  GoogleMapController? _mapController;
-  late AnimationController _waveController;
-  late PartnerMapMovementAnimator _animator;
-
-  LatLng? _userLatLng;
-  LatLng? _currentPartnerLatLng;
-  BitmapDescriptor? _partnerMarkerIcon;
-  BitmapDescriptor? _userMarkerIcon;
-
-  StreamSubscription<Position>? _userLocationSub;
-  StreamSubscription<WebSocketEvent>? _wsLocationSub;
-
-  MapType _currentMapType = MapType.normal;
-  bool _isAutoTracking = true;
-
-  @override
-  void initState() {
-    super.initState();
-    _waveController = AnimationController(
-      vsync: this,
+  Widget build(BuildContext context, WidgetRef ref) {
+    final waveController = useAnimationController(
       duration: const Duration(milliseconds: 1000),
-    )..repeat(reverse: true);
-
-    _animator = PartnerMapMovementAnimator(
-      controller: AnimationController(vsync: this, duration: const Duration(milliseconds: 1000)),
-      onTick: () {
-        final pos = _animator.computeCurrentLatLng();
-        if (pos != null && mounted) setState(() => _currentPartnerLatLng = pos);
-      },
+    );
+    final animatorController = useAnimationController(
+      duration: const Duration(milliseconds: 1000),
     );
 
-    _animator.controller.addStatusListener((status) {
-      if (status == AnimationStatus.completed &&
-          _isAutoTracking &&
-          _mapController != null &&
-          _currentPartnerLatLng != null) {
-        _mapController!.animateCamera(CameraUpdate.newLatLng(_currentPartnerLatLng!));
+    final mapControllerRef = useRef<GoogleMapController?>(null);
+    final userLocationSubRef = useRef<StreamSubscription<Position>?>(null);
+    final wsLocationSubRef = useRef<StreamSubscription<WebSocketEvent>?>(null);
+
+    final userLatLng = useState<LatLng?>(null);
+    final currentPartnerLatLng = useState<LatLng?>(null);
+    final partnerMarkerIcon = useState<BitmapDescriptor?>(null);
+    final userMarkerIcon = useState<BitmapDescriptor?>(null);
+    final currentMapType = useState(MapType.normal);
+    final isAutoTracking = useState(true);
+
+    final animator = useMemoized(
+      () => PartnerMapMovementAnimator(
+        controller: animatorController,
+        onTick: () {
+          // Handled via listener below so state updates only when mounted
+        },
+      ),
+      [animatorController],
+    );
+
+    Future<void> initLocations() async {
+      userLocationSubRef.value?.cancel();
+      wsLocationSubRef.value?.cancel();
+
+      final locationSvc = ref.read(locationServiceProvider);
+      final partner = ref.read(partnerLocationProvider);
+      final media = ref.read(coupleMediaProvider);
+
+      currentPartnerLatLng.value = LatLng(partner.latitude, partner.longitude);
+
+      try {
+        final pos = await locationSvc.getCurrentPosition();
+        if (pos != null && context.mounted) {
+          userLatLng.value = LatLng(pos.latitude, pos.longitude);
+        }
+      } catch (_) {
+        if (context.mounted) {
+          userLatLng.value = const LatLng(16.7795, 96.1603);
+        }
       }
-    });
 
-    WidgetsBinding.instance.addPostFrameCallback((_) => _initLocations());
-  }
+      try {
+        userLocationSubRef.value = locationSvc.getPositionStream().listen((pos) {
+          if (!context.mounted) return;
+          final newLatLng = LatLng(pos.latitude, pos.longitude);
+          final existing = userLatLng.value;
+          if (existing == null ||
+              (existing.latitude - newLatLng.latitude).abs() > 0.0001 ||
+              (existing.longitude - newLatLng.longitude).abs() > 0.0001) {
+            userLatLng.value = newLatLng;
+          }
+        });
+      } catch (_) {}
 
-  @override
-  void dispose() {
-    _waveController.dispose();
-    _animator.dispose();
-    _userLocationSub?.cancel();
-    _wsLocationSub?.cancel();
-    _mapController?.dispose();
-    super.dispose();
-  }
-
-  Future<void> _initLocations() async {
-    _userLocationSub?.cancel();
-    _wsLocationSub?.cancel();
-
-    final locationSvc = ref.read(locationServiceProvider);
-    final partner = ref.read(partnerLocationProvider);
-    final media = ref.read(coupleMediaProvider);
-
-    _currentPartnerLatLng = LatLng(partner.latitude, partner.longitude);
-
-    try {
-      final pos = await locationSvc.getCurrentPosition();
-      if (pos != null && mounted) setState(() => _userLatLng = LatLng(pos.latitude, pos.longitude));
-    } catch (_) {
-      _userLatLng = const LatLng(16.7795, 96.1603);
-    }
-
-    try {
-      _userLocationSub = locationSvc.getPositionStream().listen((pos) {
-        if (!mounted) return;
-        final newLatLng = LatLng(pos.latitude, pos.longitude);
-        if (_userLatLng == null ||
-            (_userLatLng!.latitude - newLatLng.latitude).abs() > 0.0001 ||
-            (_userLatLng!.longitude - newLatLng.longitude).abs() > 0.0001) {
-          setState(() => _userLatLng = newLatLng);
+      final ws = ref.read(webSocketSyncServiceProvider);
+      wsLocationSubRef.value = ws.onEvent('LOCATION_UPDATE').listen((event) {
+        final d = event.data;
+        if (d.containsKey('latitude') && d.containsKey('longitude')) {
+          final newLat = (d['latitude'] as num).toDouble();
+          final newLng = (d['longitude'] as num).toDouble();
+          animator.animateTo(
+            LatLng(newLat, newLng),
+            currentPartnerLatLng.value,
+          );
         }
       });
-    } catch (_) {}
 
-    final ws = ref.read(webSocketSyncServiceProvider);
-    _wsLocationSub = ws.onEvent('LOCATION_UPDATE').listen((event) {
-      final d = event.data;
-      if (d.containsKey('latitude') && d.containsKey('longitude')) {
-        final newLat = (d['latitude'] as num).toDouble();
-        final newLng = (d['longitude'] as num).toDouble();
-        _animator.animateTo(LatLng(newLat, newLng), _currentPartnerLatLng);
+      final icons = await loadCoupleMarkerIcons(media);
+      if (context.mounted) {
+        partnerMarkerIcon.value = icons['partner'];
+        userMarkerIcon.value = icons['user'];
       }
-    });
-
-    final icons = await loadCoupleMarkerIcons(media);
-    if (mounted) {
-      setState(() {
-        _partnerMarkerIcon = icons['partner'];
-        _userMarkerIcon = icons['user'];
-      });
     }
-  }
 
-  void _centerOnPartner() {
-    HapticFeedback.lightImpact();
-    setState(() => _isAutoTracking = true);
-    if (_mapController != null && _currentPartnerLatLng != null) {
-      _mapController!.animateCamera(CameraUpdate.newCameraPosition(
-        CameraPosition(target: _currentPartnerLatLng!, zoom: 16.0),
-      ));
+    useEffect(() {
+      waveController.repeat(reverse: true);
+
+      void onAnimTick() {
+        final pos = animator.computeCurrentLatLng();
+        if (pos != null && context.mounted) {
+          currentPartnerLatLng.value = pos;
+        }
+      }
+
+      void onAnimStatus(AnimationStatus status) {
+        if (status == AnimationStatus.completed &&
+            isAutoTracking.value &&
+            mapControllerRef.value != null &&
+            currentPartnerLatLng.value != null) {
+          mapControllerRef.value!.animateCamera(
+            CameraUpdate.newLatLng(currentPartnerLatLng.value!),
+          );
+        }
+      }
+
+      animator.animation.addListener(onAnimTick);
+      animatorController.addStatusListener(onAnimStatus);
+      WidgetsBinding.instance.addPostFrameCallback((_) => initLocations());
+
+      return () {
+        animator.animation.removeListener(onAnimTick);
+        animatorController.removeStatusListener(onAnimStatus);
+        userLocationSubRef.value?.cancel();
+        wsLocationSubRef.value?.cancel();
+        mapControllerRef.value?.dispose();
+      };
+    }, [waveController, animatorController]);
+
+    void centerOnPartner() {
+      HapticFeedback.lightImpact();
+      isAutoTracking.value = true;
+      if (mapControllerRef.value != null && currentPartnerLatLng.value != null) {
+        mapControllerRef.value!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: currentPartnerLatLng.value!, zoom: 16.0),
+          ),
+        );
+      }
     }
-  }
 
-  void _centerOnUser() {
-    HapticFeedback.lightImpact();
-    setState(() => _isAutoTracking = false);
-    if (_mapController != null && _userLatLng != null) {
-      _mapController!.animateCamera(CameraUpdate.newCameraPosition(
-        CameraPosition(target: _userLatLng!, zoom: 16.0),
-      ));
+    void centerOnUser() {
+      HapticFeedback.lightImpact();
+      isAutoTracking.value = false;
+      if (mapControllerRef.value != null && userLatLng.value != null) {
+        mapControllerRef.value!.animateCamera(
+          CameraUpdate.newCameraPosition(
+            CameraPosition(target: userLatLng.value!, zoom: 16.0),
+          ),
+        );
+      }
     }
-  }
 
-  Future<void> _refreshLocations() async {
-    HapticFeedback.mediumImpact();
-    ref.read(partnerLocationProvider.notifier).refreshPartnerStatus();
-    try {
-      final pos = await ref.read(locationServiceProvider).getCurrentPosition();
-      if (pos != null && mounted) setState(() => _userLatLng = LatLng(pos.latitude, pos.longitude));
-    } catch (_) {}
-    PartnerMapMovementAnimator.fitBounds(
-      controller: _mapController,
-      userLatLng: _userLatLng,
-      partnerLatLng: _currentPartnerLatLng,
-    );
-    if (mounted) showLocationRefreshedSnackBar(context);
-  }
+    Future<void> refreshLocations() async {
+      HapticFeedback.mediumImpact();
+      ref.read(partnerLocationProvider.notifier).refreshPartnerStatus();
+      try {
+        final pos = await ref.read(locationServiceProvider).getCurrentPosition();
+        if (pos != null && context.mounted) {
+          userLatLng.value = LatLng(pos.latitude, pos.longitude);
+        }
+      } catch (_) {}
+      PartnerMapMovementAnimator.fitBounds(
+        controller: mapControllerRef.value,
+        userLatLng: userLatLng.value,
+        partnerLatLng: currentPartnerLatLng.value,
+      );
+      if (context.mounted) showLocationRefreshedSnackBar(context);
+    }
 
-  @override
-  Widget build(BuildContext context) {
     final partner = ref.watch(partnerLocationProvider);
     final media = ref.watch(coupleMediaProvider);
-    final partnerPos = _currentPartnerLatLng ?? LatLng(partner.latitude, partner.longitude);
+    final partnerPos =
+        currentPartnerLatLng.value ?? LatLng(partner.latitude, partner.longitude);
 
     return Scaffold(
       backgroundColor: BelieveColors.background,
       appBar: AppBar(
         title: Text(
           'Where You Are ✨',
-          style: GoogleFonts.playfairDisplay(fontSize: 20, fontWeight: FontWeight.w700),
+          style: GoogleFonts.playfairDisplay(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
         ),
         leading: IconButton(
           icon: const Icon(LucideIcons.chevronLeft, size: 24),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () => context.pop(),
         ),
         actions: [
           IconButton(
-            icon: Icon(_currentMapType == MapType.normal ? LucideIcons.layers : LucideIcons.map),
-            onPressed: () => setState(() {
-              _currentMapType = _currentMapType == MapType.normal ? MapType.satellite : MapType.normal;
-            }),
+            icon: Icon(
+              currentMapType.value == MapType.normal
+                  ? LucideIcons.layers
+                  : LucideIcons.map,
+            ),
+            onPressed: () {
+              currentMapType.value = currentMapType.value == MapType.normal
+                  ? MapType.satellite
+                  : MapType.normal;
+            },
           ),
         ],
       ),
@@ -197,27 +224,29 @@ class _PartnerMapScreenState extends ConsumerState<PartnerMapScreen>
             Positioned.fill(
               child: RepaintBoundary(
                 child: WdPartnerGoogleMap(
-                  mapType: _currentMapType,
+                  mapType: currentMapType.value,
                   partnerPos: partnerPos,
-                  userPos: _userLatLng,
-                  partnerMarkerIcon: _partnerMarkerIcon,
-                  userMarkerIcon: _userMarkerIcon,
+                  userPos: userLatLng.value,
+                  partnerMarkerIcon: partnerMarkerIcon.value,
+                  userMarkerIcon: userMarkerIcon.value,
                   partnerName: media.partnerName,
                   placeName: partner.placeName,
                   batteryLevel: partner.batteryLevel,
                   isCharging: partner.isCharging,
                   onMapCreated: (controller) {
-                    _mapController = controller;
+                    mapControllerRef.value = controller;
                     Future.delayed(const Duration(milliseconds: 600), () {
                       PartnerMapMovementAnimator.fitBounds(
-                        controller: _mapController,
-                        userLatLng: _userLatLng,
-                        partnerLatLng: _currentPartnerLatLng,
+                        controller: mapControllerRef.value,
+                        userLatLng: userLatLng.value,
+                        partnerLatLng: currentPartnerLatLng.value,
                       );
                     });
                   },
                   onCameraMoveStarted: () {
-                    if (_isAutoTracking) setState(() => _isAutoTracking = false);
+                    if (isAutoTracking.value) {
+                      isAutoTracking.value = false;
+                    }
                   },
                 ),
               ),
@@ -225,17 +254,22 @@ class _PartnerMapScreenState extends ConsumerState<PartnerMapScreen>
             WdDistanceHeaderBadge(
               distanceKm: partner.distanceKm ?? 0,
               waveAnimation: Tween<double>(begin: 0.85, end: 1.25).animate(
-                CurvedAnimation(parent: _waveController, curve: Curves.easeInOut),
+                CurvedAnimation(
+                  parent: waveController,
+                  curve: Curves.easeInOut,
+                ),
               ),
             ),
             WdMapActionColumn(
-              currentMapType: _currentMapType,
-              onCenterPartner: _centerOnPartner,
-              onRefreshLocations: _refreshLocations,
-              onCenterUser: _centerOnUser,
-              onToggleMapType: () => setState(() {
-                _currentMapType = _currentMapType == MapType.normal ? MapType.satellite : MapType.normal;
-              }),
+              currentMapType: currentMapType.value,
+              onCenterPartner: centerOnPartner,
+              onRefreshLocations: refreshLocations,
+              onCenterUser: centerOnUser,
+              onToggleMapType: () {
+                currentMapType.value = currentMapType.value == MapType.normal
+                    ? MapType.satellite
+                    : MapType.normal;
+              },
             ),
             WdPartnerBottomCard(
               partnerName: media.partnerName,
