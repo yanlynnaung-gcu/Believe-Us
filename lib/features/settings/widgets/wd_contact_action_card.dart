@@ -5,7 +5,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 
-/// Card for direct contact channels (Phone, Email, Facebook, Viber)
 class WdContactActionCard extends StatelessWidget {
   final IconData icon;
   final Gradient iconGradient;

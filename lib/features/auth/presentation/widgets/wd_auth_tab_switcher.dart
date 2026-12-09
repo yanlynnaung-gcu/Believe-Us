@@ -25,43 +25,41 @@ class WdAuthTabSwitcher extends StatelessWidget {
         border: Border.all(color: BelieveColors.glassBorder),
       ),
       child: Row(
-        children: List.generate(
-          tabs.length,
-          (index) {
-            final isSelected = activeIndex == index;
-            return Expanded(
-              child: GestureDetector(
-                onTap: () {
-                  if (activeIndex != index) {
-                    onTabSelected(index);
-                  }
-                },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  padding: EdgeInsets.symmetric(vertical: 9.h),
-                  decoration: BoxDecoration(
-                    gradient: isSelected ? BelieveColors.primaryGradient : null,
-                    color: isSelected ? null : Colors.transparent,
-                    borderRadius: BorderRadius.circular(20.r),
-                  ),
-                  child: Center(
-                    child: Text(
-                      tabs[index],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w700,
-                        color:
-                            isSelected ? Colors.white : BelieveColors.textMuted,
-                      ),
+        children: List.generate(tabs.length, (index) {
+          final isSelected = activeIndex == index;
+          return Expanded(
+            child: GestureDetector(
+              onTap: () {
+                if (activeIndex != index) {
+                  onTabSelected(index);
+                }
+              },
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 25),
+                padding: EdgeInsets.symmetric(vertical: 9.h),
+                decoration: BoxDecoration(
+                  gradient: isSelected ? BelieveColors.primaryGradient : null,
+                  color: isSelected ? null : Colors.transparent,
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
+                child: Center(
+                  child: Text(
+                    tabs[index],
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w700,
+                      color: isSelected
+                          ? Colors.white
+                          : BelieveColors.textMuted,
                     ),
                   ),
                 ),
               ),
-            );
-          },
-        ),
+            ),
+          );
+        }),
       ),
     );
   }

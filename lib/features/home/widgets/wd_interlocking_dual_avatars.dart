@@ -99,69 +99,37 @@ class InterlockingDualAvatars extends ConsumerWidget {
                 // Partner Avatar (Right)
                 Positioned(
                   right: 0.22.sw,
-                  child: GestureDetector(
-                    onTap: () async {
-                      final file = await ref
-                          .read(mediaPickerServiceProvider)
-                          .pickAndCropImage(
-                            context: context,
-                            cropType: CropType.circleAvatar,
-                            title: 'Update Partner Photo ✨',
-                          );
-                      if (file != null) {
-                        ref
-                            .read(coupleMediaProvider.notifier)
-                            .updatePartnerAvatar(file.path);
-                      }
-                    },
-                    child: Stack(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(4.r),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: BelieveColors.romanticSunsetGradient,
-                            boxShadow: [
-                              BoxShadow(
-                                color: BelieveColors.blushStart.withValues(
-                                  alpha: 0.35,
-                                ),
-                                blurRadius: 16,
-                                offset: const Offset(0, 6),
+                  child: Stack(
+                    children: [
+                      Container(
+                        padding: EdgeInsets.all(4.r),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: BelieveColors.romanticSunsetGradient,
+                          boxShadow: [
+                            BoxShadow(
+                              color: BelieveColors.blushStart.withValues(
+                                alpha: 0.35,
                               ),
-                            ],
-                          ),
-                          child: CircleAvatar(
-                            radius: 36.r,
-                            backgroundImage: getCustomImageProvider(
-                              media.partnerAvatarPath,
-                              defaultFallbackUrl: kDefaultAvatarGirlfriendUrl,
+                              blurRadius: 16,
+                              offset: const Offset(0, 6),
                             ),
-                            onBackgroundImageError: (err, stack) {
-                              debugPrint(
-                                '[InterlockingDualAvatars] Partner avatar error: $err',
-                              );
-                            },
-                          ),
+                          ],
                         ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            padding: EdgeInsets.all(4.r),
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                            ),
-                            child: const Icon(
-                              LucideIcons.camera,
-                              size: 13,
-                              color: BelieveColors.blushStart,
-                            ),
+                        child: CircleAvatar(
+                          radius: 36.r,
+                          backgroundImage: getCustomImageProvider(
+                            media.partnerAvatarPath,
+                            defaultFallbackUrl: kDefaultAvatarGirlfriendUrl,
                           ),
+                          onBackgroundImageError: (err, stack) {
+                            debugPrint(
+                              '[InterlockingDualAvatars] Partner avatar error: $err',
+                            );
+                          },
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ],

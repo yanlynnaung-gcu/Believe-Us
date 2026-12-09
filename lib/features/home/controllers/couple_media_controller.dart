@@ -68,8 +68,9 @@ class CoupleMediaController extends _$CoupleMediaController {
     final storage = ref.watch(localStorageServiceProvider);
     final user = ref.watch(authStateProvider);
 
-    final defaultPartnerRole =
-        (user?.role.toUpperCase() == 'GIRLFRIEND') ? 'BOYFRIEND' : 'GIRLFRIEND';
+    final defaultPartnerRole = (user?.role.toUpperCase() == 'GIRLFRIEND')
+        ? 'BOYFRIEND'
+        : 'GIRLFRIEND';
     final fallbackPartnerAvatar = defaultPartnerRole == 'BOYFRIEND'
         ? kDefaultAvatarBoyfriendUrl
         : kDefaultAvatarGirlfriendUrl;
@@ -78,7 +79,8 @@ class CoupleMediaController extends _$CoupleMediaController {
         : kDefaultAvatarBoyfriendUrl;
 
     // 1. Initial User Avatar (user profile > storage cache > fallback)
-    final initialUserAvatar = (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
+    final initialUserAvatar =
+        (user?.photoUrl != null && user!.photoUrl!.isNotEmpty)
         ? user.photoUrl!
         : fallbackUserAvatar;
 
@@ -90,7 +92,8 @@ class CoupleMediaController extends _$CoupleMediaController {
 
     // 3. Partner Avatar (storage cache > fallback)
     final cachedPartnerAvatar = storage.partnerAvatarPath;
-    final initialPartnerAvatar = (cachedPartnerAvatar != null && cachedPartnerAvatar.isNotEmpty)
+    final initialPartnerAvatar =
+        (cachedPartnerAvatar != null && cachedPartnerAvatar.isNotEmpty)
         ? cachedPartnerAvatar
         : fallbackPartnerAvatar;
 
@@ -99,7 +102,8 @@ class CoupleMediaController extends _$CoupleMediaController {
     final defaultPartnerName = (user?.role.toUpperCase() == 'GIRLFRIEND')
         ? 'Ko Ko'
         : 'Thae Thae';
-    final initialPartnerName = (cachedPartnerName != null && cachedPartnerName.isNotEmpty)
+    final initialPartnerName =
+        (cachedPartnerName != null && cachedPartnerName.isNotEmpty)
         ? cachedPartnerName
         : defaultPartnerName;
 
@@ -170,7 +174,9 @@ class CoupleMediaController extends _$CoupleMediaController {
             data['avatarUrl']?.toString() ?? data['photoUrl']?.toString();
         if (avatarUrl != null && avatarUrl.isNotEmpty) {
           state = state.copyWith(userAvatarPath: avatarUrl);
-          await ref.read(authStateProvider.notifier).updateProfile(
+          await ref
+              .read(authStateProvider.notifier)
+              .updateProfile(
                 displayName: currentUser.displayName,
                 photoUrl: avatarUrl,
               );
@@ -216,7 +222,9 @@ class CoupleMediaController extends _$CoupleMediaController {
 
     result.fold(
       (failure) {
-        debugPrint('[CoupleMediaController] Failed to sync couple summary: ${failure.message}');
+        debugPrint(
+          '[CoupleMediaController] Failed to sync couple summary: ${failure.message}',
+        );
         state = state.copyWith(isSyncing: false);
       },
       (summary) {
@@ -236,7 +244,9 @@ class CoupleMediaController extends _$CoupleMediaController {
 
     if (summary.myProfile?.photoUrl != null &&
         summary.myProfile!.photoUrl!.isNotEmpty) {
-      newState = newState.copyWith(userAvatarPath: summary.myProfile!.photoUrl!);
+      newState = newState.copyWith(
+        userAvatarPath: summary.myProfile!.photoUrl!,
+      );
     }
 
     if (summary.partnerProfile != null) {
@@ -263,9 +273,9 @@ class CoupleMediaController extends _$CoupleMediaController {
 
       final currentUser = ref.read(authStateProvider);
       if (currentUser != null && currentUser.anniversaryDate != officialStart) {
-        ref.read(authStateProvider.notifier).setUser(
-              currentUser.copyWith(anniversaryDate: officialStart),
-            );
+        ref
+            .read(authStateProvider.notifier)
+            .setUser(currentUser.copyWith(anniversaryDate: officialStart));
       }
       ref.read(anniversaryProvider.notifier).syncFromSummary(summary);
     }
@@ -287,7 +297,8 @@ class CoupleMediaController extends _$CoupleMediaController {
           coverFile: File(path),
         );
         result.fold(
-          (err) => debugPrint('[CoupleMediaController] Cover upload failed: $err'),
+          (err) =>
+              debugPrint('[CoupleMediaController] Cover upload failed: $err'),
           (uploadedUrl) async {
             await storage.setCoverPhotoPath(uploadedUrl);
             state = state.copyWith(coverPhotoPath: uploadedUrl);
@@ -311,10 +322,13 @@ class CoupleMediaController extends _$CoupleMediaController {
           avatarFile: File(path),
         );
         result.fold(
-          (err) => debugPrint('[CoupleMediaController] Avatar upload failed: $err'),
+          (err) =>
+              debugPrint('[CoupleMediaController] Avatar upload failed: $err'),
           (uploadedUrl) async {
             state = state.copyWith(userAvatarPath: uploadedUrl);
-            await ref.read(authStateProvider.notifier).updateProfile(
+            await ref
+                .read(authStateProvider.notifier)
+                .updateProfile(
                   displayName: user.displayName,
                   photoUrl: uploadedUrl,
                 );
@@ -324,12 +338,6 @@ class CoupleMediaController extends _$CoupleMediaController {
         debugPrint('[CoupleMediaController] Exception uploading avatar: $e');
       }
     }
-  }
-
-  Future<void> updatePartnerAvatar(String path) async {
-    final storage = ref.read(localStorageServiceProvider);
-    state = state.copyWith(partnerAvatarPath: path);
-    await storage.setPartnerAvatarPath(path);
   }
 
   Future<void> updatePartnerBirthday(DateTime birthday) async {

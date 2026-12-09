@@ -24,7 +24,7 @@ class WdContactChannelList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const phoneNumber = '+959778625843';
+    const phoneNumber = '+959404106269';
     const emailAddress = 'yanlynnaung.ucsmgy@gmail.com';
     const facebookPageUrl = 'https://www.facebook.com/share/1DR4umP335/';
 
@@ -69,7 +69,7 @@ class WdContactChannelList extends StatelessWidget {
             colors: [Color(0xFF1877F2), Color(0xFF0C56B8)],
           ),
           title: 'Facebook Page',
-          subtitle: 'facebook.com/thaethaeapp',
+          subtitle: 'facebook.com/believeUsApp',
           badgeText: 'Official Page',
           onTap: onOpenFacebook,
           onCopy: () => onCopy(facebookPageUrl, 'Facebook link'),

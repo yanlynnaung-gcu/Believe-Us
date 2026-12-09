@@ -27,16 +27,12 @@ class WdLoginHeader extends StatelessWidget {
             ],
           ),
           child: const Center(
-            child: Icon(
-              LucideIcons.heart,
-              color: Colors.white,
-              size: 36,
-            ),
+            child: Icon(LucideIcons.heart, color: Colors.white, size: 36),
           ),
         ),
         SizedBox(height: 14.h),
         Text(
-          'Thae Thae',
+          'Believe Us',
           style: GoogleFonts.playfairDisplay(
             fontSize: 28.sp,
             fontWeight: FontWeight.w800,

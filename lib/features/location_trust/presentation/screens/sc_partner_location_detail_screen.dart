@@ -57,19 +57,30 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
     void toggleSheet() {
       HapticFeedback.lightImpact();
       if (sheetController.isAttached) {
-        if (sheetController.size > 0.15) {
+        if (sheetController.size > 0.55) {
           sheetController.animateTo(
-            0.08,
+            0.45,
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
           );
-        } else {
+        } else if ((sheetController.size - 0.45).abs() > 0.02) {
           sheetController.animateTo(
             0.45,
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeInOut,
           );
         }
+      }
+    }
+
+    void expandSheet() {
+      HapticFeedback.lightImpact();
+      if (sheetController.isAttached && sheetController.size < 0.85) {
+        sheetController.animateTo(
+          0.88,
+          duration: const Duration(milliseconds: 300),
+          curve: Curves.easeInOut,
+        );
       }
     }
 
@@ -128,7 +139,8 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
                     curve: Curves.easeInOut,
                   ),
                 ),
-                onMapCreated: (controller) => mapControllerRef.value = controller,
+                onMapCreated: (controller) =>
+                    mapControllerRef.value = controller,
               ),
             ),
           ),
@@ -164,6 +176,7 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
             tabController: tabController,
             state: state,
             onToggleSheet: toggleSheet,
+            onExpandSheet: expandSheet,
             onSendNudge: () {
               ref
                   .read(locationDetailControllerProvider.notifier)

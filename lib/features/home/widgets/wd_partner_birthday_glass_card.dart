@@ -47,6 +47,7 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Flexible(
                           child: Text(
@@ -60,7 +61,6 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
                             ),
                           ),
                         ),
-                        SizedBox(width: 6.w),
                         GestureDetector(
                           onTap: () async {
                             final picked = await showDatePicker(
@@ -94,24 +94,6 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
                   ],
                 ),
               ),
-
-              // Zodiac Badge
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 5.h),
-                decoration: BoxDecoration(
-                  color: BelieveColors.primarySoft,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(color: BelieveColors.glassBorder),
-                ),
-                child: Text(
-                  '${zodiac.emoji} ${zodiac.name}',
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 11.sp,
-                    fontWeight: FontWeight.w700,
-                    color: BelieveColors.primaryDark,
-                  ),
-                ),
-              ),
             ],
           ),
           SizedBox(height: 14.h),
@@ -124,9 +106,10 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
               borderRadius: BorderRadius.circular(16.r),
               border: Border.all(color: BelieveColors.glassBorder),
             ),
-            child: Row(
+            child: Column(
+              spacing: 15.h,
               children: [
-                Expanded(
+                Center(
                   child: Text(
                     daysUntil == 0
                         ? '🎉 Today is ${media.partnerName}\'s Birthday!'

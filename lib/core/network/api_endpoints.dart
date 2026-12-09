@@ -1,6 +1,4 @@
-/// Configuration & Base URL resolution for Thae Thae Real-Time Multi-Device Sync
 class ApiEndpoints {
-  /// Railway Production Base URL (Default အဖြစ် အမြဲသုံးရန်)
   static const String defaultProductionUrl =
       'https://believe-us-production.up.railway.app';
 
@@ -47,7 +45,6 @@ class ApiEndpoints {
     if (customBaseUrl.isNotEmpty) {
       return customBaseUrl;
     }
-    // Default အနေဖြင့် Railway Production URL ကို အမြဲသုံးမည်
     return defaultProductionUrl;
   }
 
@@ -68,12 +65,15 @@ class ApiEndpoints {
   // Authentication & Users endpoints
   static const String authEmailSendOtpPath = '/api/v1/auth/email/send-otp';
   static const String authEmailVerifyOtpPath = '/api/v1/auth/email/verify-otp';
-  static const String authForgotPasswordSendOtpPath = '/api/v1/auth/forgot-password/send-otp';
+  static const String authForgotPasswordSendOtpPath =
+      '/api/v1/auth/forgot-password/send-otp';
   static const String authResetPasswordPath = '/api/v1/auth/reset-password';
   static const String authRegisterPath = '/api/v1/auth/register';
   static const String authLoginPath = '/api/v1/auth/login';
-  static String authLoginTicketPath(String ticketId) => '/api/v1/auth/login-ticket/$ticketId';
-  static String authLoginTicketResolvePath(String ticketId) => '/api/v1/auth/login-ticket/$ticketId/resolve';
+  static String authLoginTicketPath(String ticketId) =>
+      '/api/v1/auth/login-ticket/$ticketId';
+  static String authLoginTicketResolvePath(String ticketId) =>
+      '/api/v1/auth/login-ticket/$ticketId/resolve';
   static const String authGooglePath = '/api/v1/auth/google';
   static const String usersPath = '/api/v1/users';
   static const String couplesPath = '/api/v1/couples';
@@ -109,5 +109,6 @@ class ApiEndpoints {
   static const String milestonesPath = '/api/v1/milestones';
 
   // FCM Device Token Registration endpoint
-  static String userFcmTokenPath(String userId) => '/api/v1/users/$userId/fcm-token';
+  static String userFcmTokenPath(String userId) =>
+      '/api/v1/users/$userId/fcm-token';
 }

@@ -10,22 +10,22 @@ import 'package:thae_nge_lay/core/services/media_picker_service.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 import 'package:thae_nge_lay/core/utils/image_provider_helper.dart';
+import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/emergency/presentation/controllers/emergency_controller.dart';
 import 'package:thae_nge_lay/features/home/controllers/couple_media_controller.dart';
 
-/// 1. Full-Bleed Shared Couple Photo Hero Header (Top 42%)
 class FullBleedCoupleHero extends ConsumerWidget {
   const FullBleedCoupleHero({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final media = ref.watch(coupleMediaProvider);
+    final user = ref.watch(authStateProvider);
     final heroHeight = 0.40.sh;
 
     return RepaintBoundary(
       child: Stack(
         children: [
-          // Shared Couple Photo with disk cache and robust fallback
           SizedBox(
             height: heroHeight,
             width: double.infinity,
@@ -113,7 +113,7 @@ class FullBleedCoupleHero extends ConsumerWidget {
                 ),
                 SizedBox(width: 10.w),
                 Text(
-                  'Thae Thae',
+                  user?.displayName ?? 'Believe Us',
                   style: GoogleFonts.playfairDisplay(
                     fontSize: 22.sp,
                     fontWeight: FontWeight.w800,

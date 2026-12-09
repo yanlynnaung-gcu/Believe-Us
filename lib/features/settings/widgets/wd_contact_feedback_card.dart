@@ -5,7 +5,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 
-/// Quick feedback love note card with text field and email send button
 class WdContactFeedbackCard extends StatelessWidget {
   final TextEditingController controller;
   final VoidCallback onSend;
@@ -52,7 +51,8 @@ class WdContactFeedbackCard extends StatelessWidget {
               color: BelieveColors.textPrimary,
             ),
             decoration: InputDecoration(
-              hintText: 'Share feature wishes, lovely ideas, or couple stories...',
+              hintText:
+                  'Share feature wishes, lovely ideas, or couple stories...',
               hintStyle: GoogleFonts.plusJakartaSans(
                 fontSize: 12.sp,
                 color: BelieveColors.textMuted,
