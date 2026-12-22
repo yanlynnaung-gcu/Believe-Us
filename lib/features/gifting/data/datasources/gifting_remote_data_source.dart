@@ -30,7 +30,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
   final Dio _dio;
   final Uuid _uuid = const Uuid();
 
-  GiftingRemoteDataSourceImpl({Dio? dio}) : _dio = dio ?? Dio();
+  GiftingRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
 
   final List<GiftPackage> _packages = const [
     GiftPackage(

@@ -139,5 +139,5 @@ void showManualInputDialog(
         ),
       ],
     ),
-  );
+  ).whenComplete(dialogCodeController.dispose);
 }

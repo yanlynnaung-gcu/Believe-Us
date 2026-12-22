@@ -26,7 +26,7 @@ abstract interface class PairingRemoteDataSource {
 class PairingRemoteDataSourceImpl implements PairingRemoteDataSource {
   final Dio _dio;
 
-  PairingRemoteDataSourceImpl({Dio? dio}) : _dio = dio ?? Dio();
+  PairingRemoteDataSourceImpl({required Dio dio}) : _dio = dio;
 
   @override
   Future<String> getOrCreateInviteCode(String userId) async {

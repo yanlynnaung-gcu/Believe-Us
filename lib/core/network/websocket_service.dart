@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 
@@ -13,8 +14,14 @@ class WebSocketService {
   WebSocketService({WebSocketSyncService? syncService})
       : _syncService = syncService ?? WebSocketSyncService();
 
+  static const double _minLocationDistanceMeters = 10.0;
+  static const Duration _minLocationInterval = Duration(seconds: 4);
+
   String? _userId;
   String? _coupleSpaceId;
+  double? _lastSentLat;
+  double? _lastSentLng;
+  DateTime? _lastLocationSentAt;
 
   // Streams for specific domain events
   final StreamController<Map<String, dynamic>> _dailyNoteController =
@@ -69,20 +76,22 @@ class WebSocketService {
     }
   }
 
-  /// Sends a Daily Note synchronization event to the partner over STOMP/WebSocket
+  /// Sends a Daily Note synchronization event to the partner over WebSocket
   void sendDailyNote({
     required String note,
     String? mood,
     Map<String, dynamic>? additionalData,
   }) {
-    if (_coupleSpaceId == null) return;
-    final topic = '/topic/couple.$_coupleSpaceId.note';
+    final spaceId = _coupleSpaceId ?? _syncService.currentCoupleSpaceId;
+    final userId = _userId ?? _syncService.currentUserId;
+    if (spaceId == null || spaceId.isEmpty) return;
+    final topic = '/topic/couple.$spaceId.note';
     final payload = <String, dynamic>{
       'type': 'DAILY_NOTE',
       'note': note,
       'mood': mood ?? 'happy',
-      'senderId': _userId ?? '',
-      'coupleSpaceId': _coupleSpaceId,
+      'senderId': userId ?? '',
+      'coupleSpaceId': spaceId,
       'timestamp': DateTime.now().millisecondsSinceEpoch,
       if (additionalData != null) ...additionalData,
     };
@@ -95,7 +104,8 @@ class WebSocketService {
     debugPrint('[WebSocketService] Dispatched Daily Note to $topic: $note');
   }
 
-  /// Sends live GPS map location heartbeat to the partner over STOMP/WebSocket
+  /// Sends live GPS map location heartbeat to the partner over WebSocket.
+  /// Enforces a minimum 10m distance filter or 4-second interval to prevent socket flooding.
   void sendLocationHeartbeat({
     required double latitude,
     required double longitude,
@@ -104,19 +114,40 @@ class WebSocketService {
     int? batteryLevel,
     bool isCharging = false,
   }) {
-    if (_coupleSpaceId == null) return;
-    final topic = '/topic/couple.$_coupleSpaceId.location';
+    final spaceId = _coupleSpaceId ?? _syncService.currentCoupleSpaceId;
+    final userId = _userId ?? _syncService.currentUserId;
+    if (spaceId == null || spaceId.isEmpty) return;
+
+    final now = DateTime.now();
+    if (_lastLocationSentAt != null && _lastSentLat != null && _lastSentLng != null) {
+      final elapsed = now.difference(_lastLocationSentAt!);
+      final distanceMeters = Geolocator.distanceBetween(
+        _lastSentLat!,
+        _lastSentLng!,
+        latitude,
+        longitude,
+      );
+      if (distanceMeters < _minLocationDistanceMeters && elapsed < _minLocationInterval) {
+        return;
+      }
+    }
+
+    _lastSentLat = latitude;
+    _lastSentLng = longitude;
+    _lastLocationSentAt = now;
+
+    final topic = '/topic/couple.$spaceId.location';
     final payload = <String, dynamic>{
       'type': 'LOCATION_HEARTBEAT',
-      'senderId': _userId ?? '',
-      'coupleSpaceId': _coupleSpaceId,
+      'senderId': userId ?? '',
+      'coupleSpaceId': spaceId,
       'latitude': latitude,
       'longitude': longitude,
       'speed': speed ?? 0.0,
       'heading': heading ?? 0.0,
       'batteryLevel': batteryLevel ?? 100,
       'isCharging': isCharging,
-      'timestamp': DateTime.now().millisecondsSinceEpoch,
+      'timestamp': now.millisecondsSinceEpoch,
     };
 
     _syncService.sendEvent(
@@ -128,8 +159,9 @@ class WebSocketService {
 
   /// Sends active couple chat message
   void sendChatMessage(Map<String, dynamic> messageData) {
-    if (_coupleSpaceId == null) return;
-    final topic = '/topic/couple.$_coupleSpaceId.chat';
+    final spaceId = _coupleSpaceId ?? _syncService.currentCoupleSpaceId;
+    if (spaceId == null || spaceId.isEmpty) return;
+    final topic = '/topic/couple.$spaceId.chat';
 
     _syncService.sendEvent(
       event: 'CHAT_MESSAGE',

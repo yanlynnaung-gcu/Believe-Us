@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
@@ -42,23 +43,74 @@ class PairingUIState {
   }
 }
 
+class _PairingLifecycleObserver with WidgetsBindingObserver {
+  final VoidCallback onBackgrounded;
+  final VoidCallback onResumed;
+
+  _PairingLifecycleObserver({
+    required this.onBackgrounded,
+    required this.onResumed,
+  });
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      onBackgrounded();
+    } else if (state == AppLifecycleState.resumed) {
+      onResumed();
+    }
+  }
+}
+
 @riverpod
 class PairingController extends _$PairingController {
   Timer? _pollTimer;
   StreamSubscription? _wsSub;
   bool _isCheckingStatus = false;
+  _PairingLifecycleObserver? _lifecycleObserver;
 
   @override
   PairingUIState build() {
+    _lifecycleObserver = _PairingLifecycleObserver(
+      onBackgrounded: _stopPolling,
+      onResumed: () {
+        if (!ref.mounted || state.isPaired) return;
+        _startPolling();
+        _checkPairingStatus();
+      },
+    );
+    try {
+      WidgetsBinding.instance.addObserver(_lifecycleObserver!);
+    } catch (_) {}
+
     ref.onDispose(() {
-      _pollTimer?.cancel();
-      _pollTimer = null;
+      _stopPolling();
       _wsSub?.cancel();
+      if (_lifecycleObserver != null) {
+        try {
+          WidgetsBinding.instance.removeObserver(_lifecycleObserver!);
+        } catch (_) {}
+        _lifecycleObserver = null;
+      }
     });
 
     _initRealtimeListener();
     Future.microtask(() => _loadInviteCode());
     return const PairingUIState();
+  }
+
+  void _startPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      _checkPairingStatus();
+    });
+  }
+
+  void _stopPolling() {
+    _pollTimer?.cancel();
+    _pollTimer = null;
   }
 
   void _initRealtimeListener() {
@@ -102,15 +154,14 @@ class PairingController extends _$PairingController {
         }
         ref.invalidate(anniversaryProvider);
         await ref.read(coupleMediaProvider.notifier).syncCoupleSummary();
-        state = state.copyWith(isPaired: true);
+        if (ref.mounted) {
+          state = state.copyWith(isPaired: true);
+        }
       }
     });
 
-    // 2. Throttled 10s polling fallback to prevent request storms during Railway cold starts
-    _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(const Duration(seconds: 10), (_) {
-      _checkPairingStatus();
-    });
+    // 2. Throttled 10s polling fallback (paused automatically when backgrounded)
+    _startPolling();
   }
 
   Future<void> _checkPairingStatus() async {
@@ -160,7 +211,9 @@ class PairingController extends _$PairingController {
             }
             ref.invalidate(anniversaryProvider);
             await ref.read(coupleMediaProvider.notifier).syncCoupleSummary();
-            state = state.copyWith(isPaired: true);
+            if (ref.mounted) {
+              state = state.copyWith(isPaired: true);
+            }
           }
         }
       });
@@ -176,6 +229,7 @@ class PairingController extends _$PairingController {
     state = state.copyWith(isGeneratingCode: true, clearError: true);
     final repo = ref.read(pairingRepositoryProvider);
     final result = await repo.getOrCreateInviteCode(user.id);
+    if (!ref.mounted) return;
 
     result.fold(
       (failure) => state = state.copyWith(
@@ -201,6 +255,7 @@ class PairingController extends _$PairingController {
     state = state.copyWith(isGeneratingCode: true, clearError: true);
     final repo = ref.read(pairingRepositoryProvider);
     final result = await repo.generateNewInviteCode(user.id);
+    if (!ref.mounted) return;
 
     result.fold(
       (failure) => state = state.copyWith(
@@ -238,13 +293,16 @@ class PairingController extends _$PairingController {
       currentUserId: user.id,
       inviteCode: sanitizedCode,
     );
+    if (!ref.mounted) return false;
 
     return result.fold(
       (failure) {
-        state = state.copyWith(
-          isLoading: false,
-          errorMessage: failure.message ?? 'Pairing failed.',
-        );
+        if (ref.mounted) {
+          state = state.copyWith(
+            isLoading: false,
+            errorMessage: failure.message ?? 'Pairing failed.',
+          );
+        }
         return false;
       },
       (space) async {
@@ -263,7 +321,9 @@ class PairingController extends _$PairingController {
         await ref.read(localStorageServiceProvider).setAnniversaryDate(annDate);
         ref.invalidate(anniversaryProvider);
         await ref.read(coupleMediaProvider.notifier).syncCoupleSummary();
-        state = state.copyWith(isLoading: false, isPaired: true);
+        if (ref.mounted) {
+          state = state.copyWith(isLoading: false, isPaired: true);
+        }
         return true;
       },
     );

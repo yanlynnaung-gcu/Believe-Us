@@ -15,10 +15,10 @@ class LocationArrivalRepository {
   final SmartArrivalEngine _arrivalEngine;
 
   LocationArrivalRepository({
-    Dio? dio,
+    required Dio dio,
     required GeocodingService geocodingService,
     required FcmNotificationService fcmService,
-  }) : _dio = dio ?? Dio(),
+  }) : _dio = dio,
        _fcmService = fcmService,
        _arrivalEngine = SmartArrivalEngine(
          geocodingService: geocodingService,

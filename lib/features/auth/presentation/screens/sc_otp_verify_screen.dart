@@ -31,6 +31,13 @@ class OtpVerifyScreen extends HookConsumerWidget {
     );
 
     useEffect(() {
+      if (email.trim().isNotEmpty) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (focusNodes[0].canRequestFocus) {
+            focusNodes[0].requestFocus();
+          }
+        });
+      }
       return () {
         for (final c in controllers) {
           c.dispose();
@@ -58,6 +65,18 @@ class OtpVerifyScreen extends HookConsumerWidget {
     String currentOtp() => controllers.map((c) => c.text.trim()).join();
 
     Future<void> onVerify() async {
+      final normalizedEmail = email.trim().toLowerCase();
+      if (normalizedEmail.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Missing email address. Please go back and enter your email.'),
+            backgroundColor: BelieveColors.error,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
       final otp = currentOtp();
       if (otp.length < 6) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -72,7 +91,7 @@ class OtpVerifyScreen extends HookConsumerWidget {
 
       final result = await ref
           .read(authControllerProvider.notifier)
-          .verifyEmailOtp(email: email, otp: otp);
+          .verifyEmailOtp(email: normalizedEmail, otp: otp);
 
       if (context.mounted) {
         if (result.success) {
@@ -126,9 +145,12 @@ class OtpVerifyScreen extends HookConsumerWidget {
 
     Future<void> onResendOtp() async {
       if (resendCountdown.value > 0) return;
+      final normalizedEmail = email.trim().toLowerCase();
+      if (normalizedEmail.isEmpty) return;
 
-      final success =
-          await ref.read(authControllerProvider.notifier).sendEmailOtp(email);
+      final success = await ref
+          .read(authControllerProvider.notifier)
+          .sendEmailOtp(normalizedEmail);
 
       if (context.mounted) {
         if (success) {

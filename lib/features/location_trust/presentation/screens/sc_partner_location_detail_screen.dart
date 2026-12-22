@@ -31,6 +31,17 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
     final pulseController = useAnimationController(
       duration: const Duration(milliseconds: 1000),
     );
+    final pulseCurvedAnimation = useMemoized(
+      () => CurvedAnimation(
+        parent: pulseController,
+        curve: Curves.easeInOut,
+      ),
+      [pulseController],
+    );
+    final pulseAnimation = useMemoized(
+      () => Tween<double>(begin: 1.0, end: 1.35).animate(pulseCurvedAnimation),
+      [pulseCurvedAnimation],
+    );
     final isSheetMinimized = useState(false);
 
     useEffect(() {
@@ -48,11 +59,12 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
       sheetController.addListener(onSheetChanged);
       return () {
         sheetController.removeListener(onSheetChanged);
+        pulseCurvedAnimation.dispose();
         sheetController.dispose();
         tabController.dispose();
         mapControllerRef.value?.dispose();
       };
-    }, [sheetController, tabController, pulseController]);
+    }, [sheetController, tabController, pulseController, pulseCurvedAnimation]);
 
     void toggleSheet() {
       HapticFeedback.lightImpact();
@@ -133,12 +145,7 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
               child: WdLocationMapView(
                 state: state,
                 coupleMedia: coupleMedia,
-                pulseAnimation: Tween<double>(begin: 1.0, end: 1.35).animate(
-                  CurvedAnimation(
-                    parent: pulseController,
-                    curve: Curves.easeInOut,
-                  ),
-                ),
+                pulseAnimation: pulseAnimation,
                 onMapCreated: (controller) =>
                     mapControllerRef.value = controller,
               ),

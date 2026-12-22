@@ -39,7 +39,10 @@ class AccountAuthOperations {
         return (success: false, isNewUser: false);
       },
       (res) async {
-        await ref.read(authStateProvider.notifier).setUser(res.user);
+        final userToStore = res.isNewUser
+            ? res.user.copyWith(isProfileComplete: false)
+            : res.user;
+        await ref.read(authStateProvider.notifier).setUser(userToStore);
         return (success: true, isNewUser: res.isNewUser);
       },
     );

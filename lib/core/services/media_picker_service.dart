@@ -56,6 +56,9 @@ class MediaPickerService {
     try {
       final cropped = await ImageCropper().cropImage(
         sourcePath: sourcePath,
+        maxWidth: isCircle ? 512 : 1280,
+        maxHeight: isCircle ? 512 : 1280,
+        compressQuality: 80,
         uiSettings: [
           AndroidUiSettings(
             toolbarTitle: 'Crop Memory ✨',
@@ -83,10 +86,9 @@ class MediaPickerService {
       if (cropped != null) {
         return File(cropped.path);
       }
-      return File(sourcePath);
+      return null;
     } catch (_) {
-      // Fallback to uncropped file if cropper is cancelled or unhandled
-      return File(sourcePath);
+      return null;
     }
   }
 }

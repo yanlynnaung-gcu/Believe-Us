@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -8,19 +9,24 @@ import 'package:uuid/uuid.dart';
 part 'audio_recorder_service.g.dart';
 
 class AudioRecorderService {
+  static const Duration maxRecordingDuration = Duration(minutes: 2);
+  static const int maxWaveformSamples = 1200;
+
   final AudioRecorder _recorder = AudioRecorder();
   final Uuid _uuid = const Uuid();
 
   Timer? _amplitudeTimer;
+  Timer? _maxDurationTimer;
   final List<double> _waveformSamples = [];
   String? _currentRecordingPath;
   DateTime? _recordingStartTime;
 
   bool _isRecording = false;
+  bool _isSampling = false;
   bool get isRecording => _isRecording;
   List<double> get waveformSamples => List.unmodifiable(_waveformSamples);
 
-  Future<bool> startRecording() async {
+  Future<bool> startRecording({VoidCallback? onMaxDurationReached}) async {
     try {
       final hasPermission = await _recorder.hasPermission();
       if (!hasPermission) return false;
@@ -43,17 +49,30 @@ class AudioRecorderService {
 
       _isRecording = true;
 
-      // Sample amplitudes for visual waveform
+      _maxDurationTimer?.cancel();
+      _maxDurationTimer = Timer(maxRecordingDuration, () {
+        if (_isRecording) {
+          onMaxDurationReached?.call();
+        }
+      });
+
+      // Sample amplitudes with re-entrancy guard and sample cap
       _amplitudeTimer?.cancel();
       _amplitudeTimer =
           Timer.periodic(const Duration(milliseconds: 100), (_) async {
+        if (!_isRecording || _isSampling) return;
+        if (_waveformSamples.length >= maxWaveformSamples) return;
+        _isSampling = true;
         try {
           final amp = await _recorder.getAmplitude();
-          // Normalize dBFS (-60 to 0) to 0.1 to 1.0
-          final current = amp.current;
-          final normalized = ((current + 60.0) / 60.0).clamp(0.1, 1.0);
-          _waveformSamples.add(normalized);
-        } catch (_) {}
+          if (_isRecording && _waveformSamples.length < maxWaveformSamples) {
+            final normalized = ((amp.current + 60.0) / 60.0).clamp(0.1, 1.0);
+            _waveformSamples.add(normalized);
+          }
+        } catch (_) {
+        } finally {
+          _isSampling = false;
+        }
       });
 
       return true;
@@ -69,6 +88,7 @@ class AudioRecorderService {
 
     try {
       _amplitudeTimer?.cancel();
+      _maxDurationTimer?.cancel();
       _isRecording = false;
 
       final path = await _recorder.stop();
@@ -77,11 +97,10 @@ class AudioRecorderService {
           : 1;
 
       final targetPath = path ?? _currentRecordingPath;
-      if (targetPath == null || !File(targetPath).existsSync()) {
+      if (targetPath == null || !(await File(targetPath).exists())) {
         return null;
       }
 
-      // Downsample or smooth waveform samples to ~25 bars for UI bubble
       final samples = _normalizeWaveformSamples(_waveformSamples);
 
       return (
@@ -96,13 +115,18 @@ class AudioRecorderService {
 
   Future<void> cancelRecording() async {
     _amplitudeTimer?.cancel();
+    _maxDurationTimer?.cancel();
     _isRecording = false;
     try {
       final path = await _recorder.stop();
-      if (path != null) {
-        final file = File(path);
-        if (file.existsSync()) file.deleteSync();
+      final targetPath = path ?? _currentRecordingPath;
+      if (targetPath != null) {
+        final file = File(targetPath);
+        if (await file.exists()) {
+          await file.delete();
+        }
       }
+      _currentRecordingPath = null;
     } catch (_) {}
   }
 
@@ -125,6 +149,7 @@ class AudioRecorderService {
 
   void dispose() {
     _amplitudeTimer?.cancel();
+    _maxDurationTimer?.cancel();
     _recorder.dispose();
   }
 }

@@ -2,11 +2,12 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/api_endpoints.dart';
-import 'package:thae_nge_lay/core/network/dio_retry_interceptor.dart';
+import 'package:thae_nge_lay/core/network/interceptors/dio_retry_interceptor.dart';
+import 'package:thae_nge_lay/core/network/interceptors/error_handling_interceptor.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 
 export 'api_endpoints.dart';
-export 'dio_retry_interceptor.dart';
+export 'interceptors/dio_retry_interceptor.dart';
 
 part 'api_client.g.dart';
 
@@ -14,7 +15,7 @@ part 'api_client.g.dart';
 Dio dioClient(Ref ref) {
   final options = BaseOptions(
     baseUrl: ApiEndpoints.baseUrl,
-    connectTimeout: const Duration(seconds: 30),
+    connectTimeout: const Duration(seconds: 60),
     receiveTimeout: const Duration(seconds: 30),
     sendTimeout: const Duration(seconds: 30),
     headers: const {
@@ -31,6 +32,7 @@ Dio dioClient(Ref ref) {
   } catch (_) {}
 
   dio.interceptors.add(DioExponentialBackoffRetryInterceptor(dio: dio));
+  dio.interceptors.add(ErrorHandlingInterceptor());
 
   if (kDebugMode) {
     const bool verboseDioLogs = bool.fromEnvironment(

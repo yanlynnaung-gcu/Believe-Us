@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -5,10 +7,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 
-class WdChatInputBar extends StatelessWidget {
+class WdChatInputBar extends HookWidget {
   final TextEditingController textController;
   final bool isRecording;
-  final int recordSeconds;
   final VoidCallback onSendText;
   final VoidCallback onStartVoiceRecording;
   final VoidCallback onStopAndSendVoice;
@@ -20,7 +21,6 @@ class WdChatInputBar extends StatelessWidget {
     super.key,
     required this.textController,
     required this.isRecording,
-    required this.recordSeconds,
     required this.onSendText,
     required this.onStartVoiceRecording,
     required this.onStopAndSendVoice,
@@ -31,6 +31,19 @@ class WdChatInputBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final recordSeconds = useState(0);
+
+    useEffect(() {
+      if (!isRecording) {
+        recordSeconds.value = 0;
+        return null;
+      }
+      final timer = Timer.periodic(const Duration(seconds: 1), (_) {
+        recordSeconds.value++;
+      });
+      return timer.cancel;
+    }, [isRecording]);
+
     return AnimatedPadding(
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeOut,
@@ -43,14 +56,16 @@ class WdChatInputBar extends StatelessWidget {
       child: GlassmorphicCard(
         padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
         borderRadius: 32.r,
-        child: isRecording ? _buildRecordingBar() : _buildNormalInputBar(context),
+        child: isRecording
+            ? _buildRecordingBar(recordSeconds.value)
+            : _buildNormalInputBar(context),
       ),
     );
   }
 
-  Widget _buildRecordingBar() {
-    final minutes = recordSeconds ~/ 60;
-    final seconds = recordSeconds % 60;
+  Widget _buildRecordingBar(int elapsedSeconds) {
+    final minutes = elapsedSeconds ~/ 60;
+    final seconds = elapsedSeconds % 60;
     final timeStr = '$minutes:${seconds.toString().padLeft(2, '0')}';
 
     return Row(

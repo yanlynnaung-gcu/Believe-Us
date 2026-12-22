@@ -59,7 +59,7 @@ class WdOtpResendSection extends StatelessWidget {
           ),
         SizedBox(height: 36.h),
         Text(
-          '100% Free Gmail SMTP Verification • No SMS Charges',
+          'Instant 6-Digit Email Verification • Expires in 5 Mins',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 11.sp,
             color: BelieveColors.textMuted,

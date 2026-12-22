@@ -23,15 +23,15 @@ class ChatRepositoryImpl implements ChatRepository {
   StreamSubscription? _wsSub;
 
   ChatRepositoryImpl({
-    Dio? dio,
+    required Dio dio,
     WebSocketSyncService? ws,
     ChatMemoryStore? store,
     ChatAudioUploadService? uploadService,
-  })  : _dio = dio ?? Dio(),
+  })  : _dio = dio,
         _ws = ws ?? WebSocketSyncService(),
         _store = store ?? ChatMemoryStore(),
         _uploadService = uploadService ??
-            ChatAudioUploadService(dio: dio ?? Dio()) {
+            ChatAudioUploadService(dio: dio) {
     _initWsListener();
   }
 
@@ -58,12 +58,15 @@ class ChatRepositoryImpl implements ChatRepository {
 
   @override
   Future<Either<Failure, List<ChatMessage>>> getMessages(
-    String coupleSpaceId,
-  ) async {
+    String coupleSpaceId, {
+    int page = 0,
+    int size = 50,
+  }) async {
     try {
       try {
         final response = await _dio.get(
           '${ApiEndpoints.chatMessagesPath}/$coupleSpaceId',
+          queryParameters: {'page': page, 'size': size},
         );
         if (response.statusCode == 200 && response.data is List) {
           final remoteList = (response.data as List)

@@ -8,11 +8,13 @@ import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 class WdGoogleSignInButton extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onGoogleSignIn;
+  final VoidCallback? onEmailOtpSignIn;
 
   const WdGoogleSignInButton({
     super.key,
     required this.isLoading,
     required this.onGoogleSignIn,
+    this.onEmailOtpSignIn,
   });
 
   @override
@@ -37,6 +39,46 @@ class WdGoogleSignInButton extends StatelessWidget {
           ],
         ),
         SizedBox(height: 18.h),
+        if (onEmailOtpSignIn != null) ...[
+          GlassmorphicCard(
+            borderRadius: 20.r,
+            padding: EdgeInsets.symmetric(vertical: 13.h),
+            onTap: isLoading ? null : onEmailOtpSignIn,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  width: 24.w,
+                  height: 24.w,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: BelieveColors.primaryGradient,
+                  ),
+                  child: const Center(
+                    child: Icon(
+                      LucideIcons.mailCheck,
+                      color: Colors.white,
+                      size: 14,
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Flexible(
+                  child: Text(
+                    'Continue with Email OTP 💌',
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w700,
+                      color: BelieveColors.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 12.h),
+        ],
         GlassmorphicCard(
           borderRadius: 20.r,
           padding: EdgeInsets.symmetric(vertical: 13.h),

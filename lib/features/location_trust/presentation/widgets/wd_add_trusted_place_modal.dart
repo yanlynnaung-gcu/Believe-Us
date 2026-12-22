@@ -197,7 +197,7 @@ void showAddTrustedPlaceModal(
         },
       );
     },
-  );
+  ).whenComplete(nameCtrl.dispose);
 }
 
 class _IconOption extends StatelessWidget {

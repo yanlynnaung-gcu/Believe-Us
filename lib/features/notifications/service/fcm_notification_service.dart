@@ -13,7 +13,12 @@ class FcmNotificationService {
   final StreamController<CoupleNotification> _notificationStream =
       StreamController<CoupleNotification>.broadcast();
 
+  static const int _maxHistorySize = 50;
   final List<CoupleNotification> _history = [];
+
+  void clearHistory() {
+    _history.clear();
+  }
 
   Stream<CoupleNotification> get onNotificationReceived =>
       _notificationStream.stream;
@@ -39,6 +44,9 @@ class FcmNotificationService {
 
   void _dispatch(CoupleNotification notification) {
     _history.insert(0, notification);
+    if (_history.length > _maxHistorySize) {
+      _history.removeRange(_maxHistorySize, _history.length);
+    }
     _notificationStream.add(notification);
 
     // Display native heads-up notification banner on device

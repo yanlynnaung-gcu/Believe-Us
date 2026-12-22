@@ -39,6 +39,10 @@ class AudioPlaybackService {
   final StreamController<PlaybackState> _stateController =
       StreamController<PlaybackState>.broadcast();
 
+  StreamSubscription<PlayerState>? _playerStateSub;
+  StreamSubscription<Duration>? _positionSub;
+  StreamSubscription<Duration?>? _durationSub;
+
   PlaybackState _currentState = const PlaybackState();
   Stream<PlaybackState> get stateStream => _stateController.stream;
   PlaybackState get currentState => _currentState;
@@ -47,31 +51,34 @@ class AudioPlaybackService {
     _initStreams();
   }
 
+  void _emitState(PlaybackState nextState) {
+    _currentState = nextState;
+    if (!_stateController.isClosed) {
+      _stateController.add(_currentState);
+    }
+  }
+
   void _initStreams() {
-    _player.playerStateStream.listen((playerState) {
+    _playerStateSub = _player.playerStateStream.listen((playerState) {
       final isPlaying = playerState.playing &&
           playerState.processingState != ProcessingState.completed;
-      _currentState = _currentState.copyWith(isPlaying: isPlaying);
-      _stateController.add(_currentState);
+      _emitState(_currentState.copyWith(isPlaying: isPlaying));
 
       if (playerState.processingState == ProcessingState.completed) {
-        _currentState = _currentState.copyWith(
+        _emitState(_currentState.copyWith(
           isPlaying: false,
           position: Duration.zero,
-        );
-        _stateController.add(_currentState);
+        ));
       }
     });
 
-    _player.positionStream.listen((position) {
-      _currentState = _currentState.copyWith(position: position);
-      _stateController.add(_currentState);
+    _positionSub = _player.positionStream.listen((position) {
+      _emitState(_currentState.copyWith(position: position));
     });
 
-    _player.durationStream.listen((duration) {
+    _durationSub = _player.durationStream.listen((duration) {
       if (duration != null) {
-        _currentState = _currentState.copyWith(totalDuration: duration);
-        _stateController.add(_currentState);
+        _emitState(_currentState.copyWith(totalDuration: duration));
       }
     });
   }
@@ -90,11 +97,10 @@ class AudioPlaybackService {
       }
 
       await _player.stop();
-      _currentState = PlaybackState(
+      _emitState(PlaybackState(
         activeAudioPath: path,
         isPlaying: true,
-      );
-      _stateController.add(_currentState);
+      ));
 
       if (resolvedPath.startsWith('http://') || resolvedPath.startsWith('https://')) {
         await _player.setUrl(resolvedPath);
@@ -107,8 +113,7 @@ class AudioPlaybackService {
       await _player.play();
     } catch (e) {
       debugPrint('[AudioPlaybackService] Playback error for $path: $e');
-      _currentState = const PlaybackState();
-      _stateController.add(_currentState);
+      _emitState(const PlaybackState());
     }
   }
 
@@ -118,13 +123,17 @@ class AudioPlaybackService {
 
   Future<void> stopAudio() async {
     await _player.stop();
-    _currentState = const PlaybackState();
-    _stateController.add(_currentState);
+    _emitState(const PlaybackState());
   }
 
-  void dispose() {
-    _stateController.close();
-    _player.dispose();
+  Future<void> dispose() async {
+    await _playerStateSub?.cancel();
+    await _positionSub?.cancel();
+    await _durationSub?.cancel();
+    await _player.dispose();
+    if (!_stateController.isClosed) {
+      await _stateController.close();
+    }
   }
 }
 

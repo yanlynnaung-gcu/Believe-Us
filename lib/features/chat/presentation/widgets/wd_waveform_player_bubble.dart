@@ -33,7 +33,21 @@ class WaveformPlayerBubble extends HookConsumerWidget {
     }
 
     final playbackService = ref.watch(audioPlaybackServiceProvider);
-    final currentState = playbackService.currentState;
+    final playbackState = useState<PlaybackState>(playbackService.currentState);
+
+    useEffect(() {
+      final path = message.audioPath;
+      final sub = playbackService.stateStream.listen((next) {
+        final wasActive = playbackState.value.activeAudioPath == path;
+        final isNowActive = next.activeAudioPath == path;
+        if (isNowActive || wasActive) {
+          playbackState.value = next;
+        }
+      });
+      return sub.cancel;
+    }, [playbackService, message.audioPath]);
+
+    final currentState = playbackState.value;
     final isActive = currentState.activeAudioPath == message.audioPath;
     final isPlaying = isActive && currentState.isPlaying;
 

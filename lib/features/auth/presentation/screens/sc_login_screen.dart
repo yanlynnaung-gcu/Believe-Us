@@ -2,11 +2,14 @@ import 'dart:io';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/services/media_picker_service.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_auth_tab_switcher.dart';
+import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_email_otp_sheet.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_google_sign_in_button.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_login_header.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_login_sign_in_tab.dart';
@@ -148,6 +151,21 @@ class LoginScreen extends HookConsumerWidget {
       }
     }
 
+    void onEmailOtpSignIn() {
+      final prefillEmail = (activeTabIndex.value == 0
+              ? loginEmailController.text
+              : regEmailController.text)
+          .trim();
+      WdEmailOtpSheet.show(
+        context: context,
+        initialEmail: prefillEmail,
+        onOtpSent: (email) {
+          if (!context.mounted) return;
+          context.pushNamed(AppRouteNames.otpVerify, extra: email);
+        },
+      );
+    }
+
     final authState = ref.watch(authControllerProvider);
 
     return Scaffold(
@@ -190,6 +208,7 @@ class LoginScreen extends HookConsumerWidget {
               WdGoogleSignInButton(
                 isLoading: authState.isLoading,
                 onGoogleSignIn: onGoogleSignIn,
+                onEmailOtpSignIn: onEmailOtpSignIn,
               ),
             ],
           ),

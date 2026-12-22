@@ -3,7 +3,11 @@ import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/features/chat/domain/models/chat_message.dart';
 
 abstract interface class ChatRepository {
-  Future<Either<Failure, List<ChatMessage>>> getMessages(String coupleSpaceId);
+  Future<Either<Failure, List<ChatMessage>>> getMessages(
+    String coupleSpaceId, {
+    int page = 0,
+    int size = 50,
+  });
   Stream<List<ChatMessage>> streamMessages(String coupleSpaceId);
   Future<Either<Failure, ChatMessage>> sendTextMessage({
     required String senderId,

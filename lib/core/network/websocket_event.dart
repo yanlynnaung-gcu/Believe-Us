@@ -22,6 +22,7 @@ class WebSocketEvent {
       '/topic/couple.$space.gifts',
       '/topic/couple.$space.status',
       '/topic/couple.$space.milestones',
+      '/topic/couple.$space.emergency',
     ];
   }
 }

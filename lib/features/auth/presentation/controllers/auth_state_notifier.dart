@@ -2,7 +2,10 @@ import 'dart:convert';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
+import 'package:thae_nge_lay/features/anniversary/data/datasources/anniversary_remote_data_source.dart';
 import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
+import 'package:thae_nge_lay/features/chat/data/datasources/chat_memory_store.dart';
+import 'package:thae_nge_lay/features/location/presentation/utils/romantic_marker_generator.dart';
 import 'package:thae_nge_lay/features/notifications/service/fcm_notification_service.dart';
 
 part 'auth_state_notifier.g.dart';
@@ -49,6 +52,12 @@ class AuthStateNotifier extends _$AuthStateNotifier {
             );
       } catch (_) {}
     } else {
+      RomanticMarkerGenerator.clearCache();
+      ChatMemoryStore.clearAll();
+      AnniversaryRemoteDataSourceImpl.clearAll();
+      try {
+        ref.read(fcmNotificationServiceProvider).clearHistory();
+      } catch (_) {}
       await storage.setActiveUserId(null);
       await storage.setUserProfileJson(null);
       await storage.setAuthToken(null);

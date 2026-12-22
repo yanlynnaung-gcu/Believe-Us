@@ -28,16 +28,25 @@ class FloatingGlassNavBar extends HookConsumerWidget {
       duration: const Duration(milliseconds: 1400),
     );
 
-    useEffect(() {
-      pulseController.repeat(reverse: true);
-      return null;
-    }, [pulseController]);
-
     final unreadMessagesCount = ref.watch(unreadMessagesProvider);
     final unseenGiftsCount = ref.watch(unseenGiftsProvider);
     final isMoving = ref.watch(
       partnerMovementStatusProvider.select((s) => s.isMoving),
     );
+    final shouldPulse =
+        unreadMessagesCount > 0 || unseenGiftsCount > 0 || isMoving;
+
+    useEffect(() {
+      if (shouldPulse) {
+        if (!pulseController.isAnimating) {
+          pulseController.repeat(reverse: true);
+        }
+      } else {
+        pulseController.stop();
+        pulseController.value = 0.0;
+      }
+      return null;
+    }, [pulseController, shouldPulse]);
 
     final tabs = [
       (icon: LucideIcons.heart, label: 'Us'),
@@ -49,73 +58,79 @@ class FloatingGlassNavBar extends HookConsumerWidget {
     final safeAreaBottom = MediaQuery.paddingOf(context).bottom;
 
     return RepaintBoundary(
-      child: GlassmorphicCard(
-        enableBlur: true,
-        borderRadius: 36.r,
-        margin: EdgeInsets.fromLTRB(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
           20.w,
           0,
           20.w,
           safeAreaBottom > 0 ? safeAreaBottom : 16.h,
         ),
-        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-        surfaceColor: Colors.white.withValues(alpha: 0.9),
-        borderColor: BelieveColors.glassBorder,
-        borderWidth: 1.5,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: List.generate(tabs.length, (index) {
-            final isSelected = selectedIndex == index;
-            final tab = tabs[index];
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(36.r),
+          child: GlassmorphicCard(
+            enableBlur: true,
+            borderRadius: 36.r,
+            margin: EdgeInsets.zero,
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+            surfaceColor: Colors.white.withValues(alpha: 0.9),
+            borderColor: BelieveColors.glassBorder,
+            borderWidth: 1.5,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: List.generate(tabs.length, (index) {
+                final isSelected = selectedIndex == index;
+                final tab = tabs[index];
 
-            return GestureDetector(
-              onTap: () {
-                // Automatically clear relevant badges on tap
-                if (index == 1) {
-                  ref.read(unreadMessagesProvider.notifier).markAsRead();
-                } else if (index == 3) {
-                  ref.read(unseenGiftsProvider.notifier).markGiftsAsSeen();
-                }
-                onTabSelected(index);
-              },
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 250),
-                padding: EdgeInsets.symmetric(
-                  horizontal: isSelected ? 14.w : 8.w,
-                  vertical: 8.h,
-                ),
-                decoration: BoxDecoration(
-                  gradient: isSelected ? BelieveColors.primaryGradient : null,
-                  borderRadius: BorderRadius.circular(24.r),
-                ),
-                child: Row(
-                  children: [
-                    WdNavTabIcon(
-                      index: index,
-                      icon: tab.icon,
-                      isSelected: isSelected,
-                      unreadMessagesCount: unreadMessagesCount,
-                      unseenGiftsCount: unseenGiftsCount,
-                      isMoving: isMoving,
-                      pulseAnimation: pulseController,
+                return GestureDetector(
+                  onTap: () {
+                    // Automatically clear relevant badges on tap
+                    if (index == 1) {
+                      ref.read(unreadMessagesProvider.notifier).markAsRead();
+                    } else if (index == 3) {
+                      ref.read(unseenGiftsProvider.notifier).markGiftsAsSeen();
+                    }
+                    onTabSelected(index);
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: isSelected ? 14.w : 8.w,
+                      vertical: 8.h,
                     ),
-                    if (isSelected) ...[
-                      SizedBox(width: 6.w),
-                      Text(
-                        tab.label,
-                        style: GoogleFonts.plusJakartaSans(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                    decoration: BoxDecoration(
+                      gradient: isSelected ? BelieveColors.primaryGradient : null,
+                      borderRadius: BorderRadius.circular(24.r),
+                    ),
+                    child: Row(
+                      children: [
+                        WdNavTabIcon(
+                          index: index,
+                          icon: tab.icon,
+                          isSelected: isSelected,
+                          unreadMessagesCount: unreadMessagesCount,
+                          unseenGiftsCount: unseenGiftsCount,
+                          isMoving: isMoving,
+                          pulseAnimation: pulseController,
                         ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            );
-          }),
+                        if (isSelected) ...[
+                          SizedBox(width: 6.w),
+                          Text(
+                            tab.label,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
         ),
       ),
     );

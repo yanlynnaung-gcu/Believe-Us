@@ -20,7 +20,12 @@ class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
   final Dio? _dio;
   final Uuid _uuid = const Uuid();
 
+  static const int maxMilestonesPerSpace = 100;
   static final Map<String, List<AnniversaryMilestone>> _milestonesStore = {};
+
+  static void clearAll() {
+    _milestonesStore.clear();
+  }
 
   AnniversaryRemoteDataSourceImpl({Dio? dio}) : _dio = dio;
 
@@ -52,8 +57,11 @@ class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
             );
           }).toList();
 
-          _milestonesStore[coupleSpaceId] = list;
-          return list;
+          final capped = list.length > maxMilestonesPerSpace
+              ? list.take(maxMilestonesPerSpace).toList()
+              : list;
+          _milestonesStore[coupleSpaceId] = capped;
+          return capped;
         }
       } catch (_) {
         // Fallback to local store on network or mock conditions

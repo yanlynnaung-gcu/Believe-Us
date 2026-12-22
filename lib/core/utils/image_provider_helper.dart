@@ -13,6 +13,39 @@ const String kDefaultAvatarBoyfriendUrl =
 const String kDefaultAvatarGirlfriendUrl =
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300';
 
+const int _maxFileExistsCacheSize = 200;
+final Map<String, bool> _localFileExistsCache = {};
+
+bool _isNetworkOrBackendRelativePath(String value) {
+  return value.startsWith('http://') ||
+      value.startsWith('https://') ||
+      value.startsWith('/uploads/') ||
+      value.startsWith('uploads/') ||
+      value.startsWith('/avatars/') ||
+      value.startsWith('avatars/') ||
+      value.startsWith('/covers/') ||
+      value.startsWith('covers/') ||
+      value.startsWith('/audio/') ||
+      value.startsWith('audio/') ||
+      value.startsWith('/static/') ||
+      value.startsWith('static/');
+}
+
+bool _cachedLocalFileExists(String path) {
+  if (_isNetworkOrBackendRelativePath(path)) return false;
+  final cached = _localFileExistsCache[path];
+  if (cached != null) return cached;
+  bool exists = false;
+  try {
+    exists = File(path).existsSync();
+  } catch (_) {}
+  if (_localFileExistsCache.length >= _maxFileExistsCacheSize) {
+    _localFileExistsCache.clear();
+  }
+  _localFileExistsCache[path] = exists;
+  return exists;
+}
+
 /// Checks if a string looks like a local device filesystem path rather than a server URL.
 bool _isLocalFileSystemPath(String path) {
   if (path.startsWith('file://')) return true;
@@ -70,39 +103,25 @@ String getImageUrl(
     return _prependBaseUrl(sub);
   }
 
-  // Check if it's an existing local file on the device
+  // Skip filesystem checks for known backend relative paths
+  if (_isNetworkOrBackendRelativePath(trimmed)) {
+    return _prependBaseUrl(trimmed);
+  }
+
+  // Check if it's an existing local file on the device (cached)
   String localCandidate = trimmed;
   if (localCandidate.startsWith('file://')) {
     localCandidate = localCandidate.replaceFirst('file://', '');
   }
 
-  try {
-    final file = File(localCandidate);
-    if (file.existsSync()) {
-      return file.path;
-    }
-  } catch (_) {
-    // Filesystem lookup errors ignore
+  if (_cachedLocalFileExists(localCandidate)) {
+    return localCandidate;
   }
 
   // If candidate was a device filesystem path that DOES NOT exist locally:
   // Fall back to default placeholder so we never create bogus URLs like https://host/data/user/0/...
   if (_isLocalFileSystemPath(trimmed) || _isLocalFileSystemPath(localCandidate)) {
     return defaultFallbackUrl;
-  }
-
-  // Known backend relative prefix paths
-  if (trimmed.startsWith('/uploads/') ||
-      trimmed.startsWith('uploads/') ||
-      trimmed.startsWith('/avatars/') ||
-      trimmed.startsWith('avatars/') ||
-      trimmed.startsWith('/covers/') ||
-      trimmed.startsWith('covers/') ||
-      trimmed.startsWith('/audio/') ||
-      trimmed.startsWith('audio/') ||
-      trimmed.startsWith('/static/') ||
-      trimmed.startsWith('static/')) {
-    return _prependBaseUrl(trimmed);
   }
 
   // Generic relative path on backend
@@ -147,28 +166,26 @@ String? getAudioUrl(String? path) {
     return _prependBaseUrl(sub);
   }
 
-  // 3. Genuine local file on the device
+  // 3. Skip filesystem checks for backend relative paths
+  if (_isNetworkOrBackendRelativePath(trimmed)) {
+    return _prependBaseUrl(trimmed);
+  }
+
+  // 4. Genuine local file on the device (cached)
   String localCandidate = trimmed;
   if (localCandidate.startsWith('file://')) {
     localCandidate = localCandidate.replaceFirst('file://', '');
   }
-  try {
-    final file = File(localCandidate);
-    if (file.existsSync()) {
-      return file.path;
-    }
-  } catch (_) {}
+  if (_cachedLocalFileExists(localCandidate)) {
+    return localCandidate;
+  }
 
   if (_isLocalFileSystemPath(trimmed) || _isLocalFileSystemPath(localCandidate)) {
     return null;
   }
 
-  // 4. Relative backend path (e.g. '/uploads/audio/...' or 'uploads/audio/...')
-  if (trimmed.startsWith('/uploads/') ||
-      trimmed.startsWith('uploads/') ||
-      trimmed.startsWith('/audio/') ||
-      trimmed.startsWith('audio/') ||
-      trimmed.startsWith('/')) {
+  // 5. Generic relative backend path
+  if (trimmed.startsWith('/')) {
     return _prependBaseUrl(trimmed);
   }
 
@@ -185,30 +202,42 @@ String? getAudioUrl(String? path) {
 ImageProvider getCustomImageProvider(
   String? path, {
   String defaultFallbackUrl = kDefaultFallbackImageUrl,
+  int? maxWidth,
+  int? maxHeight,
 }) {
   if (path == null || path.trim().isEmpty) {
-    return CachedNetworkImageProvider(defaultFallbackUrl);
+    return CachedNetworkImageProvider(
+      defaultFallbackUrl,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+    );
   }
 
   final trimmed = path.trim();
 
-  // If it's a genuine local file that exists, use FileImage
-  String localCandidate = trimmed;
-  if (localCandidate.startsWith('file://') &&
-      !localCandidate.startsWith('file:///uploads') &&
-      !localCandidate.startsWith('file://uploads')) {
-    localCandidate = localCandidate.replaceFirst('file://', '');
-  }
-  try {
-    final file = File(localCandidate);
-    if (file.existsSync()) {
-      return FileImage(file);
+  // If it's a genuine local file that exists (never stat network/backend paths), use FileImage
+  if (!_isNetworkOrBackendRelativePath(trimmed)) {
+    String localCandidate = trimmed;
+    if (localCandidate.startsWith('file://') &&
+        !localCandidate.startsWith('file:///uploads') &&
+        !localCandidate.startsWith('file://uploads')) {
+      localCandidate = localCandidate.replaceFirst('file://', '');
     }
-  } catch (_) {}
+    if (_cachedLocalFileExists(localCandidate)) {
+      return ResizeImage.resizeIfNeeded(
+        maxWidth,
+        maxHeight,
+        FileImage(File(localCandidate)),
+      );
+    }
 
-  // If it was a missing local device path, return fallback
-  if (_isLocalFileSystemPath(trimmed) || _isLocalFileSystemPath(localCandidate)) {
-    return CachedNetworkImageProvider(defaultFallbackUrl);
+    if (_isLocalFileSystemPath(trimmed) || _isLocalFileSystemPath(localCandidate)) {
+      return CachedNetworkImageProvider(
+        defaultFallbackUrl,
+        maxWidth: maxWidth,
+        maxHeight: maxHeight,
+      );
+    }
   }
 
   // Resolve to absolute URL or local path
@@ -219,6 +248,8 @@ ImageProvider getCustomImageProvider(
     if (uri != null && uri.hasScheme && uri.host.isNotEmpty) {
       return CachedNetworkImageProvider(
         resolved,
+        maxWidth: maxWidth,
+        maxHeight: maxHeight,
         errorListener: (err) {
           debugPrint('[ImageProvider] Failed to load image from $resolved: $err');
         },
@@ -226,16 +257,21 @@ ImageProvider getCustomImageProvider(
     }
   }
 
-  // Check if resolved string is an existing file
-  try {
-    final file = File(resolved);
-    if (file.existsSync()) {
-      return FileImage(file);
-    }
-  } catch (_) {}
+  // Check if resolved string is an existing cached local file
+  if (_cachedLocalFileExists(resolved)) {
+    return ResizeImage.resizeIfNeeded(
+      maxWidth,
+      maxHeight,
+      FileImage(File(resolved)),
+    );
+  }
 
   // Fallback to default
-  return CachedNetworkImageProvider(defaultFallbackUrl);
+  return CachedNetworkImageProvider(
+    defaultFallbackUrl,
+    maxWidth: maxWidth,
+    maxHeight: maxHeight,
+  );
 }
 
 /// Reusable safe image widget that uses [CachedNetworkImage] for network URLs
@@ -249,6 +285,8 @@ class SafeCoupleImage extends StatelessWidget {
   final String fallbackUrl;
   final Widget? placeholder;
   final Widget? errorWidget;
+  final int? memCacheWidth;
+  final int? memCacheHeight;
 
   const SafeCoupleImage({
     super.key,
@@ -259,35 +297,50 @@ class SafeCoupleImage extends StatelessWidget {
     this.fallbackUrl = kDefaultFallbackImageUrl,
     this.placeholder,
     this.errorWidget,
+    this.memCacheWidth,
+    this.memCacheHeight,
   });
+
+  int? _resolveCacheDimension(int? explicit, double? logicalSize, double dpr) {
+    if (explicit != null && explicit > 0) return explicit;
+    if (logicalSize != null && logicalSize.isFinite && logicalSize > 0) {
+      return (logicalSize * dpr).round().clamp(1, 2048);
+    }
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final resolvedUrl = getImageUrl(imagePath, defaultFallbackUrl: fallbackUrl);
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheW = _resolveCacheDimension(memCacheWidth, width, dpr);
+    final cacheH = _resolveCacheDimension(memCacheHeight, height, dpr);
 
-    // If local file exists, show FileImage
-    if (!resolvedUrl.startsWith('http://') && !resolvedUrl.startsWith('https://')) {
-      final file = File(resolvedUrl);
-      if (file.existsSync()) {
-        return Image.file(
-          file,
-          width: width,
-          height: height,
-          fit: fit,
-          errorBuilder: (ctx, err, stack) =>
-              _buildFallbackNetwork(context, fallbackUrl),
-        );
-      }
+    // If local file exists (cached lookup, skipped for network/backend paths), show resized FileImage
+    if (!_isNetworkOrBackendRelativePath(resolvedUrl) &&
+        _cachedLocalFileExists(resolvedUrl)) {
+      return Image.file(
+        File(resolvedUrl),
+        width: width,
+        height: height,
+        cacheWidth: cacheW,
+        cacheHeight: cacheH,
+        fit: fit,
+        errorBuilder: (ctx, err, stack) =>
+            _buildFallbackNetwork(context, fallbackUrl, cacheW, cacheH),
+      );
     }
 
-    return _buildCachedNetwork(resolvedUrl);
+    return _buildCachedNetwork(resolvedUrl, cacheW, cacheH);
   }
 
-  Widget _buildCachedNetwork(String url) {
+  Widget _buildCachedNetwork(String url, int? cacheW, int? cacheH) {
     return CachedNetworkImage(
       imageUrl: url,
       width: width,
       height: height,
+      memCacheWidth: cacheW,
+      memCacheHeight: cacheH,
       fit: fit,
       placeholder: (context, url) =>
           placeholder ??
@@ -298,7 +351,7 @@ class SafeCoupleImage extends StatelessWidget {
           ),
       errorWidget: (context, url, error) {
         if (url != fallbackUrl) {
-          return _buildFallbackNetwork(context, fallbackUrl);
+          return _buildFallbackNetwork(context, fallbackUrl, cacheW, cacheH);
         }
         return errorWidget ??
             Container(
@@ -311,11 +364,18 @@ class SafeCoupleImage extends StatelessWidget {
     );
   }
 
-  Widget _buildFallbackNetwork(BuildContext context, String fallback) {
+  Widget _buildFallbackNetwork(
+    BuildContext context,
+    String fallback,
+    int? cacheW,
+    int? cacheH,
+  ) {
     return CachedNetworkImage(
       imageUrl: fallback,
       width: width,
       height: height,
+      memCacheWidth: cacheW,
+      memCacheHeight: cacheH,
       fit: fit,
       placeholder: (context, url) => Container(
         width: width,

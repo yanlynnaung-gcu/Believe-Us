@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
@@ -10,18 +11,33 @@ import 'package:thae_nge_lay/features/emergency/presentation/controllers/emergen
 import 'package:thae_nge_lay/features/emergency/presentation/controllers/volume_triple_press_detector.dart';
 import 'package:thae_nge_lay/features/location/services/location_service.dart';
 import 'package:thae_nge_lay/features/location_trust/presentation/controllers/location_detail_controller.dart';
-import 'package:thae_nge_lay/features/emergency/data/services/mqtt_sos_service.dart';
 
 export 'emergency_state.dart';
 
 part 'emergency_controller.g.dart';
 
+class _EmergencyLifecycleObserver with WidgetsBindingObserver {
+  final VoidCallback onResumed;
+
+  _EmergencyLifecycleObserver({required this.onResumed});
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      onResumed();
+    }
+  }
+}
+
 @Riverpod(keepAlive: true)
 class EmergencyController extends _$EmergencyController {
   StreamSubscription? _volumeSub;
   StreamSubscription? _wsAlertSub;
-  StreamSubscription? _mqttAlertSub;
+  StreamSubscription? _wsResolvedSub;
+  StreamSubscription? _wsConnectedSub;
   VolumeTriplePressDetector? _pressDetector;
+  _EmergencyLifecycleObserver? _lifecycleObserver;
+  bool _isSyncingMissedAlerts = false;
 
   @override
   EmergencyState build() {
@@ -36,20 +52,37 @@ class EmergencyController extends _$EmergencyController {
       },
     );
 
+    _lifecycleObserver = _EmergencyLifecycleObserver(
+      onResumed: () {
+        syncUnacknowledgedAlerts();
+      },
+    );
+    WidgetsBinding.instance.addObserver(_lifecycleObserver!);
+
     ref.onDispose(() {
       _volumeSub?.cancel();
       _wsAlertSub?.cancel();
-      _mqttAlertSub?.cancel();
+      _wsResolvedSub?.cancel();
+      _wsConnectedSub?.cancel();
       _pressDetector?.dispose();
+      if (_lifecycleObserver != null) {
+        WidgetsBinding.instance.removeObserver(_lifecycleObserver!);
+        _lifecycleObserver = null;
+      }
     });
 
     final auth = ref.watch(authStateProvider);
-    ref.read(mqttSosServiceProvider).initialize(
+    ref.read(webSocketSyncServiceProvider).updateCredentials(
       userId: auth?.id,
       coupleSpaceId: auth?.coupleSpaceId,
     );
 
     _initSubscriptions();
+
+    if (auth?.coupleSpaceId != null && auth!.coupleSpaceId!.isNotEmpty) {
+      Future.microtask(syncUnacknowledgedAlerts);
+    }
+
     return const EmergencyState();
   }
 
@@ -68,11 +101,49 @@ class EmergencyController extends _$EmergencyController {
       _handleIncomingEmergencyAlert(event.data);
     });
 
-    final mqtt = ref.watch(mqttSosServiceProvider);
-    _mqttAlertSub?.cancel();
-    _mqttAlertSub = mqtt.sosAlertStream.listen((alert) {
-      _handleIncomingMqttAlert(alert);
+    _wsResolvedSub?.cancel();
+    _wsResolvedSub = ws.onEvent('EMERGENCY_RESOLVED').listen((event) {
+      _handleIncomingEmergencyResolved(event.data);
     });
+
+    _wsConnectedSub?.cancel();
+    _wsConnectedSub = ws.onConnectedStream.listen((_) {
+      syncUnacknowledgedAlerts();
+    });
+  }
+
+  /// Fetches any unacknowledged emergency SOS alerts persisted while offline.
+  Future<void> syncUnacknowledgedAlerts() async {
+    if (_isSyncingMissedAlerts) return;
+    final auth = ref.read(authStateProvider);
+    final currentUserId = auth?.id;
+    final coupleSpaceId = auth?.coupleSpaceId;
+    if (currentUserId == null || coupleSpaceId == null || coupleSpaceId.isEmpty) {
+      return;
+    }
+
+    _isSyncingMissedAlerts = true;
+    try {
+      final result = await ref.read(emergencyRepositoryProvider).fetchUnacknowledgedAlerts();
+      result.fold(
+        (_) {},
+        (alerts) {
+          final partnerAlert = alerts.cast<EmergencySOSModel?>().firstWhere(
+            (a) => a != null && a.senderId != currentUserId,
+            orElse: () => null,
+          );
+          if (partnerAlert != null && state.activeAlert?.alertId != partnerAlert.alertId) {
+            state = state.copyWith(
+              activeAlert: partnerAlert,
+              isAlarmActive: true,
+            );
+            HapticFeedback.heavyImpact();
+          }
+        },
+      );
+    } finally {
+      _isSyncingMissedAlerts = false;
+    }
   }
 
   void handleVolumeUpPress() {
@@ -92,63 +163,46 @@ class EmergencyController extends _$EmergencyController {
         ? message.trim()
         : '🚨 EMERGENCY SOS: Immediate assistance required!';
 
+    final auth = ref.read(authStateProvider);
+    final coupleSpaceId = auth?.coupleSpaceId ?? '';
+    final senderName = auth?.displayName ?? 'You';
+    final nowMs = DateTime.now().millisecondsSinceEpoch;
+    final fallbackAlertId = 'sos_$nowMs';
+
     final repo = ref.read(emergencyRepositoryProvider);
     final result = await repo.sendEmergencyAlert(
       latitude: loc.lat,
       longitude: loc.lng,
       message: distressMsg,
       address: loc.address,
-      timestamp: DateTime.now().millisecondsSinceEpoch,
-    );
-
-    final auth = ref.read(authStateProvider);
-    final coupleSpaceId = auth?.coupleSpaceId ?? '';
-    final senderName = auth?.displayName ?? 'You';
-
-    // Broadcast via WebSocket to /topic/couple.{coupleSpaceId}.emergency
-    ref.read(webSocketSyncServiceProvider).sendEvent(
-      event: 'EMERGENCY_ALERT',
-      topic: '/topic/couple.$coupleSpaceId.emergency',
-      data: {
-        'alertId': 'sos_${DateTime.now().millisecondsSinceEpoch}',
-        'type': 'EMERGENCY_SOS',
-        'senderId': auth?.id ?? '',
-        'senderName': senderName,
-        'coupleSpaceId': coupleSpaceId,
-        'latitude': loc.lat,
-        'longitude': loc.lng,
-        'address': loc.address,
-        'timestamp': DateTime.now().millisecondsSinceEpoch,
-        'message': distressMsg,
-        'status': 'ACTIVE_EMERGENCY',
-      },
+      timestamp: nowMs,
     );
 
     EmergencySOSModel activeModel = EmergencySOSModel(
-      alertId: 'sos_${DateTime.now().millisecondsSinceEpoch}',
+      alertId: fallbackAlertId,
       senderId: auth?.id ?? 'me',
       senderName: senderName,
       partnerId: auth?.partnerId,
       coupleSpaceId: coupleSpaceId,
       latitude: loc.lat,
       longitude: loc.lng,
-      timestamp: DateTime.now(),
+      timestamp: DateTime.fromMillisecondsSinceEpoch(nowMs),
       message: distressMsg,
       address: loc.address,
       status: 'ACTIVE_EMERGENCY',
       isSender: true,
     );
 
-    // Mission-Critical MQTT Publish with QoS 1 (At least once delivery) for offline resilience
-    if (coupleSpaceId.isNotEmpty) {
-      ref.read(mqttSosServiceProvider).publishEmergencySOS(
-        coupleSpaceId: coupleSpaceId,
-        alert: activeModel,
-      );
-    }
-
     result.fold(
       (failure) {
+        // Fallback: dispatch via the existing authenticated WebSocket connection
+        if (coupleSpaceId.isNotEmpty) {
+          ref.read(webSocketSyncServiceProvider).sendEvent(
+            event: 'EMERGENCY_ALERT',
+            topic: '/topic/couple.$coupleSpaceId.emergency',
+            data: activeModel.toJson(),
+          );
+        }
         state = state.copyWith(
           isTriggering: false,
           isAlarmActive: true,
@@ -190,18 +244,15 @@ class EmergencyController extends _$EmergencyController {
     return (lat: lat, lng: lng, address: addr);
   }
 
-  void _handleIncomingMqttAlert(EmergencySOSAlert alert) {
-    state = state.copyWith(
-      activeAlert: alert,
-      isAlarmActive: true,
-    );
-    HapticFeedback.heavyImpact();
-  }
-
   void _handleIncomingEmergencyAlert(dynamic rawData) {
     if (rawData is Map) {
       final map = Map<String, dynamic>.from(rawData);
-      final model = EmergencySOSModel.fromJson(map, isSender: false);
+      final currentUserId = ref.read(authStateProvider)?.id;
+      final model = EmergencySOSModel.fromJson(
+        map,
+        isSender: currentUserId != null && map['senderId']?.toString() == currentUserId,
+      );
+      if (model.isSender) return;
       state = state.copyWith(
         activeAlert: model,
         isAlarmActive: true,
@@ -210,11 +261,27 @@ class EmergencyController extends _$EmergencyController {
     }
   }
 
+  void _handleIncomingEmergencyResolved(dynamic rawData) {
+    if (rawData is Map) {
+      final resolvedAlertId = rawData['alertId']?.toString();
+      if (state.activeAlert != null &&
+          (resolvedAlertId == null || state.activeAlert!.alertId == resolvedAlertId)) {
+        state = state.copyWith(
+          clearActiveAlert: true,
+          isAlarmActive: false,
+          volumePressCount: 0,
+          errorMessage: null,
+        );
+      }
+    }
+  }
+
   void dismissAlert() {
     final alert = state.activeAlert;
     if (alert != null) {
       final auth = ref.read(authStateProvider);
       final coupleSpaceId = auth?.coupleSpaceId ?? alert.coupleSpaceId;
+      ref.read(emergencyRepositoryProvider).acknowledgeAlert(alert.alertId);
       ref.read(webSocketSyncServiceProvider).sendEvent(
         event: 'EMERGENCY_RESOLVED',
         topic: '/topic/couple.$coupleSpaceId.emergency',
@@ -228,7 +295,7 @@ class EmergencyController extends _$EmergencyController {
     }
 
     state = state.copyWith(
-      activeAlert: null,
+      clearActiveAlert: true,
       isAlarmActive: false,
       volumePressCount: 0,
       errorMessage: null,

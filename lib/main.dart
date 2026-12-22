@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -38,7 +39,7 @@ void main() async {
   );
 }
 
-class ThaeThaeApp extends ConsumerWidget {
+class ThaeThaeApp extends HookConsumerWidget {
   const ThaeThaeApp({super.key});
 
   @override
@@ -46,12 +47,15 @@ class ThaeThaeApp extends ConsumerWidget {
     ref.watch(singleDeviceSecurityListenerProvider);
     final router = ref.watch(appRouterProvider);
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final pendingRoute = NotificationManager.instance.consumePendingRoute();
-      if (pendingRoute != null) {
-        NotificationManager.instance.navigateToRoute(pendingRoute);
-      }
-    });
+    useEffect(() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final pendingRoute = NotificationManager.instance.consumePendingRoute();
+        if (pendingRoute != null) {
+          NotificationManager.instance.navigateToRoute(pendingRoute);
+        }
+      });
+      return null;
+    }, const []);
 
     return MaterialApp.router(
       title: 'Thae Thae',

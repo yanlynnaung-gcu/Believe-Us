@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -47,6 +48,15 @@ class NotificationManager {
   }
 
   bool _isInitialized = false;
+  StreamSubscription<RemoteMessage>? _onMessageSub;
+  StreamSubscription<RemoteMessage>? _onMessageOpenedAppSub;
+
+  void dispose() {
+    _onMessageSub?.cancel();
+    _onMessageSub = null;
+    _onMessageOpenedAppSub?.cancel();
+    _onMessageOpenedAppSub = null;
+  }
 
   bool get _isTestEnvironment {
     try {
@@ -151,10 +161,14 @@ class NotificationManager {
       }
 
       // Foreground message listener: show native heads-up banner
-      FirebaseMessaging.onMessage.listen(showHeadsUpBannerFromRemoteMessage);
+      _onMessageSub?.cancel();
+      _onMessageSub =
+          FirebaseMessaging.onMessage.listen(showHeadsUpBannerFromRemoteMessage);
 
       // Notification tapped when app is in background
-      FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteMessageTap);
+      _onMessageOpenedAppSub?.cancel();
+      _onMessageOpenedAppSub =
+          FirebaseMessaging.onMessageOpenedApp.listen(_handleRemoteMessageTap);
 
       // Check initial message if app opened from terminated state via FCM
       final initialMessage = await messaging.getInitialMessage();

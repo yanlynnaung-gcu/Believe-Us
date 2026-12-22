@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -33,11 +32,31 @@ class ChatScreen extends HookConsumerWidget {
     final textController = useTextEditingController();
     final scrollController = useScrollController();
     final isRecording = useState(false);
-    final recordSeconds = useState(0);
-    final recordTimerRef = useRef<Timer?>(null);
+
+    Future<void> stopAndSendVoice() async {
+      final recorder = ref.read(audioRecorderServiceProvider);
+      final result = await recorder.stopRecording();
+
+      if (context.mounted) {
+        isRecording.value = false;
+      }
+
+      if (result != null) {
+        await ref.read(chatMessagesProvider.notifier).sendVoiceMessage(
+              audioPath: result.path,
+              durationSeconds: result.durationSeconds,
+              waveforms: result.waveforms,
+            );
+      }
+    }
 
     useEffect(() {
-      return () => recordTimerRef.value?.cancel();
+      return () {
+        final recorder = ref.read(audioRecorderServiceProvider);
+        if (recorder.isRecording) {
+          recorder.cancelRecording();
+        }
+      };
     }, const []);
 
     Future<void> onSendText() async {
@@ -50,7 +69,13 @@ class ChatScreen extends HookConsumerWidget {
 
     Future<void> startVoiceRecording() async {
       final recorder = ref.read(audioRecorderServiceProvider);
-      final started = await recorder.startRecording();
+      final started = await recorder.startRecording(
+        onMaxDurationReached: () {
+          if (context.mounted) {
+            stopAndSendVoice();
+          }
+        },
+      );
       if (!started) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
@@ -65,39 +90,18 @@ class ChatScreen extends HookConsumerWidget {
         return;
       }
 
-      isRecording.value = true;
-      recordSeconds.value = 0;
-
-      recordTimerRef.value?.cancel();
-      recordTimerRef.value = Timer.periodic(const Duration(seconds: 1), (_) {
-        recordSeconds.value++;
-      });
-    }
-
-    Future<void> stopAndSendVoice() async {
-      recordTimerRef.value?.cancel();
-      final recorder = ref.read(audioRecorderServiceProvider);
-      final result = await recorder.stopRecording();
-
-      isRecording.value = false;
-      recordSeconds.value = 0;
-
-      if (result != null) {
-        await ref.read(chatMessagesProvider.notifier).sendVoiceMessage(
-              audioPath: result.path,
-              durationSeconds: result.durationSeconds,
-              waveforms: result.waveforms,
-            );
+      if (context.mounted) {
+        isRecording.value = true;
       }
     }
 
     Future<void> cancelVoiceRecording() async {
-      recordTimerRef.value?.cancel();
       final recorder = ref.read(audioRecorderServiceProvider);
       await recorder.cancelRecording();
 
-      isRecording.value = false;
-      recordSeconds.value = 0;
+      if (context.mounted) {
+        isRecording.value = false;
+      }
     }
 
     final user = ref.watch(authStateProvider);
@@ -126,17 +130,23 @@ class ChatScreen extends HookConsumerWidget {
                 fit: StackFit.expand,
                 children: [
                   Opacity(
-                    opacity: 0.12,
+                    opacity: 0.10,
                     child: SafeCoupleImage(
                       imagePath: media.coverPhotoPath,
                       fit: BoxFit.cover,
                       fallbackUrl: kDefaultFallbackImageUrl,
                     ),
                   ),
-                  BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: const DecoratedBox(
-                      decoration: BoxDecoration(color: Colors.transparent),
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          BelieveColors.background.withValues(alpha: 0.72),
+                          BelieveColors.background.withValues(alpha: 0.88),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -167,7 +177,6 @@ class ChatScreen extends HookConsumerWidget {
                 WdChatInputBar(
                   textController: textController,
                   isRecording: isRecording.value,
-                  recordSeconds: recordSeconds.value,
                   onSendText: onSendText,
                   onStartVoiceRecording: startVoiceRecording,
                   onStopAndSendVoice: stopAndSendVoice,

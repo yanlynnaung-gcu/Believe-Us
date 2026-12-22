@@ -12,26 +12,26 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   final Dio _dio;
   final LocalStorageService _storage;
   final GoogleSignIn _googleSignIn;
-  final AuthProfileRemoteService _profileService;
-  final AuthOtpRemoteService _otpService;
+  late final AuthProfileRemoteService _profileService;
+  late final AuthOtpRemoteService _otpService;
 
   AuthRemoteDataSourceImpl({
-    Dio? dio,
+    required Dio dio,
     LocalStorageService? storage,
     GoogleSignIn? googleSignIn,
-  })  : _dio = dio ?? Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
+  })  : _dio = dio,
         _storage = storage ?? LocalStorageService(),
         _googleSignIn = googleSignIn ??
             GoogleSignIn(
               scopes: ['email', 'profile'],
-            ),
-        _profileService = AuthProfileRemoteService(
-          dio ?? Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
-        ),
-        _otpService = AuthOtpRemoteService(
-          dio ?? Dio(BaseOptions(baseUrl: ApiEndpoints.baseUrl)),
-          storage ?? LocalStorageService(),
-        );
+            ) {
+    _profileService = AuthProfileRemoteService(_dio);
+    _otpService = AuthOtpRemoteService(
+      _dio,
+      _storage,
+      onApprovalRequired: _pollLoginTicketApproval,
+    );
+  }
 
   @override
   Future<Map<String, dynamic>> sendEmailOtp(String email) async {

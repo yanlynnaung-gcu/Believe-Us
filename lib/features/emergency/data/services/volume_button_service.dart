@@ -16,6 +16,7 @@ class VolumeButtonService {
       EventChannel('com.example.thae_nge_lay/volume_button');
 
   final StreamController<VolumeButtonEvent>? _testController;
+  StreamSubscription? _testSubscription;
   StreamSubscription? _platformSubscription;
   final StreamController<VolumeButtonEvent> _controller =
       StreamController<VolumeButtonEvent>.broadcast();
@@ -23,7 +24,7 @@ class VolumeButtonService {
   VolumeButtonService({StreamController<VolumeButtonEvent>? testController})
       : _testController = testController {
     if (_testController != null) {
-      _testController.stream.listen(_controller.add);
+      _testSubscription = _testController.stream.listen(_controller.add);
     } else {
       _initPlatformListener();
     }
@@ -56,6 +57,7 @@ class VolumeButtonService {
   }
 
   void dispose() {
+    _testSubscription?.cancel();
     _platformSubscription?.cancel();
     _controller.close();
   }

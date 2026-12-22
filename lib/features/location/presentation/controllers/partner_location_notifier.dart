@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/features/location/domain/partner_location_status.dart';
@@ -7,9 +8,11 @@ import 'package:thae_nge_lay/features/location/services/location_service.dart';
 part 'partner_location_notifier.g.dart';
 
 @Riverpod(keepAlive: true)
-class PartnerLocationNotifier extends _$PartnerLocationNotifier {
+class PartnerLocationNotifier extends _$PartnerLocationNotifier
+    with WidgetsBindingObserver {
   Timer? _pollingTimer;
   StreamSubscription? _wsSub;
+  bool _observerAttached = false;
 
   double _partnerLat = 16.8295;
   double _partnerLon = 96.1305;
@@ -18,13 +21,39 @@ class PartnerLocationNotifier extends _$PartnerLocationNotifier {
   String _placeName = 'Kamayut, Yangon';
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.detached) {
+      _pollingTimer?.cancel();
+      _pollingTimer = null;
+    } else if (state == AppLifecycleState.resumed) {
+      _startPeriodicUpdates();
+      refreshPartnerStatus();
+    }
+  }
+
+  @override
   PartnerLocationStatus build() {
     _pollingTimer?.cancel();
     _wsSub?.cancel();
 
+    if (!_observerAttached) {
+      try {
+        WidgetsBinding.instance.addObserver(this);
+        _observerAttached = true;
+      } catch (_) {}
+    }
+
     ref.onDispose(() {
       _pollingTimer?.cancel();
       _wsSub?.cancel();
+      if (_observerAttached) {
+        try {
+          WidgetsBinding.instance.removeObserver(this);
+        } catch (_) {}
+        _observerAttached = false;
+      }
     });
 
     final ws = ref.watch(webSocketSyncServiceProvider);

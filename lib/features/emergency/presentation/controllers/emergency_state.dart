@@ -23,6 +23,7 @@ class EmergencyState {
     bool? isTriggering,
     int? volumePressCount,
     EmergencySOSModel? activeAlert,
+    bool clearActiveAlert = false,
     String? errorMessage,
     bool? isAlarmActive,
   }) {
@@ -30,7 +31,7 @@ class EmergencyState {
       isListening: isListening ?? this.isListening,
       isTriggering: isTriggering ?? this.isTriggering,
       volumePressCount: volumePressCount ?? this.volumePressCount,
-      activeAlert: activeAlert ?? this.activeAlert,
+      activeAlert: clearActiveAlert ? null : (activeAlert ?? this.activeAlert),
       errorMessage: errorMessage,
       isAlarmActive: isAlarmActive ?? this.isAlarmActive,
     );

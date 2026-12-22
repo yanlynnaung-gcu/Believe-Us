@@ -8,6 +8,7 @@ import 'package:thae_nge_lay/core/utils/image_provider_helper.dart';
 import 'package:thae_nge_lay/features/anniversary/presentation/controllers/anniversary_notifier.dart';
 import 'package:thae_nge_lay/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
+import 'package:thae_nge_lay/features/location/presentation/utils/romantic_marker_generator.dart';
 import 'package:thae_nge_lay/features/pairing/data/repositories/pairing_repository_impl.dart';
 import 'package:thae_nge_lay/features/pairing/domain/models/couple_summary.dart';
 
@@ -155,6 +156,7 @@ class CoupleMediaController extends _$CoupleMediaController {
         }
         if (avatarUrl != null && avatarUrl.isNotEmpty) {
           await storage.setPartnerAvatarPath(avatarUrl);
+          RomanticMarkerGenerator.clearCache();
         }
         if (birthday != null) {
           await storage.setPartnerBirthday(birthday);
@@ -173,6 +175,7 @@ class CoupleMediaController extends _$CoupleMediaController {
         final avatarUrl =
             data['avatarUrl']?.toString() ?? data['photoUrl']?.toString();
         if (avatarUrl != null && avatarUrl.isNotEmpty) {
+          RomanticMarkerGenerator.clearCache();
           state = state.copyWith(userAvatarPath: avatarUrl);
           await ref
               .read(authStateProvider.notifier)
@@ -311,6 +314,7 @@ class CoupleMediaController extends _$CoupleMediaController {
   }
 
   Future<void> updateUserAvatar(String path) async {
+    RomanticMarkerGenerator.clearCache();
     state = state.copyWith(userAvatarPath: path);
 
     final user = ref.read(authStateProvider);
@@ -325,6 +329,7 @@ class CoupleMediaController extends _$CoupleMediaController {
           (err) =>
               debugPrint('[CoupleMediaController] Avatar upload failed: $err'),
           (uploadedUrl) async {
+            RomanticMarkerGenerator.clearCache();
             state = state.copyWith(userAvatarPath: uploadedUrl);
             await ref
                 .read(authStateProvider.notifier)

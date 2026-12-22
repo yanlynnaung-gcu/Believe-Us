@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
@@ -6,7 +7,9 @@ import 'package:thae_nge_lay/features/location/presentation/utils/image_resolver
 import 'package:thae_nge_lay/features/location/presentation/utils/marker_canvas_helpers.dart';
 
 class RomanticMarkerGenerator {
-  static final Map<String, BitmapDescriptor> _markerCache = {};
+  static const int maxCacheEntries = 30;
+  static final LinkedHashMap<String, BitmapDescriptor> _markerCache =
+      LinkedHashMap<String, BitmapDescriptor>();
 
   static Future<ui.Image?> resolveImage(
     ImageProvider provider, {
@@ -22,8 +25,13 @@ class RomanticMarkerGenerator {
     ImageProvider? avatarProvider,
     String? cacheKey,
   }) async {
-    if (cacheKey != null && _markerCache.containsKey(cacheKey)) {
-      return _markerCache[cacheKey]!;
+    if (cacheKey != null) {
+      final cached = _markerCache.remove(cacheKey);
+      if (cached != null) {
+        // Move to most-recently-used position
+        _markerCache[cacheKey] = cached;
+        return cached;
+      }
     }
 
     ui.Image? avatarImage;
@@ -221,16 +229,25 @@ class RomanticMarkerGenerator {
     canvas.drawCircle(const Offset(centerX, height - 8), 5.0, anchorBorderPaint);
 
     final picture = recorder.endRecording();
-    final img = await picture.toImage(width.toInt(), height.toInt());
-    final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
-
-    final descriptor = BitmapDescriptor.bytes(
-      byteData!.buffer.asUint8List(),
-      width: 80,
-      height: 92,
-    );
+    ui.Image? img;
+    final BitmapDescriptor descriptor;
+    try {
+      img = await picture.toImage(width.toInt(), height.toInt());
+      final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+      descriptor = BitmapDescriptor.bytes(
+        byteData!.buffer.asUint8List(),
+        width: 80,
+        height: 92,
+      );
+    } finally {
+      img?.dispose();
+      picture.dispose();
+    }
 
     if (cacheKey != null) {
+      if (_markerCache.length >= maxCacheEntries) {
+        _markerCache.remove(_markerCache.keys.first);
+      }
       _markerCache[cacheKey] = descriptor;
     }
     return descriptor;

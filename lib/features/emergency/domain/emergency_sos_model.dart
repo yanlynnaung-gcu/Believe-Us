@@ -75,5 +75,5 @@ class EmergencySOSModel {
   }
 }
 
-/// Type alias for hybrid real-time MQTT payload
+/// Type alias for real-time WebSocket emergency SOS payload
 typedef EmergencySOSAlert = EmergencySOSModel;

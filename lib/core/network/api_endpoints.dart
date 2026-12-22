@@ -1,11 +1,8 @@
 class ApiEndpoints {
   static const String defaultProductionUrl =
-      'https://believe-us-production.up.railway.app';
+      'https://believe-us-backend-hkcb.onrender.com';
 
-  /// Local Testing IP (Fallback when explicitly targeted)
-  static const String defaultLanIp = '192.168.1.6';
   static const int defaultPort = 8080;
-  static const int defaultMqttPort = 1883;
 
   /// Resolves the host for API & WebSocket:
   static String get host {
@@ -13,7 +10,7 @@ class ApiEndpoints {
     if (customHost.isNotEmpty) {
       return customHost;
     }
-    return defaultLanIp;
+    return Uri.parse(baseUrl).host;
   }
 
   static int get port {
@@ -22,22 +19,6 @@ class ApiEndpoints {
       return int.tryParse(customPort) ?? defaultPort;
     }
     return defaultPort;
-  }
-
-  static int get mqttPort {
-    const customMqttPort = String.fromEnvironment('MQTT_PORT');
-    if (customMqttPort.isNotEmpty) {
-      return int.tryParse(customMqttPort) ?? defaultMqttPort;
-    }
-    return defaultMqttPort;
-  }
-
-  static String get mqttBrokerHost {
-    const customMqttHost = String.fromEnvironment('MQTT_HOST');
-    if (customMqttHost.isNotEmpty) {
-      return customMqttHost;
-    }
-    return host;
   }
 
   static String get baseUrl {
@@ -85,6 +66,10 @@ class ApiEndpoints {
   static const String nudgePath = '/api/v1/location/nudge';
   static const String latestLocationPath = '/api/v1/location/latest';
   static const String emergencyPath = '/api/v1/couple/emergency';
+  static const String emergencyUnacknowledgedPath =
+      '/api/v1/couple/emergency/unacknowledged';
+  static String emergencyAcknowledgePath(String alertId) =>
+      '/api/v1/couple/emergency/$alertId/acknowledge';
 
   // 1-to-1 Couple Pairing endpoints
   static const String pairingCodePath = '/api/v1/pairing/code';

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -13,14 +14,14 @@ import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_qr_image_b
 /// Tab 1: Show My QR Code with Letter-Spaced Code, 6-Digit Blocks, and Timer
 class WdQrDisplay extends StatelessWidget {
   final PairingUIState pairingState;
-  final int remainingSeconds;
+  final ValueListenable<int> remainingSecondsListenable;
   final VoidCallback onRetryLoadCode;
   final VoidCallback onGenerateNewCode;
 
   const WdQrDisplay({
     super.key,
     required this.pairingState,
-    required this.remainingSeconds,
+    required this.remainingSecondsListenable,
     required this.onRetryLoadCode,
     required this.onGenerateNewCode,
   });
@@ -77,10 +78,13 @@ class WdQrDisplay extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 8.h),
-                  WdCodeDigitBlocks(
-                    myCode: myCode,
-                    isGeneratingCode: pairingState.isGeneratingCode,
-                    remainingSeconds: remainingSeconds,
+                  ValueListenableBuilder<int>(
+                    valueListenable: remainingSecondsListenable,
+                    builder: (_, remaining, __) => WdCodeDigitBlocks(
+                      myCode: myCode,
+                      isGeneratingCode: pairingState.isGeneratingCode,
+                      remainingSeconds: remaining,
+                    ),
                   ),
                   SizedBox(height: 16.h),
 

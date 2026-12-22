@@ -28,7 +28,7 @@ class PairingScreen extends HookConsumerWidget {
       [vsync],
     );
     final codeController = useTextEditingController();
-    final remainingSeconds = useState(1800);
+    final remainingSeconds = useValueNotifier(1800);
 
     useEffect(() => tabController.dispose, [tabController]);
 
@@ -175,7 +175,7 @@ class PairingScreen extends HookConsumerWidget {
                       // TAB 1: Show My QR
                       WdQrDisplay(
                         pairingState: pairingState,
-                        remainingSeconds: remainingSeconds.value,
+                        remainingSecondsListenable: remainingSeconds,
                         onRetryLoadCode: () => ref
                             .read(pairingControllerProvider.notifier)
                             .retryLoadCode(),

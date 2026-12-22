@@ -6,8 +6,13 @@ import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
 class AuthOtpRemoteService {
   final Dio _dio;
   final LocalStorageService _storage;
+  final Future<UserProfile> Function(String ticketId)? _onApprovalRequired;
 
-  AuthOtpRemoteService(this._dio, this._storage);
+  AuthOtpRemoteService(
+    this._dio,
+    this._storage, {
+    Future<UserProfile> Function(String ticketId)? onApprovalRequired,
+  }) : _onApprovalRequired = onApprovalRequired;
 
   Future<Map<String, dynamic>> sendEmailOtp(String email) async {
     final response = await _dio.post(
@@ -29,10 +34,22 @@ class AuthOtpRemoteService {
       data: {
         'email': email.trim().toLowerCase(),
         'otp': otp.trim(),
+        'deviceId': _storage.getDeviceId(),
+        'deviceName': _storage.getDeviceName(),
       },
     );
 
     final data = response.data as Map<String, dynamic>;
+
+    if (data['requiresApproval'] == true &&
+        data['loginTicketId'] != null &&
+        _onApprovalRequired != null) {
+      final approvedUser = await _onApprovalRequired(
+        data['loginTicketId'] as String,
+      );
+      return (user: approvedUser, isNewUser: false);
+    }
+
     final token = data['token'] as String?;
     if (token != null) {
       await _storage.setAuthToken(token);

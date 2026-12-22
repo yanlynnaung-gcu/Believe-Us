@@ -21,7 +21,7 @@ class ChatAudioUploadService {
           : audioPath,
     );
 
-    if (localFile.existsSync()) {
+    if (await localFile.exists()) {
       try {
         final fileName = localFile.path.split(Platform.pathSeparator).last;
         final formData = FormData.fromMap({
@@ -46,6 +46,12 @@ class ChatAudioUploadService {
             debugPrint(
               '[Chat Voice Upload] Audio uploaded to backend: $resolvedRemotePath',
             );
+            // Clean up temporary recording file after confirmed upload
+            try {
+              if (await localFile.exists()) {
+                await localFile.delete();
+              }
+            } catch (_) {}
           }
         }
       } catch (uploadErr) {

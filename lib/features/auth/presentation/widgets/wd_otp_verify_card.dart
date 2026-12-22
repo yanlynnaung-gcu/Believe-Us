@@ -1,3 +1,4 @@
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,7 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
 import 'package:thae_nge_lay/core/theme/glassmorphic_card.dart';
 
-class WdOtpVerifyCard extends StatelessWidget {
+class WdOtpVerifyCard extends HookWidget {
   final List<TextEditingController> controllers;
   final List<FocusNode> focusNodes;
   final bool isLoading;
@@ -24,6 +25,18 @@ class WdOtpVerifyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final keyboardFocusNodes = useMemoized(
+      () => List.generate(6, (_) => FocusNode(skipTraversal: true)),
+    );
+
+    useEffect(() {
+      return () {
+        for (final node in keyboardFocusNodes) {
+          node.dispose();
+        }
+      };
+    }, const []);
+
     return GlassmorphicCard(
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 26.h),
       child: Column(
@@ -35,7 +48,7 @@ class WdOtpVerifyCard extends StatelessWidget {
                 width: 44.w,
                 height: 54.h,
                 child: KeyboardListener(
-                  focusNode: FocusNode(),
+                  focusNode: keyboardFocusNodes[index],
                   onKeyEvent: (event) {
                     if (event is KeyDownEvent &&
                         event.logicalKey == LogicalKeyboardKey.backspace &&

@@ -1,19 +1,55 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/core/network/websocket_event.dart';
 import 'package:thae_nge_lay/core/network/websocket_reconnect_tracker.dart';
+import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 
 export 'websocket_event.dart';
 
 part 'websocket_sync_service.g.dart';
 
-class WebSocketSyncService {
+class WebSocketSyncService with WidgetsBindingObserver {
   static const bool _kVerboseWsLogs =
       bool.fromEnvironment('VERBOSE_WS_LOGS', defaultValue: false);
+
+  final String? Function()? _tokenProvider;
+  bool _observerAttached = false;
+  bool _isBackgrounded = false;
+
+  WebSocketSyncService({String? Function()? tokenProvider})
+      : _tokenProvider = tokenProvider {
+    try {
+      WidgetsBinding.instance.addObserver(this);
+      _observerAttached = true;
+    } catch (_) {}
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _isBackgrounded = true;
+      _pingTimer?.cancel();
+      _pingTimer = null;
+      _reconnectTimer?.cancel();
+      _reconnectTimer = null;
+    } else if (state == AppLifecycleState.resumed) {
+      _isBackgrounded = false;
+      if (_currentUserId != null) {
+        if (_channel != null && isConnected) {
+          _startPing();
+          _subscribe();
+        } else if (!_isConnecting) {
+          connect();
+        }
+      }
+    }
+  }
 
   WebSocketChannel? _channel;
   StreamSubscription? _subscription;
@@ -28,16 +64,21 @@ class WebSocketSyncService {
 
   final StreamController<WebSocketEvent> _eventController =
       StreamController<WebSocketEvent>.broadcast();
+  final StreamController<void> _connectedController =
+      StreamController<void>.broadcast();
 
   Stream<WebSocketEvent> get eventStream => _eventController.stream;
+  Stream<void> get onConnectedStream => _connectedController.stream;
 
   bool get isConnected => _channel != null && !_isConnecting;
+  String? get currentUserId => _currentUserId;
+  String? get currentCoupleSpaceId => _currentCoupleSpaceId;
 
   Stream<WebSocketEvent> onEvent(String eventType) {
     return _eventController.stream.where((e) => e.event == eventType);
   }
 
-  /// Simulation hook for testing incoming WebSocket/STOMP events
+  /// Simulation hook for testing incoming WebSocket events
   @visibleForTesting
   void simulateIncomingEvent(WebSocketEvent event) {
     _eventController.add(event);
@@ -57,14 +98,14 @@ class WebSocketSyncService {
     required Map<String, dynamic> data,
     String? topic,
   }) {
-    if (_channel != null) {
+    if (_channel != null && _currentCoupleSpaceId != null && _currentCoupleSpaceId!.isNotEmpty) {
       try {
         final payload = jsonEncode({
           'action': 'EVENT',
           'event': event,
-          'coupleSpaceId': _currentCoupleSpaceId ?? '',
+          'coupleSpaceId': _currentCoupleSpaceId!,
           'senderId': _currentUserId ?? '',
-          'topic': topic ?? '/topic/couple.${_currentCoupleSpaceId ?? ""}.status',
+          'topic': topic ?? '/topic/couple.${_currentCoupleSpaceId!}.status',
           'data': data,
         });
         _channel!.sink.add(payload);
@@ -84,28 +125,60 @@ class WebSocketSyncService {
     _currentUserId = userId;
     _currentCoupleSpaceId = coupleSpaceId;
 
+    if (userId == null) {
+      _reconnectTimer?.cancel();
+      _isConnecting = false;
+      _cleanup();
+      return;
+    }
+
     if (changed) {
       if (_channel != null && isConnected) {
         _subscribe();
-      } else if (userId != null) {
+      } else {
         connect();
       }
+    } else if (_channel == null && !_isConnecting) {
+      connect();
     }
+  }
+
+  Uri _buildAuthenticatedWsUri() {
+    final baseUri = Uri.parse(ApiEndpoints.wsUrl);
+    final token = _tokenProvider?.call();
+    if (token == null || token.isEmpty) {
+      return baseUri;
+    }
+    final queryParams = Map<String, String>.from(baseUri.queryParameters);
+    queryParams['token'] = token;
+    return baseUri.replace(queryParameters: queryParams);
   }
 
   void connect() {
     if (_isConnecting || _channel != null) return;
+    final token = _tokenProvider?.call();
+    if (_tokenProvider != null && (token == null || token.isEmpty)) {
+      if (kDebugMode && _kVerboseWsLogs) {
+        debugPrint('[WebSocket] Skipping connect: no JWT token available.');
+      }
+      return;
+    }
+
     _isConnecting = true;
 
     try {
-      final uri = Uri.parse(ApiEndpoints.wsUrl);
+      final uri = _buildAuthenticatedWsUri();
       if (kDebugMode && _kVerboseWsLogs) {
-        debugPrint('[WebSocket] Connecting to $uri (Attempt ${_tracker.attempts}) ...');
+        debugPrint('[WebSocket] Connecting to ${uri.replace(queryParameters: {})} (Attempt ${_tracker.attempts}) ...');
       }
 
-      _channel = WebSocketChannel.connect(uri);
+      final channel = WebSocketChannel.connect(uri);
+      _channel = channel;
 
-      _channel?.ready.then((_) {
+      channel.ready.then((_) {
+        if (!identical(channel, _channel) || _connectedController.isClosed) {
+          return;
+        }
         _isConnecting = false;
         _tracker.reset();
         if (kDebugMode && _kVerboseWsLogs) {
@@ -113,26 +186,31 @@ class WebSocketSyncService {
         }
         _subscribe();
         _startPing();
+        _connectedController.add(null);
       }).catchError((error) {
+        if (!identical(channel, _channel)) return;
         if (kDebugMode && _kVerboseWsLogs) {
           debugPrint('[WebSocket] Handshake Error: $error');
         }
         _scheduleExponentialReconnect();
       });
 
-      _subscription = _channel!.stream.listen(
+      _subscription = channel.stream.listen(
         (data) {
+          if (!identical(channel, _channel)) return;
           _isConnecting = false;
           _tracker.reset();
           _handleMessage(data);
         },
         onError: (error) {
+          if (!identical(channel, _channel)) return;
           if (kDebugMode && _kVerboseWsLogs) {
             debugPrint('[WebSocket] Connection Error: $error');
           }
           _scheduleExponentialReconnect();
         },
         onDone: () {
+          if (!identical(channel, _channel)) return;
           if (kDebugMode && _kVerboseWsLogs) {
             debugPrint('[WebSocket] Connection closed by server.');
           }
@@ -198,14 +276,16 @@ class WebSocketSyncService {
           ? json['data'] as Map<String, dynamic>
           : json;
 
-      _eventController.add(
-        WebSocketEvent(
-          event: event,
-          data: eventData,
-          topic: topic,
-          coupleSpaceId: spaceId,
-        ),
-      );
+      if (!_eventController.isClosed) {
+        _eventController.add(
+          WebSocketEvent(
+            event: event,
+            data: eventData,
+            topic: topic,
+            coupleSpaceId: spaceId,
+          ),
+        );
+      }
     } catch (e) {
       if (kDebugMode && _kVerboseWsLogs) {
         debugPrint('[WebSocket] Parse error: $e');
@@ -217,7 +297,7 @@ class WebSocketSyncService {
     _isConnecting = false;
     _cleanup();
 
-    if (_currentUserId == null) return;
+    if (_currentUserId == null || _isBackgrounded) return;
     if (_reconnectTimer != null && _reconnectTimer!.isActive) {
       return;
     }
@@ -241,15 +321,23 @@ class WebSocketSyncService {
   }
 
   void dispose() {
+    if (_observerAttached) {
+      try {
+        WidgetsBinding.instance.removeObserver(this);
+      } catch (_) {}
+      _observerAttached = false;
+    }
     _reconnectTimer?.cancel();
     _cleanup();
     _eventController.close();
+    _connectedController.close();
   }
 }
 
 @Riverpod(keepAlive: true)
 WebSocketSyncService webSocketSyncService(Ref ref) {
-  final service = WebSocketSyncService();
+  final storage = ref.watch(localStorageServiceProvider);
+  final service = WebSocketSyncService(tokenProvider: () => storage.authToken);
   ref.onDispose(() => service.dispose());
   return service;
 }

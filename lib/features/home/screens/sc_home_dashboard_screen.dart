@@ -18,7 +18,6 @@ import 'package:thae_nge_lay/features/home/widgets/wd_interlocking_dual_avatars.
 import 'package:thae_nge_lay/features/home/widgets/wd_live_partner_trust_pill.dart';
 import 'package:thae_nge_lay/features/home/widgets/wd_partner_birthday_glass_card.dart';
 import 'package:thae_nge_lay/features/home/widgets/wd_quick_actions_row.dart';
-import 'package:thae_nge_lay/features/location_trust/presentation/screens/sc_partner_location_detail_screen.dart';
 
 class HomeDashboardScreen extends HookConsumerWidget {
   const HomeDashboardScreen({super.key});
@@ -58,7 +57,7 @@ class HomeDashboardScreen extends HookConsumerWidget {
                 hasBottomNavBar: true,
                 bottomNavHeight: bottomNavHeight,
               ),
-              const PartnerLocationDetailScreen(),
+              const SizedBox.shrink(),
               WdGiftShopPreview(
                 onOpenGiftingSheet: () => GiftSelectionSheet.show(context),
               ),
