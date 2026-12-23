@@ -12,7 +12,7 @@ class WdProfileHeader extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Let Your Partner Recognize You ✨',
+          'Let Your Partner Recognize You',
           style: GoogleFonts.playfairDisplay(
             fontSize: 24.sp,
             fontWeight: FontWeight.w800,

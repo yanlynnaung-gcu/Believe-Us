@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/widgets/app_error_dialog.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_otp_resend_section.dart';
@@ -105,12 +106,10 @@ class OtpVerifyScreen extends HookConsumerWidget {
           }
         } else {
           final err = ref.read(authControllerProvider).errorMessage;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(err ?? 'Verification failed. Please check the code.'),
-              backgroundColor: BelieveColors.error,
-              behavior: SnackBarBehavior.floating,
-            ),
+          AppErrorDialog.show(
+            context,
+            err ?? 'Verification failed. Please check the code.',
+            onRetry: onVerify,
           );
         }
       }
@@ -165,12 +164,10 @@ class OtpVerifyScreen extends HookConsumerWidget {
           );
         } else {
           final err = ref.read(authControllerProvider).errorMessage;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(err ?? 'Failed to resend code. Please try again.'),
-              backgroundColor: BelieveColors.error,
-              behavior: SnackBarBehavior.floating,
-            ),
+          AppErrorDialog.show(
+            context,
+            err ?? 'Failed to resend code. Please try again.',
+            onRetry: onResendOtp,
           );
         }
       }

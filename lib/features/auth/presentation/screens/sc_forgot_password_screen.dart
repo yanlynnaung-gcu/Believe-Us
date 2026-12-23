@@ -8,6 +8,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/widgets/app_error_dialog.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_forgot_password_email_step.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_forgot_password_footer.dart';
@@ -102,10 +103,10 @@ class ForgotPasswordScreen extends HookConsumerWidget {
           _showFeedback(context, 'A 6-digit code has been sent to $email');
         } else {
           final err = ref.read(authControllerProvider).errorMessage;
-          _showFeedback(
+          AppErrorDialog.show(
             context,
             err ?? 'Failed to send OTP code. Please try again.',
-            isError: true,
+            onRetry: onRequestOtp,
           );
         }
       }
@@ -123,10 +124,10 @@ class ForgotPasswordScreen extends HookConsumerWidget {
           _showFeedback(context, 'A fresh 6-digit code has been sent to $email');
         } else {
           final err = ref.read(authControllerProvider).errorMessage;
-          _showFeedback(
+          AppErrorDialog.show(
             context,
             err ?? 'Failed to resend code. Please try again.',
-            isError: true,
+            onRetry: onResendOtp,
           );
         }
       }
@@ -179,10 +180,10 @@ class ForgotPasswordScreen extends HookConsumerWidget {
           context.goNamed(AppRouteNames.login);
         } else {
           final err = ref.read(authControllerProvider).errorMessage;
-          _showFeedback(
+          AppErrorDialog.show(
             context,
             err ?? 'Failed to reset password. Please check your code.',
-            isError: true,
+            onRetry: onResetPassword,
           );
         }
       }

@@ -8,13 +8,16 @@ Future<bool?> showSignOutDialog(BuildContext context) {
   return showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      title: Text(
-        'Sign Out?',
-        style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.w700),
+      title: Center(
+        child: Text(
+          'Sign Out?',
+          style: GoogleFonts.playfairDisplay(fontWeight: FontWeight.w700),
+        ),
       ),
       content: Text(
         'Are you sure you want to sign out from your sacred couple space?',
         style: GoogleFonts.plusJakartaSans(fontSize: 13.sp),
+        // textAlign: Align(alignment: AlignmentGeometry.center),
       ),
       actions: [
         TextButton(

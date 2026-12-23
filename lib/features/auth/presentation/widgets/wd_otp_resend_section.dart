@@ -49,7 +49,7 @@ class WdOtpResendSection extends StatelessWidget {
             icon: const Icon(LucideIcons.refreshCw,
                 size: 16, color: BelieveColors.primary),
             label: Text(
-              'Resend 6-Digit Code 💌',
+              'Resend 6-Digit Code',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 14.sp,
                 fontWeight: FontWeight.w700,

@@ -67,23 +67,23 @@ class WdPushTestHub extends StatelessWidget {
               runSpacing: 8.h,
               children: [
                 _TestPushChip(
-                  label: '💬 Text Push',
+                  label: 'Text Push',
                   onTap: () => onTriggerTestPush(NotificationType.textMessage),
                 ),
                 _TestPushChip(
-                  label: '🎙️ Voice Push',
+                  label: 'Voice Push',
                   onTap: () => onTriggerTestPush(NotificationType.voiceMessage),
                 ),
                 _TestPushChip(
-                  label: '🎁 KPay/Wave Gift',
+                  label: 'KPay/Wave Gift',
                   onTap: () => onTriggerTestPush(NotificationType.giftReceived),
                 ),
                 _TestPushChip(
-                  label: '📍 Location Check-In',
+                  label: 'Location Check-In',
                   onTap: () => onTriggerTestPush(NotificationType.locationArrival),
                 ),
                 _TestPushChip(
-                  label: '💍 Anniversary Alert',
+                  label: 'Anniversary Alert',
                   onTap: () => onTriggerTestPush(NotificationType.anniversaryReminder),
                 ),
               ],

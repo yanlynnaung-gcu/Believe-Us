@@ -77,7 +77,7 @@ class WdContactHeroBanner extends StatelessWidget {
                 SizedBox(width: 6.w),
                 Flexible(
                   child: Text(
-                    '24/7 Dedicated Couple Support 💌',
+                    '24/7 Dedicated Couple Support',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w700,

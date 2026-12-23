@@ -41,7 +41,7 @@ class WdOtpVerifyHeader extends StatelessWidget {
         ),
         SizedBox(height: 20.h),
         Text(
-          'Verify Your Email 💌',
+          'Verify Your Email',
           style: GoogleFonts.playfairDisplay(
             fontSize: 26.sp,
             fontWeight: FontWeight.w800,

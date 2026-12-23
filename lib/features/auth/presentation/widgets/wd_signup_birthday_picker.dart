@@ -54,8 +54,8 @@ class WdSignupBirthdayPicker extends StatelessWidget {
                 Expanded(
                   child: Text(
                     birthdayFormatted != null
-                        ? '$birthdayFormatted ${zodiac != null ? '(${zodiac.emoji} ${zodiac.name})' : ''}'
-                        : 'Tap to select your birthday 🎂',
+                        ? '$birthdayFormatted ${zodiac != null ? '(${zodiac.name})' : ''}'
+                        : 'Tap to select your birthday',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14.sp,
                       fontWeight: birthdayFormatted != null

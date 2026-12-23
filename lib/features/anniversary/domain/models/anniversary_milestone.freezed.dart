@@ -221,7 +221,7 @@ return $default(_that.id,_that.title,_that.targetDate,_that.isRecurringAnnual,_t
 @JsonSerializable()
 
 class _AnniversaryMilestone implements AnniversaryMilestone {
-  const _AnniversaryMilestone({required this.id, required this.title, required this.targetDate, this.isRecurringAnnual = true, this.iconEmoji = '❤️', this.note, this.category = 'Anniversary'});
+  const _AnniversaryMilestone({required this.id, required this.title, required this.targetDate, this.isRecurringAnnual = true, this.iconEmoji = 'favorite', this.note, this.category = 'Anniversary'});
   factory _AnniversaryMilestone.fromJson(Map<String, dynamic> json) => _$AnniversaryMilestoneFromJson(json);
 
 @override final  String id;

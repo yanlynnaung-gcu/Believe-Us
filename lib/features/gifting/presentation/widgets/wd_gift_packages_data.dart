@@ -7,7 +7,7 @@ const List<GiftPackage> kDefaultGiftPackages = [
     title: 'Pocket Blessing',
     description: 'Morning coffee & sweet treat',
     amountMmK: 10000,
-    iconEmoji: '☕',
+    iconEmoji: 'coffee',
     categoryTag: 'Monetary',
   ),
   GiftPackage(
@@ -15,7 +15,7 @@ const List<GiftPackage> kDefaultGiftPackages = [
     title: 'Darling Care Package',
     description: 'Snacks and love essentials',
     amountMmK: 30000,
-    iconEmoji: '🍰',
+    iconEmoji: 'cake',
     categoryTag: 'Monetary',
   ),
   GiftPackage(
@@ -23,7 +23,7 @@ const List<GiftPackage> kDefaultGiftPackages = [
     title: '99 Red Roses Bouquet',
     description: 'Everlasting romance across distance',
     amountMmK: 35000,
-    iconEmoji: '🌹',
+    iconEmoji: 'local_florist',
     categoryTag: 'Virtual Bouquet',
   ),
   GiftPackage(
@@ -31,7 +31,7 @@ const List<GiftPackage> kDefaultGiftPackages = [
     title: 'Golden Love Blessing',
     description: 'Generous couple gift',
     amountMmK: 50000,
-    iconEmoji: '🎁',
+    iconEmoji: 'card_giftcard',
     categoryTag: 'Monetary',
   ),
   GiftPackage(
@@ -39,7 +39,7 @@ const List<GiftPackage> kDefaultGiftPackages = [
     title: 'Candlelight Date Feast',
     description: 'Luxury dinner treat for two',
     amountMmK: 80000,
-    iconEmoji: '🍷',
+    iconEmoji: 'wine_bar',
     categoryTag: 'Virtual Date',
   ),
   GiftPackage(
@@ -47,7 +47,7 @@ const List<GiftPackage> kDefaultGiftPackages = [
     title: 'Reunion Flight Ticket',
     description: 'Bridging the distance to hold you',
     amountMmK: 150000,
-    iconEmoji: '✈️',
+    iconEmoji: 'flight',
     categoryTag: 'Reunion Fund',
   ),
 ];

@@ -71,7 +71,7 @@ class WdCoupleProfileCard extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Paired with $partnerName ❤️',
+                  'Paired with $partnerName',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 12.sp,
                     color: BelieveColors.textSecondary,

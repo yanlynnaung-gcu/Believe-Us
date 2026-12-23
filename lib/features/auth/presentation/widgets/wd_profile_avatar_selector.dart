@@ -85,7 +85,7 @@ class WdProfileAvatarSelector extends StatelessWidget {
             SizedBox(height: 12.h),
             Text(
               customAvatarFile != null
-                  ? 'Custom photo selected ✨ Tap to change'
+                  ? 'Custom photo selected • Tap to change'
                   : 'Tap camera to upload, or pick preset below',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.sp,

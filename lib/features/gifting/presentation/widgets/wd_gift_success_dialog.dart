@@ -36,7 +36,7 @@ void showGiftSuccessDialog(
             ),
             SizedBox(height: 16.h),
             Text(
-              'Gift Sent with Love! 🎉',
+              'Gift Sent with Love!',
               style: TextStyle(
                 fontSize: 18.sp,
                 fontWeight: FontWeight.w800,

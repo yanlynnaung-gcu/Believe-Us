@@ -1,8 +1,10 @@
+import 'dart:ui';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:thae_nge_lay/core/errors/global_exception_handler.dart';
 import 'package:thae_nge_lay/core/notifications/notification_manager.dart';
 import 'package:thae_nge_lay/core/router/app_router.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
@@ -11,14 +13,39 @@ import 'package:thae_nge_lay/features/auth/presentation/listeners/single_device_
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Route uncaught Flutter framework errors to the centralized exception handler
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+    GlobalExceptionHandler.logError(
+      details.exception,
+      details.stack,
+      context: 'FlutterError',
+    );
+  };
+
+  // Route uncaught asynchronous platform errors to the centralized exception handler
+  PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {
+    GlobalExceptionHandler.logError(
+      error,
+      stack,
+      context: 'PlatformDispatcher',
+    );
+    return true;
+  };
+
   await ScreenUtil.ensureScreenSize();
 
   // Initialize Native Heads-Up Push Notifications & FCM Engine
   try {
     await NotificationManager.instance.init();
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  } catch (e) {
-    debugPrint('[Main] FCM background message registration note: $e');
+  } catch (e, stackTrace) {
+    GlobalExceptionHandler.logError(
+      e,
+      stackTrace,
+      context: 'Main.initFCM',
+    );
   }
 
   final localStorage = LocalStorageService();

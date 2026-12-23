@@ -57,8 +57,8 @@ class WdProfileBirthdayCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     selectedBirthday != null
-                        ? '${DateFormat('MMMM d, yyyy').format(selectedBirthday!)} ${bdayZodiac != null ? '(${bdayZodiac.emoji} ${bdayZodiac.name})' : ''}'
-                        : 'Select your birthday date 🎂',
+                        ? '${DateFormat('MMMM d, yyyy').format(selectedBirthday!)} ${bdayZodiac != null ? '(${bdayZodiac.name})' : ''}'
+                        : 'Select your birthday date',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14.sp,
                       color: selectedBirthday != null

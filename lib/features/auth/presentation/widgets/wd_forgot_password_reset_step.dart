@@ -106,7 +106,7 @@ class WdForgotPasswordResetStep extends HookWidget {
               child: Text(
                 resendCountdown > 0
                     ? 'Resend code in ${resendCountdown}s'
-                    : 'Resend 6-Digit Code 💌',
+                    : 'Resend 6-Digit Code',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w600,
@@ -215,7 +215,7 @@ class WdForgotPasswordResetStep extends HookWidget {
                           SizedBox(width: 8.w),
                           Flexible(
                             child: Text(
-                              'Reset Password 💕',
+                              'Reset Password',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15.sp,

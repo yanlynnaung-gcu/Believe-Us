@@ -133,7 +133,7 @@ void showManualInputDialog(
             padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
           ),
           child: Text(
-            'Connect ✨',
+            'Connect',
             style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
           ),
         ),

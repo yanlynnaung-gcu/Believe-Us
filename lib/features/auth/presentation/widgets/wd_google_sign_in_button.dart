@@ -65,7 +65,7 @@ class WdGoogleSignInButton extends StatelessWidget {
                 SizedBox(width: 12.w),
                 Flexible(
                   child: Text(
-                    'Continue with Email OTP 💌',
+                    'Continue with Email OTP',
                     overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 14.sp,

@@ -20,7 +20,7 @@ void showLocationRefreshedSnackBar(BuildContext context) {
           SizedBox(width: 8.w),
           Expanded(
             child: Text(
-              'Coordinates refreshed & synced with partner! ✨',
+              'Coordinates refreshed & synced with partner!',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: GoogleFonts.plusJakartaSans(
@@ -59,7 +59,7 @@ void showCheckInAlertSnackBar(BuildContext context) {
           SizedBox(width: 10.w),
           Expanded(
             child: Text(
-              '❤️ Arrival Alert & Check-In pushed to your partner\'s device!',
+              'Arrival Alert & Check-In pushed to your partner\'s device!',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w700,

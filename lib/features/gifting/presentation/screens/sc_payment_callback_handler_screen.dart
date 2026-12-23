@@ -176,7 +176,7 @@ class PaymentCallbackHandlerScreen extends HookConsumerWidget {
                   ),
                   SizedBox(height: 16.h),
                   Text(
-                    'Gift Delivered! ❤️',
+                    'Gift Delivered!',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 19.sp,
                       fontWeight: FontWeight.w700,

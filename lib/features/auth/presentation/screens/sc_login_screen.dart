@@ -7,6 +7,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/services/media_picker_service.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/widgets/app_error_dialog.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_auth_tab_switcher.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_email_otp_sheet.dart';
@@ -46,7 +47,7 @@ class LoginScreen extends HookConsumerWidget {
       final file = await ref.read(mediaPickerServiceProvider).pickAndCropImage(
             context: context,
             cropType: CropType.circleAvatar,
-            title: 'Choose Profile Photo ✨',
+            title: 'Choose Profile Photo',
           );
       if (file != null && context.mounted) {
         pickedAvatarFile.value = file;
@@ -61,7 +62,7 @@ class LoginScreen extends HookConsumerWidget {
         initialDate: initial,
         firstDate: DateTime(1960),
         lastDate: now,
-        helpText: 'Select Your Birthday 🎂',
+        helpText: 'Select Your Birthday',
         builder: (context, child) {
           return Theme(
             data: Theme.of(context).copyWith(
@@ -99,7 +100,11 @@ class LoginScreen extends HookConsumerWidget {
           );
       if (!success && context.mounted) {
         final err = ref.read(authControllerProvider).errorMessage;
-        _showError(context, err ?? 'Login failed. Please check your credentials.');
+        AppErrorDialog.show(
+          context,
+          err ?? 'Login failed. Please check your credentials.',
+          onRetry: onLogin,
+        );
       }
     }
 
@@ -136,7 +141,11 @@ class LoginScreen extends HookConsumerWidget {
 
       if (!success && context.mounted) {
         final err = ref.read(authControllerProvider).errorMessage;
-        _showError(context, err ?? 'Registration failed. Please try again.');
+        AppErrorDialog.show(
+          context,
+          err ?? 'Registration failed. Please try again.',
+          onRetry: onRegister,
+        );
       }
     }
 
@@ -147,7 +156,13 @@ class LoginScreen extends HookConsumerWidget {
           );
       if (!success && context.mounted) {
         final err = ref.read(authControllerProvider).errorMessage;
-        if (err != null) _showError(context, err);
+        if (err != null) {
+          AppErrorDialog.show(
+            context,
+            err,
+            onRetry: onGoogleSignIn,
+          );
+        }
       }
     }
 
@@ -180,7 +195,7 @@ class LoginScreen extends HookConsumerWidget {
               WdAuthTabSwitcher(
                 activeIndex: activeTabIndex.value,
                 onTabSelected: (idx) => activeTabIndex.value = idx,
-                tabs: const ['Sign In 💕', 'Sign Up ✨'],
+                tabs: const ['Sign In', 'Sign Up'],
               ),
               SizedBox(height: 18.h),
               if (activeTabIndex.value == 0)

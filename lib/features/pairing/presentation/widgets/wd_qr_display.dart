@@ -36,7 +36,7 @@ class WdQrDisplay extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Text(
-            'Share This With Your Love ✨',
+            'Share This With Your Love',
             style: GoogleFonts.playfairDisplay(
               fontSize: 20.sp,
               fontWeight: FontWeight.w800,
@@ -109,7 +109,7 @@ class WdQrDisplay extends StatelessWidget {
                                 children: [
                                   Icon(LucideIcons.heart, color: Colors.white, size: 18),
                                   SizedBox(width: 10),
-                                  Text('Couple code copied to clipboard! ✨'),
+                                  Text('Couple code copied to clipboard!'),
                                 ],
                               ),
                             ),

@@ -84,7 +84,7 @@ class WdScannerHeroCard extends StatelessWidget {
               onPressed: onOpenScanner,
               icon: const Icon(LucideIcons.camera, size: 18),
               label: Text(
-                'Open Camera Scanner ✨',
+                'Open Camera Scanner',
                 style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w700,
                   fontSize: 14.sp,

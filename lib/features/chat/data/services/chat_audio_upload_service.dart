@@ -2,10 +2,11 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http_parser/http_parser.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 
 /// Helper service for uploading audio recording files to the backend server.
-class ChatAudioUploadService {
+class ChatAudioUploadService with ExceptionHandlerMixin {
   final Dio _dio;
 
   ChatAudioUploadService({required Dio dio}) : _dio = dio;
@@ -51,13 +52,13 @@ class ChatAudioUploadService {
               if (await localFile.exists()) {
                 await localFile.delete();
               }
-            } catch (_) {}
+            } catch (e, stackTrace) {
+              logError(e, stackTrace, context: 'ChatAudioUpload.deleteTemp');
+            }
           }
         }
-      } catch (uploadErr) {
-        debugPrint(
-          '[Chat Voice Upload Warning] Multipart upload failed: $uploadErr',
-        );
+      } catch (uploadErr, stackTrace) {
+        logError(uploadErr, stackTrace, context: 'ChatAudioUpload.uploadAudio');
       }
     }
     return resolvedRemotePath;

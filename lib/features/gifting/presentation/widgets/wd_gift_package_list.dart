@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/utils/zodiac_helper.dart';
 import 'package:thae_nge_lay/features/gifting/domain/models/gift_package.dart';
 
 /// Selectable list of romantic gift packages
@@ -58,7 +59,11 @@ class WdGiftPackageList extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Text(pkg.iconEmoji, style: TextStyle(fontSize: 24.sp)),
+                      Icon(
+                        ZodiacHelper.milestoneIcon(pkg.iconEmoji),
+                        size: 24.sp,
+                        color: BelieveColors.primary,
+                      ),
                       SizedBox(width: 12.w),
                       Expanded(
                         child: Column(

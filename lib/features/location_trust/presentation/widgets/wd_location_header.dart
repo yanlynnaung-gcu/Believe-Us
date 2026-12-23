@@ -73,7 +73,7 @@ class WdLocationHeader extends StatelessWidget {
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Text(
-                      '$partnerName\'s Safe Haven ✨',
+                      '$partnerName\'s Safe Haven',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: GoogleFonts.playfairDisplay(

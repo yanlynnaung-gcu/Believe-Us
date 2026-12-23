@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
@@ -14,7 +15,7 @@ import 'package:thae_nge_lay/features/chat/domain/repositories/chat_repository.d
 
 part 'chat_repository_impl.g.dart';
 
-class ChatRepositoryImpl implements ChatRepository {
+class ChatRepositoryImpl with ExceptionHandlerMixin implements ChatRepository {
   final Dio _dio;
   final WebSocketSyncService _ws;
   final Uuid _uuid = const Uuid();
@@ -61,28 +62,32 @@ class ChatRepositoryImpl implements ChatRepository {
     String coupleSpaceId, {
     int page = 0,
     int size = 50,
-  }) async {
-    try {
-      try {
-        final response = await _dio.get(
-          '${ApiEndpoints.chatMessagesPath}/$coupleSpaceId',
-          queryParameters: {'page': page, 'size': size},
-        );
-        if (response.statusCode == 200 && response.data is List) {
-          final remoteList = (response.data as List)
-              .map(
-                (j) =>
-                    ChatMessage.fromJson(Map<String, dynamic>.from(j as Map)),
-              )
-              .toList();
-          _store.addRemoteMessages(coupleSpaceId, remoteList);
+  }) {
+    return handleEither(
+      () async {
+        try {
+          final response = await _dio.get(
+            '${ApiEndpoints.chatMessagesPath}/$coupleSpaceId',
+            queryParameters: {'page': page, 'size': size},
+          );
+          if (response.statusCode == 200 && response.data is List) {
+            final remoteList = (response.data as List)
+                .map(
+                  (j) =>
+                      ChatMessage.fromJson(Map<String, dynamic>.from(j as Map)),
+                )
+                .toList();
+            _store.addRemoteMessages(coupleSpaceId, remoteList);
+          }
+        } catch (e, stackTrace) {
+          logError(e, stackTrace, context: 'ChatRepo.getMessages.remote');
         }
-      } catch (_) {}
 
-      return Right(_store.getSortedList(coupleSpaceId));
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+        return _store.getSortedList(coupleSpaceId);
+      },
+      failureFactory: Failure.server,
+      context: 'ChatRepo.getMessages',
+    );
   }
 
   @override
@@ -100,26 +105,28 @@ class ChatRepositoryImpl implements ChatRepository {
     required String coupleSpaceId,
     required String text,
   }) async {
-    try {
-      if (text.trim().isEmpty) {
-        return const Left(Failure.unexpected('Cannot send empty message.'));
-      }
-      final msg = ChatMessage(
-        id: 'msg_${_uuid.v4().substring(0, 8)}',
-        senderId: senderId,
-        receiverId: receiverId,
-        coupleSpaceId: coupleSpaceId,
-        type: MessageType.text,
-        text: text.trim(),
-        createdAt: DateTime.now(),
-      );
-
-      _store.addMessage(msg);
-      _pushToBackend(msg);
-      return Right(msg);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
+    if (text.trim().isEmpty) {
+      return const Left(Failure.unexpected('Cannot send empty message.'));
     }
+    return handleEither(
+      () async {
+        final msg = ChatMessage(
+          id: 'msg_${_uuid.v4().substring(0, 8)}',
+          senderId: senderId,
+          receiverId: receiverId,
+          coupleSpaceId: coupleSpaceId,
+          type: MessageType.text,
+          text: text.trim(),
+          createdAt: DateTime.now(),
+        );
+
+        _store.addMessage(msg);
+        _pushToBackend(msg);
+        return msg;
+      },
+      failureFactory: Failure.server,
+      context: 'ChatRepo.sendTextMessage',
+    );
   }
 
   @override
@@ -130,31 +137,33 @@ class ChatRepositoryImpl implements ChatRepository {
     required String audioPath,
     required int durationSeconds,
     required List<double> waveforms,
-  }) async {
-    try {
-      final remotePath = await _uploadService.uploadAudio(
-        audioPath: audioPath,
-        coupleSpaceId: coupleSpaceId,
-      );
+  }) {
+    return handleEither(
+      () async {
+        final remotePath = await _uploadService.uploadAudio(
+          audioPath: audioPath,
+          coupleSpaceId: coupleSpaceId,
+        );
 
-      final msg = ChatMessage(
-        id: 'msg_${_uuid.v4().substring(0, 8)}',
-        senderId: senderId,
-        receiverId: receiverId,
-        coupleSpaceId: coupleSpaceId,
-        type: MessageType.voice,
-        audioPath: remotePath,
-        audioDurationSeconds: durationSeconds,
-        waveformSamples: waveforms,
-        createdAt: DateTime.now(),
-      );
+        final msg = ChatMessage(
+          id: 'msg_${_uuid.v4().substring(0, 8)}',
+          senderId: senderId,
+          receiverId: receiverId,
+          coupleSpaceId: coupleSpaceId,
+          type: MessageType.voice,
+          audioPath: remotePath,
+          audioDurationSeconds: durationSeconds,
+          waveformSamples: waveforms,
+          createdAt: DateTime.now(),
+        );
 
-      _store.addMessage(msg);
-      _pushToBackend(msg);
-      return Right(msg);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+        _store.addMessage(msg);
+        _pushToBackend(msg);
+        return msg;
+      },
+      failureFactory: Failure.server,
+      context: 'ChatRepo.sendVoiceMessage',
+    );
   }
 
   @override
@@ -163,30 +172,32 @@ class ChatRepositoryImpl implements ChatRepository {
     required String receiverId,
     required String coupleSpaceId,
     required Map<String, dynamic> giftData,
-  }) async {
-    try {
-      final msg = ChatMessage(
-        id: 'msg_${_uuid.v4().substring(0, 8)}',
-        senderId: senderId,
-        receiverId: receiverId,
-        coupleSpaceId: coupleSpaceId,
-        type: MessageType.gift,
-        giftData: giftData,
-        createdAt: DateTime.now(),
-      );
+  }) {
+    return handleEither(
+      () async {
+        final msg = ChatMessage(
+          id: 'msg_${_uuid.v4().substring(0, 8)}',
+          senderId: senderId,
+          receiverId: receiverId,
+          coupleSpaceId: coupleSpaceId,
+          type: MessageType.gift,
+          giftData: giftData,
+          createdAt: DateTime.now(),
+        );
 
-      _store.addMessage(msg);
-      _pushToBackend(msg);
-      return Right(msg);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+        _store.addMessage(msg);
+        _pushToBackend(msg);
+        return msg;
+      },
+      failureFactory: Failure.server,
+      context: 'ChatRepo.sendGiftMessage',
+    );
   }
 
   void _pushToBackend(ChatMessage msg) {
     _dio.post(ApiEndpoints.chatMessagesPath, data: msg.toJson()).catchError(
-      (dioErr) {
-        debugPrint('[Chat Send Backend Warning] $dioErr');
+      (Object dioErr, StackTrace stackTrace) {
+        logError(dioErr, stackTrace, context: 'ChatRepo.pushToBackend');
         return Response(requestOptions: RequestOptions());
       },
     );
@@ -206,7 +217,9 @@ class ChatRepositoryImpl implements ChatRepository {
         final count = (response.data['unreadCount'] as num?)?.toInt() ?? 0;
         return Right(count);
       }
-    } catch (_) {}
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'ChatRepo.getUnreadCount');
+    }
 
     final localCount = _store
         .getList(coupleSpaceId)
@@ -219,24 +232,28 @@ class ChatRepositoryImpl implements ChatRepository {
   Future<Either<Failure, int>> markMessagesAsRead({
     required String coupleSpaceId,
     required String receiverId,
-  }) async {
-    try {
-      final marked = _store.markMessagesAsRead(
-        coupleSpaceId: coupleSpaceId,
-        receiverId: receiverId,
-      );
-
-      try {
-        await _dio.post(
-          '${ApiEndpoints.chatReadPath}/$coupleSpaceId',
-          queryParameters: {'receiverId': receiverId},
+  }) {
+    return handleEither(
+      () async {
+        final marked = _store.markMessagesAsRead(
+          coupleSpaceId: coupleSpaceId,
+          receiverId: receiverId,
         );
-      } catch (_) {}
 
-      return Right(marked);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+        try {
+          await _dio.post(
+            '${ApiEndpoints.chatReadPath}/$coupleSpaceId',
+            queryParameters: {'receiverId': receiverId},
+          );
+        } catch (e, stackTrace) {
+          logError(e, stackTrace, context: 'ChatRepo.markMessagesAsRead.remote');
+        }
+
+        return marked;
+      },
+      failureFactory: Failure.server,
+      context: 'ChatRepo.markMessagesAsRead',
+    );
   }
 }
 

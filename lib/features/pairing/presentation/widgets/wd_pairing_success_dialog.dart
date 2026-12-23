@@ -108,7 +108,7 @@ void showPairingSuccessDialog(BuildContext context) {
                   ).animate().scale(duration: 600.ms, curve: Curves.elasticOut),
                   SizedBox(height: 18.h),
                   Text(
-                    'Soulmates Connected! ❤️',
+                    'Soulmates Connected!',
                     textAlign: TextAlign.center,
                     style: GoogleFonts.playfairDisplay(
                       fontSize: 22.sp,

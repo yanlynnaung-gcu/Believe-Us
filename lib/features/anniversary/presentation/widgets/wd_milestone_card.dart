@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/utils/zodiac_helper.dart';
 import 'package:thae_nge_lay/features/anniversary/domain/models/anniversary_milestone.dart';
 
 class WdMilestoneCard extends StatelessWidget {
@@ -34,9 +35,10 @@ class WdMilestoneCard extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Center(
-              child: Text(
-                milestone.iconEmoji,
-                style: TextStyle(fontSize: 20.sp),
+              child: Icon(
+                ZodiacHelper.milestoneIcon(milestone.iconEmoji),
+                size: 20.sp,
+                color: BelieveColors.primary,
               ),
             ),
           ),

@@ -66,6 +66,7 @@ dependencies:
   cached_network_image: ^4.0.7
 
   material_ui: 1.10.0
+  flutter_svg: ^2.6.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -92,6 +93,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/images/onboarding/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -13,7 +13,7 @@ _AnniversaryMilestone _$AnniversaryMilestoneFromJson(
   title: json['title'] as String,
   targetDate: DateTime.parse(json['targetDate'] as String),
   isRecurringAnnual: json['isRecurringAnnual'] as bool? ?? true,
-  iconEmoji: json['iconEmoji'] as String? ?? '❤️',
+  iconEmoji: json['iconEmoji'] as String? ?? 'favorite',
   note: json['note'] as String?,
   category: json['category'] as String? ?? 'Anniversary',
 );

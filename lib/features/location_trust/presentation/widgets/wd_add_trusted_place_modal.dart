@@ -53,7 +53,7 @@ void showAddTrustedPlaceModal(
                 ),
                 SizedBox(height: 18.h),
                 Text(
-                  'Add Trusted Place ✨',
+                  'Add Trusted Place',
                   style: GoogleFonts.playfairDisplay(
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w700,
@@ -156,7 +156,7 @@ void showAddTrustedPlaceModal(
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
                           content: Text(success
-                              ? 'Trusted place "$name" saved! ✨'
+                              ? 'Trusted place "$name" saved!'
                               : 'Failed to save place.'),
                           backgroundColor: success
                               ? BelieveColors.success
@@ -181,7 +181,7 @@ void showAddTrustedPlaceModal(
                     ),
                     child: Center(
                       child: Text(
-                        'Save Trusted Place 💕',
+                        'Save Trusted Place',
                         style: GoogleFonts.plusJakartaSans(
                           color: Colors.white,
                           fontSize: 15.sp,

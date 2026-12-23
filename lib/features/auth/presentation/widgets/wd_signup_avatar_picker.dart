@@ -76,8 +76,8 @@ class WdSignupAvatarPicker extends StatelessWidget {
         Center(
           child: Text(
             pickedAvatarFile != null
-                ? 'Photo selected ✨ Tap to change'
-                : 'Tap to pick profile photo 📸',
+                ? 'Photo selected • Tap to change'
+                : 'Tap to pick profile photo',
             style: GoogleFonts.plusJakartaSans(
               fontSize: 11.sp,
               color: BelieveColors.textMuted,

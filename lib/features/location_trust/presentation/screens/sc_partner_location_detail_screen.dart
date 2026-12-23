@@ -190,7 +190,7 @@ class PartnerLocationDetailScreen extends HookConsumerWidget {
                   .sendSafetyNudge();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('💌 Sweet safety heart nudge sent to partner!'),
+                  content: Text('Sweet safety heart nudge sent to partner!'),
                   backgroundColor: BelieveColors.primary,
                 ),
               );

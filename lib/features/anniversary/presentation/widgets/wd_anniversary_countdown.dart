@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/utils/zodiac_helper.dart';
 import 'package:thae_nge_lay/features/anniversary/presentation/controllers/anniversary_notifier.dart';
 
 class AnniversaryCountdownWidget extends ConsumerWidget {
@@ -110,9 +111,12 @@ class AnniversaryCountdownWidget extends ConsumerWidget {
               ),
               child: Row(
                 children: [
-                  Text(
-                    nextMilestone?.iconEmoji ?? '💌',
-                    style: TextStyle(fontSize: 14.sp),
+                  Icon(
+                    ZodiacHelper.milestoneIcon(
+                      nextMilestone?.iconEmoji ?? 'mail',
+                    ),
+                    size: 16.sp,
+                    color: Colors.white,
                   ),
                   SizedBox(width: 8.w),
                   Expanded(

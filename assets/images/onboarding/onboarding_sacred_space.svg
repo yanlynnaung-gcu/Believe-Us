@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 280" width="320" height="280">
+  <defs>
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF5E7E" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#FECFEF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFF8FA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="domeFill" cx="50%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="65%" stop-color="#FFF0F4" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFDDE7" stop-opacity="0.58"/>
+    </radialGradient>
+    <linearGradient id="domeStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+      <stop offset="50%" stop-color="#FF9A9E" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#FF5E7E" stop-opacity="0.4"/>
+    </linearGradient>
+    <linearGradient id="heartMain" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FF8FA3"/>
+      <stop offset="48%" stop-color="#FF5E7E"/>
+      <stop offset="100%" stop-color="#D93B5E"/>
+    </linearGradient>
+    <linearGradient id="heartBack" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FECFEF"/>
+      <stop offset="55%" stop-color="#FF9A9E"/>
+      <stop offset="100%" stop-color="#FF6B8A"/>
+    </linearGradient>
+    <linearGradient id="heartGloss" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DC79"/>
+      <stop offset="55%" stop-color="#D4AF37"/>
+      <stop offset="100%" stop-color="#B88E1E"/>
+    </linearGradient>
+    <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E04566" stop-opacity="0.18"/>
+      <stop offset="70%" stop-color="#FF9A9E" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFF8FA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF5E7E" stop-opacity="0.05"/>
+      <stop offset="50%" stop-color="#FF5E7E" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#D4AF37" stop-opacity="0.12"/>
+    </linearGradient>
+    <linearGradient id="petalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD1DC"/>
+      <stop offset="100%" stop-color="#FF7D99"/>
+    </linearGradient>
+    <linearGradient id="sealGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#FFE6EE"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Soft outer aura -->
+  <ellipse cx="160" cy="142" rx="142" ry="122" fill="url(#aura)"/>
+
+  <!-- Ground shadow -->
+  <ellipse cx="160" cy="240" rx="92" ry="18" fill="url(#floorShadow)"/>
+
+  <!-- Subtle outer decorative orbital rings -->
+  <ellipse cx="160" cy="145" rx="118" ry="52" fill="none" stroke="url(#orbitGrad)" stroke-width="1.5" stroke-dasharray="5 6" transform="rotate(-14 160 145)"/>
+  <ellipse cx="160" cy="145" rx="108" ry="44" fill="none" stroke="#FFFFFF" stroke-opacity="0.7" stroke-width="1.2" transform="rotate(11 160 145)"/>
+
+  <!-- Floating rose petals (behind dome) -->
+  <path d="M58 102 C50 90 62 78 72 88 C68 98 63 105 58 102 Z" fill="url(#petalGrad)" opacity="0.85" transform="rotate(-22 62 94)"/>
+  <path d="M262 118 C255 106 268 96 276 107 C272 116 268 122 262 118 Z" fill="url(#petalGrad)" opacity="0.75" transform="rotate(18 266 110)"/>
+  <path d="M74 202 C66 192 78 182 86 192 C82 200 78 205 74 202 Z" fill="#FECFEF" opacity="0.9" transform="rotate(30 76 194)"/>
+  <path d="M244 196 C238 186 249 178 256 187 C252 194 248 199 244 196 Z" fill="url(#petalGrad)" opacity="0.8" transform="rotate(-28 248 189)"/>
+
+  <!-- Frosted-glass sanctuary dome -->
+  <path d="M84 194 V126 C84 82 118 48 160 48 C202 48 236 82 236 126 V194 C236 208 225 220 210 220 H110 C95 220 84 208 84 194 Z"
+        fill="url(#domeFill)" stroke="url(#domeStroke)" stroke-width="2.5"/>
+
+  <!-- Dome inner glass reflection arc -->
+  <path d="M100 132 C100 94 125 65 158 62" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.75"/>
+  <circle cx="105" cy="144" r="3" fill="#FFFFFF" opacity="0.8"/>
+
+  <!-- Dome pedestal base -->
+  <rect x="76" y="216" width="168" height="16" rx="8" fill="url(#sealGrad)" stroke="#FFD4E0" stroke-width="1.5"/>
+  <rect x="92" y="220" width="136" height="4" rx="2" fill="#FFFFFF" opacity="0.9"/>
+
+  <!-- Back soft-coral heart (slightly left & rotated) -->
+  <g transform="translate(132 132) rotate(-14)">
+    <ellipse cx="0" cy="44" rx="26" ry="7" fill="#FF5E7E" opacity="0.14"/>
+    <path d="M0 32 C-4 28 -36 8 -36 -14 C-36 -29 -24 -40 -10 -40 C-3 -40 0 -34 0 -30 C0 -34 3 -40 10 -40 C24 -40 36 -29 36 -14 C36 8 4 28 0 32 Z"
+          fill="url(#heartBack)" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.7"/>
+    <ellipse cx="-14" cy="-21" rx="9" ry="5.5" fill="url(#heartGloss)" transform="rotate(-24 -14 -21)"/>
+  </g>
+
+  <!-- Main vibrant rose heart (slightly right & overlapping) -->
+  <g transform="translate(178 140) rotate(11)">
+    <ellipse cx="0" cy="48" rx="34" ry="8" fill="#B82547" opacity="0.16"/>
+    <path d="M0 39 C-5 34 -44 10 -44 -17 C-44 -34 -30 -47 -13 -47 C-4 -47 0 -40 0 -35 C0 -40 4 -47 13 -47 C30 -47 44 -34 44 -17 C44 10 5 34 0 39 Z"
+          fill="url(#heartMain)"/>
+    <!-- Subtle inner rim light -->
+    <path d="M0 35 C-4 30 -39 8 -39 -16 C-39 -31 -27 -42 -13 -42 C-6 -42 -2 -37 0 -32"
+          fill="none" stroke="#FFB8C6" stroke-width="1.6" opacity="0.7"/>
+    <!-- Glossy specular highlight -->
+    <ellipse cx="-18" cy="-25" rx="12" ry="7" fill="url(#heartGloss)" transform="rotate(-28 -18 -25)"/>
+    <circle cx="-26" cy="-14" r="2.8" fill="#FFFFFF" opacity="0.65"/>
+  </g>
+
+  <!-- Small floating golden heart above -->
+  <g transform="translate(160 76)">
+    <path d="M0 8 C-2 6 -10 1 -10 -4 C-10 -8 -7 -11 -3.5 -11 C-1.5 -11 0 -9.5 0 -8 C0 -9.5 1.5 -11 3.5 -11 C7 -11 10 -8 10 -4 C10 1 2 6 0 8 Z"
+          fill="url(#goldGrad)"/>
+    <ellipse cx="-3.5" cy="-6" rx="2.4" ry="1.4" fill="#FFFFFF" opacity="0.7" transform="rotate(-20 -3.5 -6)"/>
+  </g>
+
+  <!-- Privacy lock emblem on pedestal -->
+  <g transform="translate(160 222)">
+    <circle cx="0" cy="0" r="17" fill="#FFFFFF" stroke="#FFD6E2" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="12.5" fill="url(#heartMain)"/>
+    <path d="M-4.2 -1.2 V-3.8 C-4.2 -6.2 -2.3 -8 0 -8 C2.3 -8 4.2 -6.2 4.2 -3.8 V-1.2" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="-5.8" y="-1.6" width="11.6" height="8.8" rx="2.4" fill="#FFFFFF"/>
+    <circle cx="0" cy="2.6" r="1.4" fill="#E04566"/>
+  </g>
+
+  <!-- Glowing sparkle dots & 4-point stars -->
+  <path d="M244 74 L247 82 L255 85 L247 88 L244 96 L241 88 L233 85 L241 82 Z" fill="url(#goldGrad)"/>
+  <path d="M72 138 L74 143 L79 145 L74 147 L72 152 L70 147 L65 145 L70 143 Z" fill="#FF8FA3"/>
+  <path d="M256 154 L258 158 L262 160 L258 162 L256 166 L254 162 L250 160 L254 158 Z" fill="url(#goldGrad)" opacity="0.85"/>
+  <circle cx="94" cy="70" r="4" fill="#FF9A9E" opacity="0.65"/>
+  <circle cx="222" cy="54" r="3.2" fill="#D4AF37" opacity="0.7"/>
+  <circle cx="272" cy="144" r="2.8" fill="#FF5E7E" opacity="0.45"/>
+  <circle cx="52" cy="176" r="3.2" fill="#D4AF37" opacity="0.5"/>
+</svg>

@@ -6,6 +6,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/widgets/app_error_dialog.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/controllers/pairing_controller.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_invalid_qr_dialog.dart';
 import 'package:thae_nge_lay/features/pairing/presentation/widgets/wd_manual_input_card.dart';
@@ -66,11 +67,10 @@ class PairingScreen extends HookConsumerWidget {
           await ref.read(pairingControllerProvider.notifier).pairWithCode(code);
       if (!success && context.mounted) {
         final err = ref.read(pairingControllerProvider).errorMessage;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(err ?? 'Pairing failed. Please verify the code.'),
-            backgroundColor: BelieveColors.error,
-          ),
+        AppErrorDialog.show(
+          context,
+          err ?? 'Pairing failed. Please verify the code.',
+          onRetry: onPair,
         );
       }
     }

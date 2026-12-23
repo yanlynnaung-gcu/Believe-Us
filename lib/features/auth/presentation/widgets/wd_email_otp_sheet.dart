@@ -111,7 +111,7 @@ class WdEmailOtpSheet extends HookConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Email OTP Sign In 💌',
+                        'Email OTP Sign In',
                         style: GoogleFonts.playfairDisplay(
                           fontSize: 20.sp,
                           fontWeight: FontWeight.w700,
@@ -205,7 +205,7 @@ class WdEmailOtpSheet extends HookConsumerWidget {
                             SizedBox(width: 8.w),
                             Flexible(
                               child: Text(
-                                'Send 6-Digit Code 💌',
+                                'Send 6-Digit Code',
                                 overflow: TextOverflow.ellipsis,
                                 style: GoogleFonts.plusJakartaSans(
                                   fontSize: 15.sp,

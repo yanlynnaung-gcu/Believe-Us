@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/utils/zodiac_helper.dart';
 
 class WdAddMilestoneSheet extends HookWidget {
   final Future<void> Function({
@@ -41,9 +42,18 @@ class WdAddMilestoneSheet extends HookWidget {
     final titleController = useTextEditingController();
     final selectedDate = useState(DateTime.now().add(const Duration(days: 30)));
     final isAnnual = useState(true);
-    final selectedEmoji = useState('❤️');
+    final selectedEmoji = useState('favorite');
 
-    const emojis = ['❤️', '💍', '✈️', '💌', '🎂', '🏖️', '🥂', '🏡'];
+    const emojis = [
+      'favorite',
+      'diamond',
+      'flight',
+      'mail',
+      'cake',
+      'beach_access',
+      'celebration',
+      'home',
+    ];
 
     return Container(
       decoration: BoxDecoration(
@@ -107,9 +117,12 @@ class WdAddMilestoneSheet extends HookWidget {
                         ),
                       ),
                       child: Center(
-                        child: Text(
-                          emoji,
-                          style: TextStyle(fontSize: 22.sp),
+                        child: Icon(
+                          ZodiacHelper.milestoneIcon(emoji),
+                          size: 22.sp,
+                          color: isSelected
+                              ? BelieveColors.primary
+                              : BelieveColors.textSecondary,
                         ),
                       ),
                     ),

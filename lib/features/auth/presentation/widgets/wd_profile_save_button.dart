@@ -42,7 +42,7 @@ class WdProfileSaveButton extends StatelessWidget {
                   ),
                 )
               : Text(
-                  'Save & Enter Couple Sanctuary 💕',
+                  'Save & Enter Couple Sanctuary',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 16.sp,
                     fontWeight: FontWeight.w700,

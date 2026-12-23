@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/features/gifting/domain/models/gift_package.dart';
 import 'package:thae_nge_lay/features/gifting/domain/models/gift_transaction.dart';
@@ -26,7 +27,9 @@ abstract interface class GiftingRemoteDataSource {
   });
 }
 
-class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
+class GiftingRemoteDataSourceImpl
+    with ExceptionHandlerMixin
+    implements GiftingRemoteDataSource {
   final Dio _dio;
   final Uuid _uuid = const Uuid();
 
@@ -38,7 +41,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: 'Pocket Love Blessing',
       description: 'Sweet pocket money for snacks & coffee',
       amountMmK: 10000,
-      iconEmoji: '☕',
+      iconEmoji: 'coffee',
       categoryTag: 'Monetary',
     ),
     GiftPackage(
@@ -46,7 +49,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: 'Sweet Boba & Bakery Date',
       description: 'Treat your love to their favorite brown sugar boba',
       amountMmK: 15000,
-      iconEmoji: '🧋',
+      iconEmoji: 'local_drink',
       categoryTag: 'Virtual Treat',
     ),
     GiftPackage(
@@ -54,7 +57,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: 'Darling Grocery Fund',
       description: 'Care package for their daily happiness',
       amountMmK: 30000,
-      iconEmoji: '🍰',
+      iconEmoji: 'cake',
       categoryTag: 'Monetary',
     ),
     GiftPackage(
@@ -62,7 +65,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: '99 Red Roses Bouquet',
       description: 'Symbol of eternal devotion across the distance',
       amountMmK: 35000,
-      iconEmoji: '🌹',
+      iconEmoji: 'local_florist',
       categoryTag: 'Romantic Package',
     ),
     GiftPackage(
@@ -70,7 +73,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: 'Monthly Couple Gift',
       description: 'Golden blessing for your beloved',
       amountMmK: 50000,
-      iconEmoji: '🎁',
+      iconEmoji: 'card_giftcard',
       categoryTag: 'Monetary',
     ),
     GiftPackage(
@@ -78,7 +81,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: 'Romantic Candlelight Dinner',
       description: 'Luxurious dinner blessing to celebrate your bond',
       amountMmK: 80000,
-      iconEmoji: '🍷',
+      iconEmoji: 'wine_bar',
       categoryTag: 'Romantic Package',
     ),
     GiftPackage(
@@ -86,7 +89,7 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       title: 'LDR Reunion Flight Fund',
       description: 'Bringing you closer for the next flight visit',
       amountMmK: 150000,
-      iconEmoji: '✈️',
+      iconEmoji: 'flight',
       categoryTag: 'Reunion Fund',
     ),
   ];
@@ -133,13 +136,15 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
         packageTitle: packageTitle,
         amountMmK: amountMmK,
         provider: provider,
-        note: note.isNotEmpty ? note : 'Sending love across the miles ❤️',
+        note: note.isNotEmpty ? note : 'Sending love across the miles',
         status: TransactionStatus.completed,
         transactionRef: data['transactionRef']?.toString() ?? fallbackRef,
         createdAt: DateTime.now(),
       );
     }
-    throw Exception('Failed to process gift payment: Unexpected server response.');
+    throw const AppException(
+      'Failed to process gift payment. Unexpected server response.',
+    );
   }
 
   @override
@@ -155,7 +160,9 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
       if (response.statusCode == 200 && response.data != null) {
         return (response.data['unseenCount'] as num?)?.toInt() ?? 0;
       }
-    } catch (_) {}
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'Gifting.getUnseenGiftsCount');
+    }
     return 0;
   }
 
@@ -169,6 +176,8 @@ class GiftingRemoteDataSourceImpl implements GiftingRemoteDataSource {
         '${ApiEndpoints.giftingMarkSeenPath}/$coupleSpaceId',
         queryParameters: {'receiverId': receiverId},
       );
-    } catch (_) {}
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'Gifting.markGiftsAsSeen');
+    }
   }
 }

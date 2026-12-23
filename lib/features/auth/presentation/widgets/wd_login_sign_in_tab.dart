@@ -156,7 +156,7 @@ class WdLoginSignInTab extends HookWidget {
                           SizedBox(width: 8.w),
                           Flexible(
                             child: Text(
-                              'Sign In With Love 💕',
+                              'Sign In With Love',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15.sp,

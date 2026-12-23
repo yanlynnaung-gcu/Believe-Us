@@ -135,7 +135,7 @@ class WdOtpVerifyCard extends HookWidget {
                           SizedBox(width: 8.w),
                           Flexible(
                             child: Text(
-                              'Verify & Enter Sanctuary 💕',
+                              'Verify & Enter Sanctuary',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15.sp,

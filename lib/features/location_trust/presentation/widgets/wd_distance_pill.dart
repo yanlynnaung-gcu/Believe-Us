@@ -32,7 +32,7 @@ class WdDistancePill extends StatelessWidget {
               ],
             ),
             child: Text(
-              '💞 ${distanceKm.toStringAsFixed(1)} km apart',
+              '${distanceKm.toStringAsFixed(1)} km apart',
               style: GoogleFonts.plusJakartaSans(
                 color: Colors.white,
                 fontSize: 13.sp,

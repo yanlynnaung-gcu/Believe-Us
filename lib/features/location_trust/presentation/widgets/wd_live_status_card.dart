@@ -59,8 +59,8 @@ class WdLiveStatusCard extends StatelessWidget {
                   children: [
                     Text(
                       state.status == MovementStatus.stationary
-                          ? '🏠 At ${state.placeName}'
-                          : '🚗 Moving (${state.speedKmh.toStringAsFixed(0)} km/h)',
+                          ? 'At ${state.placeName}'
+                          : 'Moving (${state.speedKmh.toStringAsFixed(0)} km/h)',
                       style: GoogleFonts.playfairDisplay(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,

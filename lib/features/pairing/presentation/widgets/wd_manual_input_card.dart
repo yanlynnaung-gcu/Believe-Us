@@ -157,7 +157,7 @@ class WdManualInputCard extends StatelessWidget {
                               SizedBox(width: 8.w),
                               Flexible(
                                 child: Text(
-                                  'Bond & Connect Now ✨',
+                                  'Bond & Connect Now',
                                   style: GoogleFonts.plusJakartaSans(
                                     fontSize: 15.sp,
                                     fontWeight: FontWeight.w700,

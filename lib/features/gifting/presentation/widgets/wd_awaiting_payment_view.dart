@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/utils/zodiac_helper.dart';
 import 'package:thae_nge_lay/features/gifting/domain/models/gift_package.dart';
 import 'package:thae_nge_lay/features/gifting/presentation/controllers/gifting_controller.dart';
 
@@ -100,7 +101,11 @@ class WdAwaitingPaymentView extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Text(session.package.iconEmoji, style: TextStyle(fontSize: 26.sp)),
+                Icon(
+                  ZodiacHelper.milestoneIcon(session.package.iconEmoji),
+                  size: 26.sp,
+                  color: BelieveColors.primary,
+                ),
                 SizedBox(width: 12.w),
                 Expanded(
                   child: Column(

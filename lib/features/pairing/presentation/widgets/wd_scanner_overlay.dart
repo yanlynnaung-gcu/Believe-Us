@@ -91,7 +91,7 @@ void showQrScannerModal(
                     onPressed: () => Navigator.of(bottomSheetContext).pop(),
                   ),
                   Text(
-                    'Scan Partner\'s QR ✨',
+                    'Scan Partner\'s QR',
                     style: GoogleFonts.playfairDisplay(
                       color: Colors.white,
                       fontSize: 18.sp,

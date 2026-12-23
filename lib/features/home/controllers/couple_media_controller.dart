@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:thae_nge_lay/core/errors/global_exception_handler.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/core/utils/image_provider_helper.dart';
@@ -307,8 +308,12 @@ class CoupleMediaController extends _$CoupleMediaController {
             state = state.copyWith(coverPhotoPath: uploadedUrl);
           },
         );
-      } catch (e) {
-        debugPrint('[CoupleMediaController] Exception uploading cover: $e');
+      } catch (e, stackTrace) {
+        GlobalExceptionHandler.logError(
+          e,
+          stackTrace,
+          context: 'CoupleMediaController.updateCoverPhoto',
+        );
       }
     }
   }
@@ -339,8 +344,12 @@ class CoupleMediaController extends _$CoupleMediaController {
                 );
           },
         );
-      } catch (e) {
-        debugPrint('[CoupleMediaController] Exception uploading avatar: $e');
+      } catch (e, stackTrace) {
+        GlobalExceptionHandler.logError(
+          e,
+          stackTrace,
+          context: 'CoupleMediaController.updateUserAvatar',
+        );
       }
     }
   }

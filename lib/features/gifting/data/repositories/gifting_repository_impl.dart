@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/features/gifting/data/datasources/gifting_remote_data_source.dart';
@@ -9,20 +10,21 @@ import 'package:thae_nge_lay/features/gifting/domain/repositories/gifting_reposi
 
 part 'gifting_repository_impl.g.dart';
 
-class GiftingRepositoryImpl implements GiftingRepository {
+class GiftingRepositoryImpl
+    with ExceptionHandlerMixin
+    implements GiftingRepository {
   final GiftingRemoteDataSource _remoteDataSource;
 
   GiftingRepositoryImpl({required GiftingRemoteDataSource remoteDataSource})
       : _remoteDataSource = remoteDataSource;
 
   @override
-  Future<Either<Failure, List<GiftPackage>>> getAvailableGiftPackages() async {
-    try {
-      final list = await _remoteDataSource.getAvailableGiftPackages();
-      return Right(list);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+  Future<Either<Failure, List<GiftPackage>>> getAvailableGiftPackages() {
+    return handleEither(
+      () => _remoteDataSource.getAvailableGiftPackages(),
+      failureFactory: Failure.server,
+      context: 'GiftingRepo.getAvailableGiftPackages',
+    );
   }
 
   @override
@@ -36,11 +38,13 @@ class GiftingRepositoryImpl implements GiftingRepository {
     required String note,
     String? transactionRef,
   }) async {
-    try {
-      if (amountMmK <= 0) {
-        return const Left(Failure.payment('Gift amount must be greater than 0 MMK.'));
-      }
-      final transaction = await _remoteDataSource.initiateAndVerifyPayment(
+    if (amountMmK <= 0) {
+      return const Left(
+        Failure.payment('Gift amount must be greater than 0 MMK.'),
+      );
+    }
+    return handleEither(
+      () => _remoteDataSource.initiateAndVerifyPayment(
         senderId: senderId,
         receiverId: receiverId,
         coupleSpaceId: coupleSpaceId,
@@ -49,43 +53,41 @@ class GiftingRepositoryImpl implements GiftingRepository {
         provider: provider,
         note: note,
         transactionRef: transactionRef,
-      );
-      return Right(transaction);
-    } catch (e) {
-      return Left(Failure.payment(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.payment,
+      context: 'GiftingRepo.initiateAndVerifyPayment',
+      fallbackMessage: 'Failed to process gift payment. Please try again.',
+    );
   }
 
   @override
   Future<Either<Failure, int>> getUnseenGiftsCount({
     required String coupleSpaceId,
     required String receiverId,
-  }) async {
-    try {
-      final count = await _remoteDataSource.getUnseenGiftsCount(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.getUnseenGiftsCount(
         coupleSpaceId: coupleSpaceId,
         receiverId: receiverId,
-      );
-      return Right(count);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+      ),
+      failureFactory: Failure.server,
+      context: 'GiftingRepo.getUnseenGiftsCount',
+    );
   }
 
   @override
   Future<Either<Failure, void>> markGiftsAsSeen({
     required String coupleSpaceId,
     required String receiverId,
-  }) async {
-    try {
-      await _remoteDataSource.markGiftsAsSeen(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.markGiftsAsSeen(
         coupleSpaceId: coupleSpaceId,
         receiverId: receiverId,
-      );
-      return const Right(null);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+      ),
+      failureFactory: Failure.server,
+      context: 'GiftingRepo.markGiftsAsSeen',
+    );
   }
 }
 

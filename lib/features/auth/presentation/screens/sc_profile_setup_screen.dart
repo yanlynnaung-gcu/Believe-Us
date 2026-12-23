@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:thae_nge_lay/core/router/route_names.dart';
 import 'package:thae_nge_lay/core/services/media_picker_service.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/widgets/app_error_dialog.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_controller.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/auth/presentation/widgets/wd_profile_anniversary_picker.dart';
@@ -63,7 +64,7 @@ class ProfileSetupScreen extends HookConsumerWidget {
         initialDate: selectedBirthday.value ?? DateTime(now.year - 22, 1, 1),
         firstDate: DateTime(1960),
         lastDate: now,
-        helpText: 'Select Your Birthday 🎂',
+        helpText: 'Select Your Birthday',
       );
       if (picked != null && context.mounted) {
         selectedBirthday.value = picked;
@@ -77,7 +78,7 @@ class ProfileSetupScreen extends HookConsumerWidget {
         initialDate: selectedAnniversary.value ?? now,
         firstDate: DateTime(2000),
         lastDate: now,
-        helpText: 'Select Anniversary Date 💍',
+        helpText: 'Select Anniversary Date',
       );
       if (picked != null && context.mounted) {
         selectedAnniversary.value = picked;
@@ -89,7 +90,7 @@ class ProfileSetupScreen extends HookConsumerWidget {
       final file = await picker.pickAndCropImage(
         context: context,
         cropType: CropType.circleAvatar,
-        title: 'Choose Profile Photo ✨',
+        title: 'Choose Profile Photo',
       );
       if (file != null && context.mounted) {
         customAvatarFile.value = file;
@@ -132,7 +133,10 @@ class ProfileSetupScreen extends HookConsumerWidget {
           }
         } else {
           final error = ref.read(authControllerProvider).errorMessage;
-          _showFeedback(context, error ?? 'Failed to complete profile.');
+          AppErrorDialog.show(
+            context,
+            error ?? 'Failed to complete profile.',
+          );
         }
       }
     }

@@ -117,7 +117,7 @@ class WdForgotPasswordEmailStep extends StatelessWidget {
                           SizedBox(width: 8.w),
                           Flexible(
                             child: Text(
-                              'Send 6-Digit OTP Code 💌',
+                              'Send 6-Digit OTP Code',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15.sp,

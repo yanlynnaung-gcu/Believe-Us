@@ -243,7 +243,7 @@ class PartnerMapScreen extends HookConsumerWidget {
       backgroundColor: BelieveColors.background,
       appBar: AppBar(
         title: Text(
-          'Where You Are ✨',
+          'Where You Are',
           style: GoogleFonts.playfairDisplay(
             fontSize: 20,
             fontWeight: FontWeight.w700,

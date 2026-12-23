@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:thae_nge_lay/core/theme/app_colors.dart';
+import 'package:thae_nge_lay/core/widgets/app_error_dialog.dart';
 import 'package:thae_nge_lay/features/gifting/domain/models/gift_package.dart';
 import 'package:thae_nge_lay/features/gifting/presentation/controllers/gifting_controller.dart';
 import 'package:thae_nge_lay/features/gifting/presentation/widgets/wd_awaiting_payment_view.dart';
@@ -30,7 +31,7 @@ class GiftSelectionSheet extends HookConsumerWidget {
     final selectedProvider = useState(PaymentProvider.kbzPay);
     final selectedPackageIndex = useState(0);
     final noteController = useTextEditingController(
-      text: 'For my dearest love ❤️',
+      text: 'For my dearest love',
     );
 
     useEffect(() {
@@ -67,12 +68,7 @@ class GiftSelectionSheet extends HookConsumerWidget {
         );
       } else if (next.errorMessage != null &&
           prev?.errorMessage != next.errorMessage) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(next.errorMessage!),
-            backgroundColor: BelieveColors.error,
-          ),
-        );
+        AppErrorDialog.show(context, next.errorMessage!);
       }
     });
 

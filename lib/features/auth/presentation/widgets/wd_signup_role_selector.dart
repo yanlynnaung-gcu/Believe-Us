@@ -48,7 +48,13 @@ class WdSignupRoleSelector extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Text('👦', style: TextStyle(fontSize: 22.sp)),
+                      Icon(
+                        Icons.male_rounded,
+                        size: 24.sp,
+                        color: selectedRole == 'BOYFRIEND'
+                            ? BelieveColors.primaryDark
+                            : BelieveColors.textSecondary,
+                      ),
                       SizedBox(height: 4.h),
                       Text(
                         'Boyfriend',
@@ -85,7 +91,13 @@ class WdSignupRoleSelector extends StatelessWidget {
                   ),
                   child: Column(
                     children: [
-                      Text('👧', style: TextStyle(fontSize: 22.sp)),
+                      Icon(
+                        Icons.female_rounded,
+                        size: 24.sp,
+                        color: selectedRole == 'GIRLFRIEND'
+                            ? BelieveColors.primaryDark
+                            : BelieveColors.textSecondary,
+                      ),
                       SizedBox(height: 4.h),
                       Text(
                         'Girlfriend',

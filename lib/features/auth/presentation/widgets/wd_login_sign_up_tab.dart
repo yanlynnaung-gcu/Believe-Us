@@ -183,7 +183,7 @@ class WdLoginSignUpTab extends HookWidget {
                           SizedBox(width: 8.w),
                           Flexible(
                             child: Text(
-                              'Create Our Love Account ✨',
+                              'Create Our Love Account',
                               overflow: TextOverflow.ellipsis,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 15.sp,

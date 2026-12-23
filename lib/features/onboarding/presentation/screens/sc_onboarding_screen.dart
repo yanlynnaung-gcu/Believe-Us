@@ -20,6 +20,7 @@ class OnboardingScreen extends HookConsumerWidget {
       subtitle:
           'Created exclusively for couples in long distance relationships. A private 1-to-1 dreamy sanctuary for your love.',
       highlightWord: 'Sacred Space',
+      imagePath: 'assets/images/onboarding/onboarding_sacred_space.svg',
       icon: LucideIcons.heart,
       gradientColors: [Color(0xFFFF5E7E), Color(0xFFFF9A9E)],
     ),
@@ -28,6 +29,7 @@ class OnboardingScreen extends HookConsumerWidget {
       subtitle:
           'Mandatory live location sharing, distance gauge, and real-time battery status keep you feeling next to each other always.',
       highlightWord: 'Real-Time Closeness',
+      imagePath: 'assets/images/onboarding/onboarding_live_closeness.svg',
       icon: LucideIcons.mapPin,
       gradientColors: [Color(0xFFFF5E7E), Color(0xFFB892FF)],
     ),
@@ -36,6 +38,7 @@ class OnboardingScreen extends HookConsumerWidget {
       subtitle:
           'Send voice memos, celebrate anniversaries, and gift monetary blessings instantly through Myanmar mobile payments.',
       highlightWord: 'Gift Surprises',
+      imagePath: 'assets/images/onboarding/onboarding_gift_surprises.svg',
       icon: LucideIcons.gift,
       gradientColors: [Color(0xFFD4AF37), Color(0xFFF39C12)],
     ),

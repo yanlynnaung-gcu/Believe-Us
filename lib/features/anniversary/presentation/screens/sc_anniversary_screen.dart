@@ -55,7 +55,7 @@ class AnniversaryScreen extends ConsumerWidget {
           SnackBar(
             content: Text(
               success
-                  ? 'Official anniversary date synced with partner! ❤️'
+                  ? 'Official anniversary date synced with partner!'
                   : 'Failed to update anniversary date.',
             ),
           ),

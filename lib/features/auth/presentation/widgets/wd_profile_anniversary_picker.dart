@@ -57,7 +57,7 @@ class WdProfileAnniversaryPicker extends StatelessWidget {
                         selectedAnniversary != null
                             ? DateFormat('MMMM d, yyyy')
                                 .format(selectedAnniversary!)
-                            : 'Select when your love story began 💍',
+                            : 'Select when your love story began',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 14.sp,
                           color: selectedAnniversary != null

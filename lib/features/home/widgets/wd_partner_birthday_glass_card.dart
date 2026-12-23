@@ -84,7 +84,7 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
                       ],
                     ),
                     Text(
-                      '$dateFormatted • ${zodiac.symbol} ${zodiac.name}',
+                      '$dateFormatted • ${zodiac.name}',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.sp,
                         color: BelieveColors.textSecondary,
@@ -112,8 +112,8 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
                 Center(
                   child: Text(
                     daysUntil == 0
-                        ? '🎉 Today is ${media.partnerName}\'s Birthday!'
-                        : '🎂 Birthday countdown: In $daysUntil Days!',
+                        ? 'Today is ${media.partnerName}\'s Birthday!'
+                        : 'Birthday countdown: In $daysUntil Days!',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w700,
@@ -133,7 +133,7 @@ class PartnerBirthdayGlassCard extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Text(
-                      'Send Gift 🎁',
+                      'Send Gift',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 11.sp,
                         fontWeight: FontWeight.w700,

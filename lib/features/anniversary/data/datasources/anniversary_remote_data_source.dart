@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:uuid/uuid.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/features/anniversary/domain/models/anniversary_milestone.dart';
 
@@ -16,7 +17,9 @@ abstract interface class AnniversaryRemoteDataSource {
   Future<void> deleteMilestone(String milestoneId);
 }
 
-class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
+class AnniversaryRemoteDataSourceImpl
+    with ExceptionHandlerMixin
+    implements AnniversaryRemoteDataSource {
   final Dio? _dio;
   final Uuid _uuid = const Uuid();
 
@@ -51,7 +54,7 @@ class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
                   ? DateTime.parse(json['targetDate'].toString())
                   : DateTime.now(),
               isRecurringAnnual: json['isRecurringAnnual'] as bool? ?? true,
-              iconEmoji: json['iconEmoji'] as String? ?? '❤️',
+              iconEmoji: json['iconEmoji'] as String? ?? 'favorite',
               note: json['note'] as String?,
               category: json['category'] as String? ?? 'Anniversary',
             );
@@ -63,8 +66,9 @@ class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
           _milestonesStore[coupleSpaceId] = capped;
           return capped;
         }
-      } catch (_) {
+      } catch (e, stackTrace) {
         // Fallback to local store on network or mock conditions
+        logError(e, stackTrace, context: 'AnniversaryDS.getMilestones');
       }
     }
 
@@ -123,8 +127,9 @@ class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
           _getList(coupleSpaceId).add(serverMilestone);
           return serverMilestone;
         }
-      } catch (_) {
+      } catch (e, stackTrace) {
         // Fallback to local store on offline
+        logError(e, stackTrace, context: 'AnniversaryDS.addMilestone');
       }
     }
 
@@ -138,7 +143,9 @@ class AnniversaryRemoteDataSourceImpl implements AnniversaryRemoteDataSource {
     if (_dio != null) {
       try {
         await _dio.delete('${ApiEndpoints.milestonesPath}/$milestoneId');
-      } catch (_) {}
+      } catch (e, stackTrace) {
+        logError(e, stackTrace, context: 'AnniversaryDS.deleteMilestone');
+      }
     }
 
     for (final list in _milestonesStore.values) {

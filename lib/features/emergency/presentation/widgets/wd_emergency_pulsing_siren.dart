@@ -101,7 +101,7 @@ class WdEmergencyPulsingSiren extends StatelessWidget {
         Text(
           isSender
               ? 'Emergency Alert Sent!'
-              : '🚨 $senderName Needs Immediate Help!',
+              : '$senderName Needs Immediate Help!',
           textAlign: TextAlign.center,
           style: GoogleFonts.playfairDisplay(
             fontSize: 24.sp,

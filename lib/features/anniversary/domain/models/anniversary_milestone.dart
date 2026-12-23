@@ -10,7 +10,7 @@ abstract class AnniversaryMilestone with _$AnniversaryMilestone {
     required String title,
     required DateTime targetDate,
     @Default(true) bool isRecurringAnnual,
-    @Default('❤️') String iconEmoji,
+    @Default('favorite') String iconEmoji,
     String? note,
     @Default('Anniversary') String category,
   }) = _AnniversaryMilestone;

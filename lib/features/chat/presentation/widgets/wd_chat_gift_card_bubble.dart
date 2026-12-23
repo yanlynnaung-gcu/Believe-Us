@@ -136,7 +136,7 @@ class ChatGiftCardBubble extends StatelessWidget {
                       ),
                       SizedBox(width: 6.w),
                       Text(
-                        'Tap to Open Surprise ✨',
+                        'Tap to Open Surprise',
                         style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.sp,
                           fontWeight: FontWeight.w700,

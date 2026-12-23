@@ -25,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
       backgroundColor: BelieveColors.background,
       appBar: AppBar(
         title: Text(
-          'Settings & Sanctuary ✨',
+          'Settings & Sanctuary',
           style: GoogleFonts.playfairDisplay(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,
@@ -143,7 +143,7 @@ class SettingsScreen extends ConsumerWidget {
                   SnackBar(
                     behavior: SnackBarBehavior.floating,
                     content: Text(
-                      'Love notifications are fully enabled and active ❤️',
+                      'Love notifications are fully enabled and active',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 12.sp,
                         fontWeight: FontWeight.w600,

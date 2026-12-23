@@ -22,7 +22,7 @@ class MediaPickerService {
   Future<File?> pickAndCropImage({
     required BuildContext context,
     required CropType cropType,
-    String title = 'Capture Our Memory ✨',
+    String title = 'Capture Our Memory',
   }) async {
     final source = await showModalBottomSheet<ImageSource>(
       context: context,
@@ -61,7 +61,7 @@ class MediaPickerService {
         compressQuality: 80,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'Crop Memory ✨',
+            toolbarTitle: 'Crop Memory',
             toolbarColor: BelieveColors.primary,
             toolbarWidgetColor: Colors.white,
             activeControlsWidgetColor: BelieveColors.primary,
@@ -75,7 +75,7 @@ class MediaPickerService {
                 : [CropAspectRatioPreset.ratio16x9, CropAspectRatioPreset.ratio4x3],
           ),
           IOSUiSettings(
-            title: 'Crop Memory ✨',
+            title: 'Crop Memory',
             cropStyle: isCircle ? CropStyle.circle : CropStyle.rectangle,
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,

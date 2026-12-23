@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
@@ -11,43 +11,45 @@ import 'package:thae_nge_lay/features/auth/domain/repositories/auth_repository.d
 
 part 'auth_repository_impl.g.dart';
 
-class AuthRepositoryImpl implements AuthRepository {
+class AuthRepositoryImpl with ExceptionHandlerMixin implements AuthRepository {
   final AuthRemoteDataSource _remoteDataSource;
 
   AuthRepositoryImpl({required AuthRemoteDataSource remoteDataSource})
       : _remoteDataSource = remoteDataSource;
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> sendEmailOtp(String email) async {
-    try {
-      final res = await _remoteDataSource.sendEmailOtp(email);
-      return Right(res);
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+  Future<Either<Failure, Map<String, dynamic>>> sendEmailOtp(String email) {
+    return handleEither(
+      () => _remoteDataSource.sendEmailOtp(email),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.sendEmailOtp',
+      fallbackMessage: 'Failed to send verification code. Please try again.',
+    );
   }
 
   @override
   Future<Either<Failure, ({UserProfile user, bool isNewUser})>> verifyEmailOtp({
     required String email,
     required String otp,
-  }) async {
-    try {
-      final res = await _remoteDataSource.verifyEmailOtp(email: email, otp: otp);
-      return Right(res);
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+  }) {
+    return handleEither(
+      () => _remoteDataSource.verifyEmailOtp(email: email, otp: otp),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.verifyEmailOtp',
+      fallbackMessage: 'Verification failed. Please try again.',
+    );
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> sendForgotPasswordOtp(String email) async {
-    try {
-      final res = await _remoteDataSource.sendForgotPasswordOtp(email);
-      return Right(res);
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+  Future<Either<Failure, Map<String, dynamic>>> sendForgotPasswordOtp(
+    String email,
+  ) {
+    return handleEither(
+      () => _remoteDataSource.sendForgotPasswordOtp(email),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.sendForgotPasswordOtp',
+      fallbackMessage: 'Failed to send verification code. Please try again.',
+    );
   }
 
   @override
@@ -55,17 +57,17 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String otp,
     required String newPassword,
-  }) async {
-    try {
-      await _remoteDataSource.resetPassword(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.resetPassword(
         email: email,
         otp: otp,
         newPassword: newPassword,
-      );
-      return const Right(null);
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.resetPassword',
+      fallbackMessage: 'Failed to reset password. Please try again.',
+    );
   }
 
   @override
@@ -76,23 +78,20 @@ class AuthRepositoryImpl implements AuthRepository {
     required String role,
     DateTime? birthday,
     File? avatarFile,
-  }) async {
-    try {
-      final user = await _remoteDataSource.register(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.register(
         email: email,
         password: password,
         displayName: displayName,
         role: role,
         birthday: birthday,
         avatarFile: avatarFile,
-      );
-      return Right(user);
-    } on DioException catch (e) {
-      final errorMsg = _extractErrorMessage(e) ?? 'Registration failed. Please check inputs.';
-      return Left(Failure.auth(errorMsg));
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.register',
+      fallbackMessage: 'Registration failed. Please check inputs.',
+    );
   }
 
   @override
@@ -101,72 +100,66 @@ class AuthRepositoryImpl implements AuthRepository {
     required String password,
     String? deviceId,
     String? deviceName,
-  }) async {
-    try {
-      final user = await _remoteDataSource.login(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.login(
         email: email,
         password: password,
         deviceId: deviceId,
         deviceName: deviceName,
-      );
-      return Right(user);
-    } on DioException catch (e) {
-      final errorMsg = _extractErrorMessage(e) ?? 'Invalid email or password.';
-      return Left(Failure.auth(errorMsg));
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.login',
+      fallbackMessage: 'Invalid email or password.',
+    );
   }
 
   @override
   Future<Either<Failure, UserProfile>> signInWithGoogle({
     String? role,
     DateTime? birthday,
-  }) async {
-    try {
-      final user = await _remoteDataSource.signInWithGoogle(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.signInWithGoogle(
         role: role,
         birthday: birthday,
-      );
-      return Right(user);
-    } on DioException catch (e) {
-      final errorMsg = _extractErrorMessage(e) ?? 'Google Sign-In failed.';
-      return Left(Failure.auth(errorMsg));
-    } catch (e) {
-      return Left(Failure.auth(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.auth,
+      context: 'AuthRepo.signInWithGoogle',
+      fallbackMessage: 'Google Sign-In failed.',
+    );
   }
 
   @override
   Future<Either<Failure, String>> uploadAvatar({
     required String userId,
     required File avatarFile,
-  }) async {
-    try {
-      final url = await _remoteDataSource.uploadAvatar(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.uploadAvatar(
         userId: userId,
         avatarFile: avatarFile,
-      );
-      return Right(url);
-    } catch (e) {
-      return Left(Failure.server(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.server,
+      context: 'AuthRepo.uploadAvatar',
+      fallbackMessage: 'Failed to upload profile photo. Please try again.',
+    );
   }
 
   @override
   Future<Either<Failure, String>> uploadCoverPhoto({
     required String coupleSpaceId,
     required File coverFile,
-  }) async {
-    try {
-      final url = await _remoteDataSource.uploadCoverPhoto(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.uploadCoverPhoto(
         coupleSpaceId: coupleSpaceId,
         coverFile: coverFile,
-      );
-      return Right(url);
-    } catch (e) {
-      return Left(Failure.server(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.server,
+      context: 'AuthRepo.uploadCoverPhoto',
+      fallbackMessage: 'Failed to upload cover photo. Please try again.',
+    );
   }
 
   @override
@@ -177,43 +170,29 @@ class AuthRepositoryImpl implements AuthRepository {
     DateTime? birthday,
     String? avatarUrl,
     DateTime? anniversaryDate,
-  }) async {
-    try {
-      final user = await _remoteDataSource.updateProfile(
+  }) {
+    return handleEither(
+      () => _remoteDataSource.updateProfile(
         userId: userId,
         displayName: displayName,
         role: role,
         birthday: birthday,
         avatarUrl: avatarUrl,
         anniversaryDate: anniversaryDate,
-      );
-      return Right(user);
-    } catch (e) {
-      return Left(Failure.server(e.toString().replaceAll('Exception: ', '')));
-    }
+      ),
+      failureFactory: Failure.server,
+      context: 'AuthRepo.updateProfile',
+      fallbackMessage: 'Failed to update profile. Please try again.',
+    );
   }
 
   @override
-  Future<Either<Failure, void>> signOut() async {
-    try {
-      await _remoteDataSource.signOut();
-      return const Right(null);
-    } catch (e) {
-      return Left(Failure.unexpected(e.toString()));
-    }
-  }
-
-  String? _extractErrorMessage(DioException e) {
-    if (e.response?.data is Map) {
-      final data = e.response!.data as Map;
-      if (data['message'] != null) {
-        return data['message'].toString();
-      }
-      if (data['error'] != null) {
-        return data['error'].toString();
-      }
-    }
-    return e.message;
+  Future<Either<Failure, void>> signOut() {
+    return handleEither(
+      () => _remoteDataSource.signOut(),
+      failureFactory: Failure.unexpected,
+      context: 'AuthRepo.signOut',
+    );
   }
 }
 

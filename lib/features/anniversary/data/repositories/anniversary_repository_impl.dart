@@ -1,5 +1,6 @@
 import 'package:fpdart/fpdart.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/features/anniversary/data/datasources/anniversary_remote_data_source.dart';
@@ -8,22 +9,24 @@ import 'package:thae_nge_lay/features/anniversary/domain/repositories/anniversar
 
 part 'anniversary_repository_impl.g.dart';
 
-class AnniversaryRepositoryImpl implements AnniversaryRepository {
+class AnniversaryRepositoryImpl
+    with ExceptionHandlerMixin
+    implements AnniversaryRepository {
   final AnniversaryRemoteDataSource _remoteDataSource;
 
-  AnniversaryRepositoryImpl(
-      {required AnniversaryRemoteDataSource remoteDataSource})
-      : _remoteDataSource = remoteDataSource;
+  AnniversaryRepositoryImpl({
+    required AnniversaryRemoteDataSource remoteDataSource,
+  }) : _remoteDataSource = remoteDataSource;
 
   @override
   Future<Either<Failure, List<AnniversaryMilestone>>> getMilestones(
-      String coupleSpaceId) async {
-    try {
-      final list = await _remoteDataSource.getMilestones(coupleSpaceId);
-      return Right(list);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+    String coupleSpaceId,
+  ) {
+    return handleEither(
+      () => _remoteDataSource.getMilestones(coupleSpaceId),
+      failureFactory: Failure.server,
+      context: 'AnniversaryRepo.getMilestones',
+    );
   }
 
   @override
@@ -35,32 +38,30 @@ class AnniversaryRepositoryImpl implements AnniversaryRepository {
     required String iconEmoji,
     String? note,
   }) async {
-    try {
-      if (title.trim().isEmpty) {
-        return const Left(Failure.unexpected('Please enter a milestone title.'));
-      }
-      final milestone = await _remoteDataSource.addMilestone(
+    if (title.trim().isEmpty) {
+      return const Left(Failure.unexpected('Please enter a milestone title.'));
+    }
+    return handleEither(
+      () => _remoteDataSource.addMilestone(
         coupleSpaceId: coupleSpaceId,
         title: title,
         targetDate: targetDate,
         isRecurringAnnual: isRecurringAnnual,
         iconEmoji: iconEmoji,
         note: note,
-      );
-      return Right(milestone);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+      ),
+      failureFactory: Failure.server,
+      context: 'AnniversaryRepo.addMilestone',
+    );
   }
 
   @override
-  Future<Either<Failure, void>> deleteMilestone(String milestoneId) async {
-    try {
-      await _remoteDataSource.deleteMilestone(milestoneId);
-      return const Right(null);
-    } catch (e) {
-      return Left(Failure.server(e.toString()));
-    }
+  Future<Either<Failure, void>> deleteMilestone(String milestoneId) {
+    return handleEither(
+      () => _remoteDataSource.deleteMilestone(milestoneId),
+      failureFactory: Failure.server,
+      context: 'AnniversaryRepo.deleteMilestone',
+    );
   }
 }
 

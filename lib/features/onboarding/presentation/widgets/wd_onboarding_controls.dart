@@ -67,7 +67,7 @@ class WdOnboardingControls extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      isLastPage ? 'Begin Our Journey ✨' : 'Continue',
+                      isLastPage ? 'Begin Our Journey' : 'Continue',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 15.sp,
                         fontWeight: FontWeight.w700,

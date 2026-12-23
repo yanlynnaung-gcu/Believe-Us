@@ -51,52 +51,60 @@ class LocationPermissionRequiredScreen extends HookConsumerWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Pulsing Radar / Pin Container
-              AnimatedBuilder(
-                animation: pulseController,
-                builder: (context, child) {
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        width: 190.w * (0.8 + 0.2 * pulseController.value),
-                        height: 190.w * (0.8 + 0.2 * pulseController.value),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: BelieveColors.primary
-                              .withValues(alpha: 0.15 * (1 - pulseController.value)),
+              // Fixed bounding box keeps all widgets below completely stable
+              SizedBox(
+                width: 190.w,
+                height: 190.w,
+                child: AnimatedBuilder(
+                  animation: pulseController,
+                  child: Container(
+                    width: 130.w,
+                    height: 130.w,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: BelieveColors.romanticSunsetGradient,
+                      boxShadow: [
+                        BoxShadow(
+                          color: BelieveColors.primary.withValues(alpha: 0.3),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
                         ),
+                      ],
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        LucideIcons.mapPin,
+                        size: 52,
+                        color: Colors.white,
                       ),
-                      Container(
-                        width: 130.w,
-                        height: 130.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: BelieveColors.romanticSunsetGradient,
-                          boxShadow: [
-                            BoxShadow(
-                              color: BelieveColors.primary.withValues(alpha: 0.3),
-                              blurRadius: 24,
-                              offset: const Offset(0, 8),
+                    ),
+                  ),
+                  builder: (context, child) {
+                    final pulseSize =
+                        190.w * (0.8 + 0.2 * pulseController.value);
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: pulseSize,
+                          height: pulseSize,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: BelieveColors.primary.withValues(
+                              alpha: 0.15 * (1 - pulseController.value),
                             ),
-                          ],
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            LucideIcons.mapPin,
-                            size: 52,
-                            color: Colors.white,
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        child!,
+                      ],
+                    );
+                  },
+                ),
               ),
               SizedBox(height: 36.h),
 
               Text(
-                'Sacred Presence ✨',
+                'Sacred Presence',
                 textAlign: TextAlign.center,
                 style: GoogleFonts.playfairDisplay(
                   fontSize: 26.sp,
@@ -180,7 +188,7 @@ class LocationPermissionRequiredScreen extends HookConsumerWidget {
                             ),
                           )
                         : Text(
-                            'Enable Location & GPS 💕',
+                            'Enable Location & GPS',
                             style: GoogleFonts.plusJakartaSans(
                               fontSize: 16.sp,
                               fontWeight: FontWeight.w700,

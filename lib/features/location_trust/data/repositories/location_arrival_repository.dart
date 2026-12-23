@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:fpdart/fpdart.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/errors/failure.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/features/location_trust/data/datasources/initial_location_trust_data.dart';
@@ -9,7 +10,7 @@ import 'package:thae_nge_lay/features/location_trust/domain/partner_location_arr
 import 'package:thae_nge_lay/features/location_trust/domain/trusted_place_model.dart';
 import 'package:thae_nge_lay/features/notifications/service/fcm_notification_service.dart';
 
-class LocationArrivalRepository {
+class LocationArrivalRepository with ExceptionHandlerMixin {
   final Dio _dio;
   final FcmNotificationService _fcmService;
   final SmartArrivalEngine _arrivalEngine;
@@ -55,15 +56,25 @@ class LocationArrivalRepository {
       return left(
         Failure.server('Unexpected server response: ${response.statusCode}'),
       );
-    } on DioException catch (dioErr) {
+    } on DioException catch (dioErr, stackTrace) {
+      logError(dioErr, stackTrace, context: 'LocationRepo.getTodayArrivalLogs');
       if (_cachedArrivalLogs.isNotEmpty) {
         return right(List.unmodifiable(_cachedArrivalLogs.reversed));
       }
       return left(
-        Failure.server('Failed to reach location service: ${dioErr.message}'),
+        mapToFailure(
+          dioErr,
+          fallbackMessage: 'Failed to reach location service.',
+        ),
       );
-    } catch (e) {
-      return left(Failure.server('Failed to retrieve arrival logs: $e'));
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'LocationRepo.getTodayArrivalLogs');
+      return left(
+        mapToFailure(
+          e,
+          fallbackMessage: 'Failed to retrieve arrival logs.',
+        ),
+      );
     }
   }
 
@@ -84,15 +95,25 @@ class LocationArrivalRepository {
       return left(
         Failure.server('Unexpected server response: ${response.statusCode}'),
       );
-    } on DioException catch (dioErr) {
+    } on DioException catch (dioErr, stackTrace) {
+      logError(dioErr, stackTrace, context: 'LocationRepo.getTrustedPlaces');
       if (_cachedTrustedPlaces.isNotEmpty) {
         return right(List.unmodifiable(_cachedTrustedPlaces));
       }
       return left(
-        Failure.server('Failed to fetch trusted places: ${dioErr.message}'),
+        mapToFailure(
+          dioErr,
+          fallbackMessage: 'Failed to fetch trusted places.',
+        ),
       );
-    } catch (e) {
-      return left(Failure.server('Failed to retrieve trusted places: $e'));
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'LocationRepo.getTrustedPlaces');
+      return left(
+        mapToFailure(
+          e,
+          fallbackMessage: 'Failed to retrieve trusted places.',
+        ),
+      );
     }
   }
 
@@ -131,7 +152,8 @@ class LocationArrivalRepository {
       return left(
         Failure.server('Failed to save place: ${response.statusCode}'),
       );
-    } on DioException catch (_) {
+    } on DioException catch (dioErr, stackTrace) {
+      logError(dioErr, stackTrace, context: 'LocationRepo.addTrustedPlace');
       final fallback = TrustedPlaceModel(
         id: 'place-${DateTime.now().millisecondsSinceEpoch}',
         name: name,
@@ -145,8 +167,14 @@ class LocationArrivalRepository {
       );
       _cachedTrustedPlaces.add(fallback);
       return right(fallback);
-    } catch (e) {
-      return left(Failure.server('Failed to save trusted place: $e'));
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'LocationRepo.addTrustedPlace');
+      return left(
+        mapToFailure(
+          e,
+          fallbackMessage: 'Failed to save trusted place.',
+        ),
+      );
     }
   }
 
@@ -181,7 +209,12 @@ class LocationArrivalRepository {
         return right(arrivalLog);
       }
       return left(Failure.server('Heartbeat failed: ${response.statusCode}'));
-    } on DioException catch (_) {
+    } on DioException catch (dioErr, stackTrace) {
+      logError(
+        dioErr,
+        stackTrace,
+        context: 'LocationRepo.processLocationHeartbeat',
+      );
       return _arrivalEngine.processLocalHeartbeat(
         partnerId: partnerId,
         partnerName: partnerName,
@@ -193,8 +226,11 @@ class LocationArrivalRepository {
         cachedTrustedPlaces: _cachedTrustedPlaces,
         cachedArrivalLogs: _cachedArrivalLogs,
       );
-    } catch (e) {
-      return left(Failure.server('Arrival tracking error: $e'));
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'LocationRepo.processLocationHeartbeat');
+      return left(
+        mapToFailure(e, fallbackMessage: 'Arrival tracking error.'),
+      );
     }
   }
 
@@ -209,18 +245,22 @@ class LocationArrivalRepository {
       _fcmService.triggerTextMessagePush(
         senderName: 'You',
         previewText:
-            '💌 Sent a sweet heart: "Have you reached safely, my love?"',
+            'Sent a sweet heart: "Have you reached safely, my love?"',
       );
       return right(unit);
-    } on DioException catch (_) {
+    } on DioException catch (dioErr, stackTrace) {
+      logError(dioErr, stackTrace, context: 'LocationRepo.sendReachedSafelyNudge');
       _fcmService.triggerTextMessagePush(
         senderName: 'You',
         previewText:
-            '💌 Sent a sweet heart: "Have you reached safely, my love?"',
+            'Sent a sweet heart: "Have you reached safely, my love?"',
       );
       return right(unit);
-    } catch (e) {
-      return left(Failure.server('Failed to send safety nudge: $e'));
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'LocationRepo.sendReachedSafelyNudge');
+      return left(
+        mapToFailure(e, fallbackMessage: 'Failed to send safety nudge.'),
+      );
     }
   }
 }

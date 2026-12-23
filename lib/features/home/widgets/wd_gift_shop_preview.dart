@@ -45,7 +45,7 @@ class WdGiftShopPreview extends StatelessWidget {
           SizedBox(height: 24.h),
           ElevatedButton(
             onPressed: onOpenGiftingSheet,
-            child: const Text('Open Gift Selection Sheet ✨'),
+            child: const Text('Open Gift Selection Sheet'),
           ),
         ],
       ),

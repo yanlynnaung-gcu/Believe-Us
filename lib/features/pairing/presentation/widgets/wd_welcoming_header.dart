@@ -48,7 +48,7 @@ class WdWelcomingHeader extends StatelessWidget {
         ),
         SizedBox(height: 8.h),
         Text(
-          'Soul Connection ✨',
+          'Soul Connection',
           style: GoogleFonts.playfairDisplay(
             fontSize: 22.sp,
             fontWeight: FontWeight.w800,

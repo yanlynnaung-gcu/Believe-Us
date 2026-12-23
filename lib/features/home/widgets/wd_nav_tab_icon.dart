@@ -115,7 +115,7 @@ class WdNavTabIcon extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    '🚗 Moving',
+                    'Moving',
                     style: GoogleFonts.plusJakartaSans(
                       fontSize: 8.sp,
                       fontWeight: FontWeight.w800,
@@ -131,7 +131,7 @@ class WdNavTabIcon extends StatelessWidget {
       );
     }
 
-    // Tab 3: Moments / Surprise Gift -> Sparkling Gold/Ruby Gift Box Badge (🎁)
+    // Tab 3: Moments / Surprise Gift -> Sparkling Gold/Ruby Gift Box Badge
     if (index == 3) {
       if (unseenGiftsCount <= 0) return baseIcon;
 
@@ -164,9 +164,10 @@ class WdNavTabIcon extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Text(
-                      '🎁',
-                      style: TextStyle(fontSize: 9.sp),
+                    child: Icon(
+                      Icons.card_giftcard_rounded,
+                      size: 10.r,
+                      color: Colors.white,
                     ),
                   ),
                 );

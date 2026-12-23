@@ -42,7 +42,7 @@ class WdLoginHeader extends StatelessWidget {
         ),
         SizedBox(height: 4.h),
         Text(
-          'Your Private 1-to-1 Couple Sanctuary ✨',
+          'Your Private 1-to-1 Couple Sanctuary',
           style: GoogleFonts.plusJakartaSans(
             fontSize: 13.sp,
             color: BelieveColors.textSecondary,

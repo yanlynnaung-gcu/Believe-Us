@@ -36,7 +36,7 @@ class WdEmergencyLocationBadge extends StatelessWidget {
               Expanded(
                 child: Text(
                   activeAlert?.message ??
-                      '🚨 EMERGENCY SOS: Immediate assistance required!',
+                      'EMERGENCY SOS: Immediate assistance required!',
                   style: GoogleFonts.plusJakartaSans(
                     fontSize: 13.sp,
                     fontWeight: FontWeight.w600,

@@ -92,7 +92,7 @@ class ContactUsScreen extends HookWidget {
             SizedBox(width: 10.w),
             Expanded(
               child: Text(
-                'Could not launch $label directly. Copied "$text" to clipboard! ❤️',
+                'Could not launch $label directly. Copied "$text" to clipboard!',
                 style: GoogleFonts.plusJakartaSans(
                   fontSize: 12.sp,
                   fontWeight: FontWeight.w700,
@@ -125,7 +125,7 @@ class ContactUsScreen extends HookWidget {
             ),
             SizedBox(width: 8.w),
             Text(
-              '$label copied to clipboard! ✨',
+              '$label copied to clipboard!',
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.sp,
                 fontWeight: FontWeight.w600,
@@ -147,7 +147,7 @@ class ContactUsScreen extends HookWidget {
       backgroundColor: BelieveColors.background,
       appBar: AppBar(
         title: Text(
-          'Contact Us ✨',
+          'Contact Us',
           style: GoogleFonts.playfairDisplay(
             fontSize: 20.sp,
             fontWeight: FontWeight.w700,

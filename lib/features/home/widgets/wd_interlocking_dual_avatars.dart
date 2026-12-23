@@ -37,7 +37,7 @@ class InterlockingDualAvatars extends ConsumerWidget {
                           .pickAndCropImage(
                             context: context,
                             cropType: CropType.circleAvatar,
-                            title: 'Update Your Avatar ✨',
+                            title: 'Update Your Avatar',
                           );
                       if (file != null) {
                         ref
@@ -166,7 +166,11 @@ class InterlockingDualAvatars extends ConsumerWidget {
                   ),
                 ),
                 SizedBox(width: 4.w),
-                const Text('❤️'),
+                Icon(
+                  Icons.favorite_rounded,
+                  size: 16.r,
+                  color: BelieveColors.primary,
+                ),
               ],
             ),
           ),

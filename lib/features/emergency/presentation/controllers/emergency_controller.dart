@@ -47,7 +47,7 @@ class EmergencyController extends _$EmergencyController {
       },
       onTriplePress: () {
         triggerEmergencySOS(
-          message: '🚨 EMERGENCY SOS! Physical Volume Up pressed 3 times!',
+          message: 'EMERGENCY SOS! Physical Volume Up pressed 3 times!',
         );
       },
     );
@@ -161,7 +161,7 @@ class EmergencyController extends _$EmergencyController {
     final loc = await _resolveLocation();
     final distressMsg = (message != null && message.trim().isNotEmpty)
         ? message.trim()
-        : '🚨 EMERGENCY SOS: Immediate assistance required!';
+        : 'EMERGENCY SOS: Immediate assistance required!';
 
     final auth = ref.read(authStateProvider);
     final coupleSpaceId = auth?.coupleSpaceId ?? '';

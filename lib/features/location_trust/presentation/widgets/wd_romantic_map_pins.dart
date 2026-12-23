@@ -90,7 +90,7 @@ class WdRomanticHeartPinsOverlay extends StatelessWidget {
                       ],
                     ),
                     child: Text(
-                      '$partnerName ❤️',
+                      partnerName,
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,
@@ -146,7 +146,7 @@ class WdRomanticHeartPinsOverlay extends StatelessWidget {
                       ],
                     ),
                     child: Text(
-                      'You 💜',
+                      'You',
                       style: GoogleFonts.plusJakartaSans(
                         fontSize: 10.sp,
                         fontWeight: FontWeight.w700,

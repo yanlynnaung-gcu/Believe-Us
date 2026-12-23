@@ -50,7 +50,7 @@ class EmergencySOSModel {
       latitude: (json['latitude'] as num?)?.toDouble() ?? 0.0,
       longitude: (json['longitude'] as num?)?.toDouble() ?? 0.0,
       timestamp: parsedTime,
-      message: json['message']?.toString() ?? '🚨 EMERGENCY SOS Triggered!',
+      message: json['message']?.toString() ?? 'EMERGENCY SOS Triggered!',
       address: json['address']?.toString() ?? '',
       status: json['status']?.toString() ?? 'ACTIVE_EMERGENCY',
       isSender: isSender,

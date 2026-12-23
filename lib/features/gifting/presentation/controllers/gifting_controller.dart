@@ -1,4 +1,5 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/features/auth/presentation/controllers/auth_state_notifier.dart';
 import 'package:thae_nge_lay/features/gifting/data/repositories/gifting_repository_impl.dart';
 import 'package:thae_nge_lay/features/gifting/data/services/gifting_payment_intent_service.dart';
@@ -12,7 +13,8 @@ export 'gifting_ui_state.dart';
 part 'gifting_controller.g.dart';
 
 @riverpod
-class GiftingController extends _$GiftingController {
+class GiftingController extends _$GiftingController
+    with ExceptionHandlerMixin {
   void Function()? _closeKeepAlive;
 
   @override
@@ -25,11 +27,13 @@ class GiftingController extends _$GiftingController {
 
   (String, String) _getPartnerIds() {
     final user = ref.read(authStateProvider);
-    if (user == null) throw Exception('Please sign in first.');
+    if (user == null) throw const AppException('Please sign in first.');
     final partnerId = user.partnerId;
     final spaceId = user.coupleSpaceId;
     if (partnerId == null || spaceId == null) {
-      throw Exception('Please pair with your partner before sending gifts.');
+      throw const AppException(
+        'Please pair with your partner before sending gifts.',
+      );
     }
     return (partnerId, spaceId);
   }
@@ -48,7 +52,7 @@ class GiftingController extends _$GiftingController {
       partnerId = ids.$1;
       coupleSpaceId = ids.$2;
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(errorMessage: parseError(e));
       return null;
     }
 
@@ -192,7 +196,7 @@ class GiftingController extends _$GiftingController {
       partnerId = ids.$1;
       coupleSpaceId = ids.$2;
     } catch (e) {
-      state = state.copyWith(errorMessage: e.toString().replaceAll('Exception: ', ''));
+      state = state.copyWith(errorMessage: parseError(e));
       return null;
     }
 

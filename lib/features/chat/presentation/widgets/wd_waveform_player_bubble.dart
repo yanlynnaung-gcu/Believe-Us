@@ -171,7 +171,11 @@ class WaveformPlayerBubble extends HookConsumerWidget {
               Positioned(
                 top: -16.h,
                 right: 0,
-                child: const Text('💖')
+                child: Icon(
+                  Icons.favorite_rounded,
+                  size: 18.r,
+                  color: BelieveColors.primary,
+                )
                     .animate()
                     .moveY(begin: 0, end: -20, duration: 800.ms)
                     .fadeOut(duration: 800.ms),

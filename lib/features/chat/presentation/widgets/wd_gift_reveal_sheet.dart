@@ -25,7 +25,7 @@ class WdGiftRevealSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final amount = giftData['amount'] ?? '50,000 MMK';
     final provider = giftData['provider'] ?? 'KBZPay';
-    final note = giftData['note'] ?? 'For my beloved darling ❤️';
+    final note = giftData['note'] ?? 'For my beloved darling';
     final packageName = giftData['packageName'] ?? 'Romantic Monetary Gift';
     final isKBZ = provider == 'KBZPay';
 
@@ -68,7 +68,7 @@ class WdGiftRevealSheet extends StatelessWidget {
               ),
           SizedBox(height: 18.h),
           Text(
-            'Gift Received with Love! ✨',
+            'Gift Received with Love!',
             style: GoogleFonts.playfairDisplay(
               fontSize: 22.sp,
               fontWeight: FontWeight.w800,
@@ -152,7 +152,7 @@ class WdGiftRevealSheet extends StatelessWidget {
           SizedBox(height: 24.h),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Thank You, My Love ❤️'),
+            child: const Text('Thank You, My Love'),
           ),
         ],
       ),

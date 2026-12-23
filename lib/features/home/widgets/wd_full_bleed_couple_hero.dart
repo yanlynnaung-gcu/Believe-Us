@@ -86,7 +86,7 @@ class FullBleedCoupleHero extends ConsumerWidget {
                             ),
                             SizedBox(width: 8.w),
                             Text(
-                              '❤️ Thae Thae - Sanctuary of Love',
+                              'Thae Thae - Sanctuary of Love',
                               style: GoogleFonts.plusJakartaSans(
                                 fontWeight: FontWeight.w700,
                                 color: BelieveColors.textPrimary,
@@ -182,7 +182,7 @@ class FullBleedCoupleHero extends ConsumerWidget {
                         .pickAndCropImage(
                           context: context,
                           cropType: CropType.coverPhoto,
-                          title: 'Update Couple Cover Photo ✨',
+                          title: 'Update Couple Cover Photo',
                         );
                     if (file != null) {
                       ref

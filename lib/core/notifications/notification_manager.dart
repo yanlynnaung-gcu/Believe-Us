@@ -186,7 +186,7 @@ class NotificationManager {
   Future<void> showHeadsUpBannerFromRemoteMessage(RemoteMessage message) async {
     final title = message.notification?.title ??
         message.data['title'] ??
-        '❤️ Thae Thae Alert';
+        'Thae Thae Alert';
     final body = message.notification?.body ??
         message.data['body'] ??
         'You have a new sacred alert from your partner.';
@@ -263,8 +263,8 @@ class NotificationManager {
     required String senderName,
     String? note,
   }) async {
-    final title = '🎉 Gift Received via $provider!';
-    final body = '$senderName just surprised you with $amount ❤️';
+    final title = 'Gift Received via $provider!';
+    final body = '$senderName just surprised you with $amount';
     final data = {
       'route': AppRoutes.chat,
       'type': 'GIFT_RECEIVED',
@@ -290,8 +290,8 @@ class NotificationManager {
   }) async {
     final isVoice = (type ?? '').toLowerCase() == 'voice';
     final title = isVoice
-        ? '🎙️ $senderName sent a voice message'
-        : '❤️ $senderName sent a love note';
+        ? '$senderName sent a voice message'
+        : '$senderName sent a love note';
     final body = isVoice ? 'Tap to listen to your partner\'s voice right now.' : message;
 
     final data = {
@@ -314,7 +314,7 @@ class NotificationManager {
     required String partnerName,
     required String placeName,
   }) async {
-    final title = '📍 $partnerName arrived safely at $placeName';
+    final title = '$partnerName arrived safely at $placeName';
     const body = 'Location check-in confirmed across your sacred connection.';
 
     final data = {
@@ -337,7 +337,7 @@ class NotificationManager {
     required String partnerName,
     required String coupleSpaceId,
   }) async {
-    const title = '💍 Sacred Bond Connected!';
+    const title = 'Sacred Bond Connected!';
     final body = 'You and $partnerName are now officially paired in space #$coupleSpaceId.';
 
     final data = {

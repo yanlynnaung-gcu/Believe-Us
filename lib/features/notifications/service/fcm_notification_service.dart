@@ -85,7 +85,7 @@ class FcmNotificationService {
     _dispatch(
       CoupleNotification(
         id: 'notif_${_uuid.v4().substring(0, 8)}',
-        title: '❤️ $senderName sent a love note',
+        title: '$senderName sent a love note',
         body: previewText,
         type: NotificationType.textMessage,
         createdAt: DateTime.now(),
@@ -101,7 +101,7 @@ class FcmNotificationService {
     _dispatch(
       CoupleNotification(
         id: 'notif_${_uuid.v4().substring(0, 8)}',
-        title: '🎙️ $senderName sent a voice message ($durationSeconds s)',
+        title: '$senderName sent a voice message ($durationSeconds s)',
         body: 'Tap to listen to your partner\'s voice right now.',
         type: NotificationType.voiceMessage,
         createdAt: DateTime.now(),
@@ -118,8 +118,8 @@ class FcmNotificationService {
     _dispatch(
       CoupleNotification(
         id: 'notif_${_uuid.v4().substring(0, 8)}',
-        title: '🎉 Gift Received via $provider!',
-        body: '$senderName just surprised you with $amount ❤️',
+        title: 'Gift Received via $provider!',
+        body: '$senderName just surprised you with $amount',
         type: NotificationType.giftReceived,
         createdAt: DateTime.now(),
       ),
@@ -134,7 +134,7 @@ class FcmNotificationService {
     _dispatch(
       CoupleNotification(
         id: 'notif_${_uuid.v4().substring(0, 8)}',
-        title: '📍 $partnerName arrived safely at $placeName',
+        title: '$partnerName arrived safely at $placeName',
         body: 'Location check-in confirmed across your sacred connection.',
         type: NotificationType.locationArrival,
         createdAt: DateTime.now(),
@@ -148,13 +148,13 @@ class FcmNotificationService {
     required int daysRemaining,
   }) {
     final dayLabel = daysRemaining == 0
-        ? 'TODAY is the day! Celebrate your bond ❤️'
+        ? 'TODAY is the day! Celebrate your bond'
         : 'Only $daysRemaining days left to celebrate!';
 
     _dispatch(
       CoupleNotification(
         id: 'notif_${_uuid.v4().substring(0, 8)}',
-        title: '💍 Upcoming Milestone: $title',
+        title: 'Upcoming Milestone: $title',
         body: dayLabel,
         type: NotificationType.anniversaryReminder,
         createdAt: DateTime.now(),

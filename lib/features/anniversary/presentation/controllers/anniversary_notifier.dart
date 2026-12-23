@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:thae_nge_lay/core/errors/global_exception_handler.dart';
 import 'package:thae_nge_lay/core/network/websocket_sync_service.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/core/utils/anniversary_date_utils.dart';
@@ -172,8 +173,12 @@ class AnniversaryNotifier extends _$AnniversaryNotifier {
           await _loadMilestones();
         },
       );
-    } catch (e) {
-      debugPrint('[AnniversaryNotifier] Error syncing anniversary from backend: $e');
+    } catch (e, stackTrace) {
+      GlobalExceptionHandler.logError(
+        e,
+        stackTrace,
+        context: 'AnniversaryNotifier.syncFromBackend',
+      );
       await _loadMilestones();
     }
   }
@@ -292,8 +297,12 @@ class AnniversaryNotifier extends _$AnniversaryNotifier {
           return true;
         },
       );
-    } catch (e) {
-      debugPrint('[AnniversaryNotifier] Error updating anniversary date: $e');
+    } catch (e, stackTrace) {
+      GlobalExceptionHandler.logError(
+        e,
+        stackTrace,
+        context: 'AnniversaryNotifier.updateAnniversaryDate',
+      );
       return false;
     }
   }

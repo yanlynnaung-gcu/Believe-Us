@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:thae_nge_lay/core/errors/exception_handler_mixin.dart';
 import 'package:thae_nge_lay/core/network/api_client.dart';
 import 'package:thae_nge_lay/core/storage/local_storage_service.dart';
 import 'package:thae_nge_lay/features/auth/data/datasources/auth_otp_remote_service.dart';
@@ -8,7 +9,9 @@ import 'package:thae_nge_lay/features/auth/data/datasources/auth_profile_remote_
 import 'package:thae_nge_lay/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:thae_nge_lay/features/auth/domain/models/user_profile.dart';
 
-class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
+class AuthRemoteDataSourceImpl
+    with ExceptionHandlerMixin
+    implements AuthRemoteDataSource {
   final Dio _dio;
   final LocalStorageService _storage;
   final GoogleSignIn _googleSignIn;
@@ -34,39 +37,33 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   @override
-  Future<Map<String, dynamic>> sendEmailOtp(String email) async {
-    try {
-      return await _otpService.sendEmailOtp(email);
-    } on DioException catch (e) {
-      throw Exception(_extractErrorMessage(e));
-    } catch (e) {
-      throw Exception('Failed to send verification code: $e');
-    }
+  Future<Map<String, dynamic>> sendEmailOtp(String email) {
+    return handleException(
+      () => _otpService.sendEmailOtp(email),
+      context: 'Auth.sendEmailOtp',
+      fallbackMessage: 'Failed to send verification code. Please try again.',
+    );
   }
 
   @override
   Future<({UserProfile user, bool isNewUser})> verifyEmailOtp({
     required String email,
     required String otp,
-  }) async {
-    try {
-      return await _otpService.verifyEmailOtp(email: email, otp: otp);
-    } on DioException catch (e) {
-      throw Exception(_extractErrorMessage(e));
-    } catch (e) {
-      throw Exception('Verification failed: $e');
-    }
+  }) {
+    return handleException(
+      () => _otpService.verifyEmailOtp(email: email, otp: otp),
+      context: 'Auth.verifyEmailOtp',
+      fallbackMessage: 'Verification failed. Please try again.',
+    );
   }
 
   @override
-  Future<Map<String, dynamic>> sendForgotPasswordOtp(String email) async {
-    try {
-      return await _otpService.sendForgotPasswordOtp(email);
-    } on DioException catch (e) {
-      throw Exception(_extractErrorMessage(e));
-    } catch (e) {
-      throw Exception('Failed to send verification code: $e');
-    }
+  Future<Map<String, dynamic>> sendForgotPasswordOtp(String email) {
+    return handleException(
+      () => _otpService.sendForgotPasswordOtp(email),
+      context: 'Auth.sendForgotPasswordOtp',
+      fallbackMessage: 'Failed to send verification code. Please try again.',
+    );
   }
 
   @override
@@ -74,18 +71,16 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     required String email,
     required String otp,
     required String newPassword,
-  }) async {
-    try {
-      await _otpService.resetPassword(
+  }) {
+    return handleException(
+      () => _otpService.resetPassword(
         email: email,
         otp: otp,
         newPassword: newPassword,
-      );
-    } on DioException catch (e) {
-      throw Exception(_extractErrorMessage(e));
-    } catch (e) {
-      throw Exception('Failed to reset password: $e');
-    }
+      ),
+      context: 'Auth.resetPassword',
+      fallbackMessage: 'Failed to reset password. Please try again.',
+    );
   }
 
   @override
@@ -192,58 +187,65 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
             final userJson = Map<String, dynamic>.from(resData['user'] as Map);
             return UserProfile.fromJson(userJson);
           } else if (status == 'REJECTED') {
-            throw Exception('Login permission was denied by your active primary device.');
+            throw const AppException(
+              'Login permission was denied by your active primary device.',
+            );
           } else if (status == 'EXPIRED') {
-            throw Exception('Login approval request timed out. Please try again.');
+            throw const AppException(
+              'Login approval request timed out. Please try again.',
+            );
           }
         }
-      } catch (e) {
-        if (e.toString().contains('Login permission was denied') ||
-            e.toString().contains('Login approval request timed out')) {
-          rethrow;
-        }
+      } on AppException {
+        rethrow;
+      } catch (e, stackTrace) {
+        logError(e, stackTrace, context: 'Auth.pollLoginTicket');
       }
     }
-    throw Exception('Login approval request timed out. Please try again.');
+    throw const AppException(
+      'Login approval request timed out. Please try again.',
+    );
   }
 
   @override
   Future<UserProfile> signInWithGoogle({
     String? role,
     DateTime? birthday,
-  }) async {
-    try {
-      final googleUser = await _googleSignIn.signIn();
-      if (googleUser == null) {
-        throw Exception('Google sign-in was cancelled.');
-      }
+  }) {
+    return handleException(
+      () async {
+        final googleUser = await _googleSignIn.signIn();
+        if (googleUser == null) {
+          throw const AppException('Google sign-in was cancelled.');
+        }
 
-      final payload = {
-        'email': googleUser.email,
-        'displayName': googleUser.displayName ?? 'My Love',
-        'photoUrl': googleUser.photoUrl,
-        'googleId': googleUser.id,
-        'role': role ?? 'BOYFRIEND',
-        if (birthday != null)
-          'birthday': birthday.toIso8601String().substring(0, 10),
-      };
+        final payload = {
+          'email': googleUser.email,
+          'displayName': googleUser.displayName ?? 'My Love',
+          'photoUrl': googleUser.photoUrl,
+          'googleId': googleUser.id,
+          'role': role ?? 'BOYFRIEND',
+          if (birthday != null)
+            'birthday': birthday.toIso8601String().substring(0, 10),
+        };
 
-      final response = await _dio.post(
-        ApiEndpoints.authGooglePath,
-        data: payload,
-      );
+        final response = await _dio.post(
+          ApiEndpoints.authGooglePath,
+          data: payload,
+        );
 
-      final data = response.data as Map<String, dynamic>;
-      final token = data['token'] as String?;
-      if (token != null) {
-        await _storage.setAuthToken(token);
-      }
+        final data = response.data as Map<String, dynamic>;
+        final token = data['token'] as String?;
+        if (token != null) {
+          await _storage.setAuthToken(token);
+        }
 
-      final userJson = Map<String, dynamic>.from(data['user'] as Map);
-      return UserProfile.fromJson(userJson);
-    } catch (e) {
-      rethrow;
-    }
+        final userJson = Map<String, dynamic>.from(data['user'] as Map);
+        return UserProfile.fromJson(userJson);
+      },
+      context: 'Auth.signInWithGoogle',
+      fallbackMessage: 'Google Sign-In failed. Please try again.',
+    );
   }
 
   @override
@@ -283,18 +285,9 @@ class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   Future<void> signOut() async {
     try {
       await _googleSignIn.signOut();
-    } catch (_) {}
-    await _storage.setAuthToken(null);
-  }
-
-  String _extractErrorMessage(DioException e) {
-    if (e.response?.data is Map) {
-      final map = e.response!.data as Map;
-      final msg = map['message'] ?? map['error'];
-      if (msg != null && msg.toString().trim().isNotEmpty) {
-        return msg.toString().trim();
-      }
+    } catch (e, stackTrace) {
+      logError(e, stackTrace, context: 'Auth.signOut');
     }
-    return e.message ?? 'Network error';
+    await _storage.setAuthToken(null);
   }
 }
