@@ -41,7 +41,7 @@ final class PairingControllerProvider
   }
 }
 
-String _$pairingControllerHash() => r'8d1a896f8e659c0c4c9411753b13cbf6c2a72c62';
+String _$pairingControllerHash() => r'ce284963e41f8f4b5e4e5aa6338b33ba8fa59add';
 
 abstract class _$PairingController extends $Notifier<PairingUIState> {
   PairingUIState build();

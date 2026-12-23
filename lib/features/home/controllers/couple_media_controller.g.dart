@@ -42,7 +42,7 @@ final class CoupleMediaControllerProvider
 }
 
 String _$coupleMediaControllerHash() =>
-    r'7f6347bcb376eb88a67946fe11376f1a10840a8f';
+    r'787477f5e58af466f7faa14791180a4546af231f';
 
 abstract class _$CoupleMediaController extends $Notifier<CoupleMediaState> {
   CoupleMediaState build();

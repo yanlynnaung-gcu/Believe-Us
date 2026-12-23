@@ -42,7 +42,7 @@ final class PartnerLocationNotifierProvider
 }
 
 String _$partnerLocationNotifierHash() =>
-    r'272ecd1ce8af8a3e2f24521cf865cc60ec05a645';
+    r'87e9e6c2ef712055912f5389271496cc8c1d50fc';
 
 abstract class _$PartnerLocationNotifier
     extends $Notifier<PartnerLocationStatus> {

@@ -55,4 +55,4 @@ final class WebSocketSyncServiceProvider
 }
 
 String _$webSocketSyncServiceHash() =>
-    r'ac59987d184d085a2b3c6761e59215c2186a559a';
+    r'347a1e9d4c4606254d6677df1f7d7cd0b34c8f51';

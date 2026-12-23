@@ -42,7 +42,7 @@ final class EmergencyControllerProvider
 }
 
 String _$emergencyControllerHash() =>
-    r'3c6ab0a8ca3b024649a76bb64e771e1daa839bec';
+    r'5adfc1d24bc875c537996b92f2b712fc7798b13e';
 
 abstract class _$EmergencyController extends $Notifier<EmergencyState> {
   EmergencyState build();
